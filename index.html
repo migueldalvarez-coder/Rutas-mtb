@@ -278,7 +278,7 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 
     <section id="v-ayuda" class="view help">
       <h3 style="margin-top:4px">Mapas de Google</h3>
-      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Pega tu clave de Google Maps para añadir los mapas de Google (relieve, mapa, satélite e híbrido) al selector de capas del mapa. Se guarda solo en este navegador.</p>
+      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Opcional: Google exige una cuenta con tarjeta. Sin ella tienes mapas gratuitos equivalentes en el botón de capas (Callejero, Satélite con nombres, Ortofoto IGN, Relieve). Si tienes clave, pégala para añadir los mapas de Google (relieve, mapa, satélite e híbrido) al selector de capas del mapa. Se guarda solo en este navegador.</p>
       <input id="gmkey" type="password" placeholder="Clave de Google Maps (AIza…)" autocomplete="off" spellcheck="false">
       <div class="row"><button id="gmsave" class="pri" type="button" style="flex:1">Activar mapas de Google</button><button id="gmdel" class="gh" type="button">Quitar</button></div>
       <p id="gmstat" class="status"></p>
@@ -357,7 +357,11 @@ const base={
  'Oscuro':L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}),
  'Ciclismo (CyclOSM)':L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{maxZoom:20,subdomains:'abc',attribution:'© OpenStreetMap · CyclOSM'}),
  'IGN España':L.tileLayer('https://www.ign.es/wmts/mapa-raster?layer=MTN&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fjpeg&TileMatrix={z}&TileCol={x}&TileRow={y}',{maxZoom:20,attribution:'© Instituto Geográfico Nacional'}),
- 'Satélite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri, Maxar'})
+ 'Satélite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri, Maxar'}),
+ 'Satélite con nombres':L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri, Maxar'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.8}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]),
+ 'Ortofoto IGN (España)':L.tileLayer('https://www.ign.es/wmts/pnoa-ma?layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fjpeg&TileMatrix={z}&TileCol={x}&TileRow={y}',{maxZoom:20,attribution:'PNOA © Instituto Geográfico Nacional'}),
+ 'Callejero':L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}),
+ 'Relieve (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})
 };
 const over={'Rutas MTB señalizadas':L.tileLayer('https://tile.waymarkedtrails.org/mtb/{z}/{x}/{y}.png',{maxZoom:18,opacity:.85,attribution:'Waymarked Trails'})};
 const bName=LS.get('rmtb_base2','Topográfico');
@@ -1092,7 +1096,7 @@ renderMis();renderCmp();
 /* Diagnóstico de conexión */
 let offClosed=false;const showOffline=()=>{if(!offClosed)$('#offline').hidden=false};
 $('#offline').addEventListener('click',()=>{offClosed=true;$('#offline').hidden=true});
-let tileErr=0;Object.values(base).forEach(l=>l.on('tileerror',()=>{if(++tileErr===8)showOffline()}));
+let tileErr=0;Object.values(base).forEach(l=>{if(l.on&&l.getTileUrl)l.on('tileerror',()=>{if(++tileErr===8)showOffline()})});
 (async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch('https://api.open-meteo.com/v1/elevation?latitude=42.8&longitude=-1.6',{signal:c.signal});if(!r.ok)throw new Error()}catch(e){showOffline()}finally{clearTimeout(t)}})();
 }
 </script>
