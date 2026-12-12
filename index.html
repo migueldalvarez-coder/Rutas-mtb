@@ -65,7 +65,7 @@ a{color:var(--ac)}
 #handle{display:none}
 .tabs{display:flex;gap:4px;padding:10px 10px 0;overflow-x:auto;scrollbar-width:none;flex:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{background:transparent;color:var(--mu);font-weight:700;font-size:14px;padding:8px 10px;min-height:40px;border-radius:10px;white-space:nowrap}
+.tabs button{flex:none;background:transparent;color:var(--mu);font-weight:700;font-size:14px;padding:8px 10px;min-height:40px;border-radius:10px;white-space:nowrap}
 .tabs button.on{background:var(--card2);color:var(--tx)}
 .tabs b[hidden]{display:none}
 .tabs b{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:var(--ac);color:var(--acink);font-size:12px}
@@ -85,7 +85,7 @@ a{color:var(--ac)}
     <button data-t="explorar" class="on">Explorar</button>
     <button data-t="comparar">Comparar<b id="ncmp" hidden></b></button>
     <button data-t="mis">Mis rutas<b id="nmis" hidden></b></button>
-    <button data-t="garmin">Garmin</button>
+    <button data-t="garmin">Mis salidas</button>
     <button data-t="webs">Webs</button>
     <button data-t="ayuda">Ajustes</button>
   </nav>
@@ -263,17 +263,46 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 </style>
     <section id="v-garmin" class="view">
       <div id="gsum"></div>
-      <div id="rbox" hidden><div class="sec">Mis salidas</div><input id="rq" type="search" placeholder="Buscar por nombre o fecha"><ul id="rlist" class="rlist"></ul><button id="rmore" class="gh" type="button" style="width:100%;margin-top:8px" hidden>Ver más</button></div>
-      <div class="sec">Sincronización automática con Garmin</div>
-      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Garmin no deja que una página web lea tus datos desde el navegador. Por eso la descarga la hace GitHub cada noche: lee tus salidas con tu clave, las guarda cifradas con tu contraseña y esta app las abre aquí.</p>
+      <div id="rbox" hidden><input id="rq" type="search" placeholder="Buscar por nombre o fecha" style="margin-top:12px"><ul id="rlist" class="rlist"></ul><button id="rmore" class="gh" type="button" style="width:100%;margin-top:8px" hidden>Ver más</button></div>
+      <details id="gconn"><summary>Conexión con Garmin</summary>
+      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">GitHub descarga tus salidas de Garmin cada noche y las guarda cifradas con tu contraseña. Escríbela aquí una vez para cargarlas.</p>
       <input id="gpw" type="password" placeholder="Contraseña de tus salidas" autocomplete="current-password" spellcheck="false">
       <div class="row"><button id="gload" class="pri" type="button" style="flex:1">Cargar mis salidas</button></div>
       <p id="gstat" class="status"></p>
-      <div class="row" id="grow" hidden><button id="gshow" class="gh" type="button">Ver lo que he rodado</button><button id="gwipe" class="gh" type="button">Borrar mis salidas</button></div>
-      <div class="row"><button id="gforget" class="gh" type="button">Olvidar contraseña</button><a class="gh" style="display:inline-grid;place-items:center;border:1px solid var(--ln);border-radius:12px;min-height:44px;padding:0 14px;text-decoration:none;color:var(--tx);font-weight:600" href="https://github.com/migueldalvarez-coder/Rutas-mtb/actions/workflows/garmin.yml" target="_blank" rel="noopener">Sincronizar ahora en GitHub</a></div>
-      <div class="sec">Otra forma: importar tus archivos</div>
-      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Sirve si la conexión directa no funciona. Acepta FIT, GPX o ZIP. Para traerlo todo de una vez, pide tu exportación en garmin.com → Cuenta → Gestión de datos → Exportar datos; te llega un ZIP por correo. Si es muy grande, descomprímelo y sube los ZIP de la carpeta «DI-Connect-Uploaded-Files».</p>
-      <label class="drop"><input type="file" id="gfile" accept=".fit,.gpx,.zip" multiple hidden><b>Importar mis salidas</b><span>FIT, GPX o ZIP de Garmin</span></label>
+      <div class="row"><a class="gh" style="display:inline-grid;place-items:center;border:1px solid var(--ln);border-radius:12px;min-height:44px;padding:0 14px;text-decoration:none;color:var(--tx);font-weight:600" href="https://github.com/migueldalvarez-coder/Rutas-mtb/actions/workflows/garmin.yml" target="_blank" rel="noopener">Sincronizar ahora en GitHub</a><button id="gforget" class="gh" type="button">Olvidar contraseña</button></div>
+      <div class="row" id="grow" hidden><button id="gshow" class="gh" type="button">Ver mis salidas al explorar</button><button id="gwipe" class="gh" type="button">Borrar mis salidas</button></div>
+      <div class="sec">Importar archivos</div>
+      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">FIT, GPX o ZIP (por ejemplo, la exportación de datos de Garmin).</p>
+      <label class="drop"><input type="file" id="gfile" accept=".fit,.gpx,.zip" multiple hidden><b>Importar mis salidas</b><span>FIT, GPX o ZIP</span></label>
+      </details>
+    </section>
+
+<style>
+.yrs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+.yrs button{min-height:34px;padding:4px 12px;font-size:13px;background:var(--card);color:var(--mu)}
+.yrs button.on{background:var(--ac);color:var(--acink)}
+.rlist li{grid-template-columns:46px minmax(0,1fr)!important;align-items:center}
+.rd{display:grid;place-items:center;background:var(--card);border-radius:12px;padding:5px 0;font-size:11px;color:var(--mu);line-height:1.15;text-transform:capitalize}
+.rd b{font-size:18px;color:var(--tx);display:block}.rd i{font-style:normal;font-size:10px}
+.rm{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--mu);margin-top:2px}
+.rm em{font-style:normal;font-weight:800;color:var(--tx);font-size:14px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.big div{background:var(--card);border-radius:14px;padding:12px}
+.big span{display:block;font-size:12px;color:var(--mu);font-weight:600}
+.big b{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.big small{font-size:13px;color:var(--mu);font-weight:700}
+.ch2{background:var(--card);border-radius:14px;padding:10px 10px 4px;margin-top:10px}
+.cht{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:2px}
+.cht span{color:var(--mu);font-weight:600;text-align:right}
+.chart svg{display:block;width:100%;touch-action:none}
+.chart text{font-size:10.5px;fill:var(--mu)}
+.zl{display:grid;gap:4px;margin-top:8px;font-size:13px}
+.zl span{display:grid;grid-template-columns:14px minmax(0,1fr) auto 42px;gap:8px;align-items:center}
+.zl i{width:10px;height:10px;border-radius:3px}.zl em{font-style:normal;color:var(--mu);text-align:right}
+</style>
+    <section id="v-salida" class="view">
+      <button id="sback" class="back" type="button">← Mis salidas</button>
+      <div id="sdet"></div>
     </section>
 
     <section id="v-ayuda" class="view help">
@@ -819,7 +848,7 @@ const GAPI='https://personal.connectapi.garmin.com';
 const IDB={db:null,
   open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{const r=indexedDB.open('rutasmtb',1);r.onupgradeneeded=()=>r.result.createObjectStore('rides',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res(r.result)};r.onerror=()=>rej(r.error)})},
   async all(){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('rides').objectStore('rides').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})},
-  async put(o){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('rides','readwrite');t.objectStore('rides').put(o);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
+  async put(o){const db=await this.open();const c={...o};delete c._bb;delete c._cells;delete c._rs;return new Promise((res,rej)=>{const t=db.transaction('rides','readwrite');t.objectStore('rides').put(c);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
   async clear(){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('rides','readwrite');t.objectStore('rides').clear();t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
 let rides=[], gridVer=0;const grid=new Set();const CL=0.00025,CG=0.00034;
 const cellKey=(la,lo)=>Math.floor(la/CL)+','+Math.floor(lo/CG);
@@ -839,49 +868,61 @@ const STL={done:'Hecha',part:'Parcial',new:'Nueva'};
 function stTag(r){const d=doneOf(r);if(!d)return '';return `<span class="st st-${d.s}">${STL[d.s]}${d.s==='new'?'':' '+Math.round(d.c*100)+'%'}</span>`}
 function simplify(pts){const out=[];let last=null;for(const p of pts){if(!last||hav(last,p)>=25){out.push([+p[0].toFixed(5),+p[1].toFixed(5)]);last=p}}const e=pts.at(-1);if(e&&last!==e)out.push([+e[0].toFixed(5),+e[1].toFixed(5)]);return out}
 function parseFIT(buf){
-  const dv=new DataView(buf),SC=180/2147483648,pts=[];let sport=null;
+  const dv=new DataView(buf),SC=180/2147483648,recs=[];let sport=null,lastTs=null;
   if(buf.byteLength<14)throw new Error('archivo FIT vacío');
   const hs=dv.getUint8(0);if(String.fromCharCode(dv.getUint8(8),dv.getUint8(9),dv.getUint8(10),dv.getUint8(11))!=='.FIT')throw new Error('no es un archivo FIT');
   const end=Math.min(buf.byteLength,hs+dv.getUint32(4,true));const defs={};let p=hs;
-  const readData=(d,p0)=>{
-    if(d.gnum===20){let la=null,lo=null;for(const f of d.fields){if((f.num===0||f.num===1)&&f.sz===4&&p0+f.off+4<=buf.byteLength){const v=dv.getInt32(p0+f.off,d.le);if(v!==0x7FFFFFFF){if(f.num===0)la=v;else lo=v}}}if(la!=null&&lo!=null&&la!==0)pts.push([la*SC,lo*SC])}
+  const W={253:'ts',0:'la',1:'lo',2:'alt',3:'hr',4:'cad',5:'dist',6:'spd',7:'pw',73:'espd',78:'ealt'};
+  const rd=(d,p0,cts)=>{
+    if(d.gnum===20){const r={};
+      for(const f of d.fields){const k=W[f.num];if(!k||![1,2,4].includes(f.sz)||p0+f.off+f.sz>buf.byteLength)continue;
+        const sg=[1,3,5].includes(f.bt&0x1F)||f.num===0||f.num===1;let v;
+        if(f.sz===1)v=sg?dv.getInt8(p0+f.off):dv.getUint8(p0+f.off);else if(f.sz===2)v=sg?dv.getInt16(p0+f.off,d.le):dv.getUint16(p0+f.off,d.le);else v=sg?dv.getInt32(p0+f.off,d.le):dv.getUint32(p0+f.off,d.le);
+        const inv=sg?{1:0x7F,2:0x7FFF,4:0x7FFFFFFF}[f.sz]:{1:0xFF,2:0xFFFF,4:0xFFFFFFFF}[f.sz];if(v===inv)continue;r[k]=v}
+      if(r.ts!=null)lastTs=r.ts;else if(cts!=null&&lastTs!=null){let t=(lastTs&~0x1F)+cts;if(cts<(lastTs&0x1F))t+=0x20;r.ts=t;lastTs=t}
+      if(r.la!=null&&r.lo!=null&&r.la!==0){r.la*=SC;r.lo*=SC;recs.push(r)}}
     else if(d.gnum===18&&sport==null){for(const f of d.fields)if(f.num===5&&f.sz===1&&p0+f.off<buf.byteLength)sport=dv.getUint8(p0+f.off)}
     return p0+d.size};
   try{
     while(p<end){
       const h=dv.getUint8(p++);
-      if(h&0x80){const d=defs[(h>>5)&3];if(!d)break;p=readData(d,p);continue}
+      if(h&0x80){const d=defs[(h>>5)&3];if(!d)break;p=rd(d,p,h&0x1F);continue}
       const lt=h&0x0F;
       if(h&0x40){p++;const le=dv.getUint8(p++)===0;const gnum=dv.getUint16(p,le);p+=2;const nf=dv.getUint8(p++);const fields=[];let size=0;
-        for(let i=0;i<nf;i++){const num=dv.getUint8(p),sz=dv.getUint8(p+1);p+=3;fields.push({num,sz,off:size});size+=sz}
+        for(let i=0;i<nf;i++){const num=dv.getUint8(p),sz=dv.getUint8(p+1),bt=dv.getUint8(p+2);p+=3;fields.push({num,sz,off:size,bt});size+=sz}
         if(h&0x20){const nd=dv.getUint8(p++);for(let i=0;i<nd;i++){size+=dv.getUint8(p+1);p+=3}}
         defs[lt]={gnum,le,fields,size}}
-      else{const d=defs[lt];if(!d)break;p=readData(d,p)}
+      else{const d=defs[lt];if(!d)break;p=rd(d,p)}
     }
   }catch(e){}
-  return {pts,sport};
+  return {recs,sport};
+}
+function buildRide(recs){
+  if(recs.length<5)return null;const t0=recs.find(r=>r.ts!=null);const T0=t0?t0.ts:null;
+  let total=0;for(let i=1;i<recs.length;i++)total+=hav([recs[i-1].la,recs[i-1].lo],[recs[i].la,recs[i].lo]);
+  const step=Math.max(25,total/2500);const pts=[],S={t:[],d:[],e:[],v:[],hr:[],c:[],p:[]};let last=null,cum=0,prev=null;
+  recs.forEach((r,i)=>{const q=[r.la,r.lo];if(prev)cum+=hav(prev,q);prev=q;
+    if(!last||hav(last,q)>=step||i===recs.length-1){last=q;pts.push([+q[0].toFixed(5),+q[1].toFixed(5)]);
+      const alt=r.ealt!=null?r.ealt/5-500:r.alt!=null?r.alt/5-500:null,sp=r.espd!=null?r.espd/1000:r.spd!=null?r.spd/1000:null;
+      S.t.push(r.ts!=null&&T0!=null?r.ts-T0:null);S.d.push(r.dist!=null?Math.round(r.dist/100):Math.round(cum));S.e.push(alt!=null&&alt>-500&&alt<9000?Math.round(alt*10)/10:null);
+      S.v.push(sp!=null&&sp<40?Math.round(sp*36)/10:null);S.hr.push(r.hr??null);S.c.push(r.cad??null);S.p.push(r.pw??null)}});
+  Object.keys(S).forEach(k=>{if(S[k].every(v=>v==null))delete S[k]});
+  return {pts,S,date:T0!=null?new Date((T0+631065600)*1000).toISOString().slice(0,19).replace('T',' '):null};
 }
 let jszipP=null;
 function loadJSZip(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!jszipP)jszipP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>rej(new Error('no se pudo cargar el lector de ZIP'));document.head.appendChild(s)});return jszipP}
 async function ridesFromBlob(name,buf,meta,out){
   const low=name.toLowerCase();
   if(low.endsWith('.zip')){const Z=await loadJSZip();const z=await Z.loadAsync(buf);for(const f of Object.values(z.files)){if(f.dir)continue;const n=f.name.toLowerCase();if(!/\.(fit|gpx|zip)$/.test(n))continue;await ridesFromBlob(f.name,await f.async('arraybuffer'),meta,out)}return}
-  let pts=[],ok=true;
-  if(low.endsWith('.fit')){const r=parseFIT(buf);pts=r.pts;if(r.sport!=null&&r.sport!==2&&!meta)ok=false}
+  let pts=[],ok=true,B=null;
+  if(low.endsWith('.fit')){const r=parseFIT(buf);if(r.sport!=null&&r.sport!==2&&!meta)ok=false;B=buildRide(r.recs);if(B){const sp=B.pts,dist=segLen(sp);if(ok&&dist>=500)out.push({v:2,id:meta?'g-'+meta.id:'f-'+name.replace(/[^\w.-]/g,'_')+'-'+sp.length,name:meta?meta.name:name.replace(/\.(fit|gpx)$/i,'').split('/').pop(),date:meta?meta.date:B.date,dist,pts:sp,m:{},s:B.S})}return}
   else if(low.endsWith('.gpx')){try{const g=parseGPX(new TextDecoder().decode(buf),name);pts=g.segs.flat()}catch(e){ok=false}}
   if(!ok||pts.length<10)return;
   const sp=simplify(pts),dist=segLen(sp);if(dist<500)return;
   out.push({id:meta?'g-'+meta.id:'f-'+name.replace(/[^\w.-]/g,'_')+'-'+pts.length,name:meta?meta.name:name.replace(/\.(fit|gpx)$/i,'').split('/').pop(),date:meta?meta.date:null,dist,pts:sp});
 }
 async function saveRides(list){for(const r of list){if(!rides.some(x=>x.id===r.id)){rides.push(r);try{await IDB.put(r)}catch(e){}}}rebuildGrid();afterRides()}
-function afterRides(){rides.forEach(rd=>{rd._bb=null;rd._cells=null});renderGsum();renderRides();renderList();if(current)renderDetail();if(ridesShown)drawRides()}
-function renderGsum(){
-  const n=rides.length,k=rides.reduce((a,r)=>a+r.dist,0),last=rides.map(r=>r.date).filter(Boolean).sort().at(-1);
-  $('#gsum').innerHTML=n?`<div class="kg"><div class="k"><span>Salidas</span><b>${nf0.format(n)}</b></div><div class="k"><span>Km rodados</span><b>${nf0.format(k/1000)}</b></div><div class="k"><span>Última</span><b>${last?new Date(last).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'–'}</b></div></div>`:'<p class="empty" style="padding-top:0">Aún no hay salidas tuyas cargadas. Conecta Garmin o importa tus archivos y cada ruta se marcará como <b>Hecha</b>, <b>Parcial</b> o <b>Nueva</b>.</p>';
-  $('#grow').hidden=!n;
-}
-let ridesShown=false;const layerRides=L.featureGroup();
-function drawRides(){layerRides.clearLayers();if(!rides.length)return;L.polyline(rides.map(r=>r.pts),{color:'#ffffff',weight:2.2,opacity:.55,interactive:false}).addTo(layerRides)}
+function afterRides(){rides.forEach(rd=>{rd._bb=null;rd._cells=null;rd._rs=null});renderGsum();renderRides();renderList();if(current)renderDetail();if(ridesShown)drawRides()}
 const b64u=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function loadEnc(pw,quiet){
   const st=$('#gstat');if(!quiet)busy(st,'Cargando tus salidas de Garmin…');
@@ -924,17 +965,124 @@ function rideHist(r){
     if(hit/S.length>=0.5){n++;if(rd.date&&(!last||rd.date>last))last=rd.date}}
   r._hv=gridVer;r._hist=n?{n,last:last?String(last).replace(' ','T'):null}:null;return r._hist;
 }
+/* ================= Ficha de salida (estilo Garmin Connect) ================= */
+const hms=s=>{if(s==null||isNaN(s))return '–';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
+const dOf=rd=>rd.date?new Date(String(rd.date).replace(' ','T')):null;
+const nn=a=>(a||[]).filter(v=>v!=null&&!isNaN(v));
+const avg=a=>{a=nn(a);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+const mx=a=>{a=nn(a);return a.length?Math.max(...a):null};
+function rStats(rd){
+  if(rd._rs)return rd._rs;const m=rd.m||{},S=rd.s||{},T=S.t||[];
+  let total=m.duration||m.elapsedDuration||(T.length?T.at(-1):null),moving=m.movingDuration||null;
+  if(!moving&&T.length&&S.d){moving=0;for(let i=1;i<T.length;i++){const dt=T[i]-T[i-1],dd=(S.d[i]||0)-(S.d[i-1]||0);if(dt>0&&dt<120&&dd/dt>0.8)moving+=dt}}
+  const dist=m.distance||rd.dist;
+  let up=m.elevationGain,dn=m.elevationLoss;
+  if(up==null&&S.e){up=0;dn=0;const E=nn(S.e);if(E.length){let ref=E[0];for(const e of E){if(e-ref>=4){up+=e-ref;ref=e}else if(ref-e>=4){dn+=ref-e;ref=e}}}}
+  const cadA=avg((S.c||[]).filter(v=>v>0));
+  return rd._rs={dist,total,moving,up,dn,
+    vAvg:m.averageSpeed!=null?m.averageSpeed*3.6:(moving?dist/moving*3.6:null),vMax:m.maxSpeed!=null?m.maxSpeed*3.6:mx(S.v),
+    hrAvg:m.averageHR||avg(S.hr),hrMax:m.maxHR||mx(S.hr),pAvg:m.avgPower||avg(S.p),pMax:m.maxPower||mx(S.p),np:m.normPower||null,
+    cad:m.averageBikingCadenceInRevPerMinute||cadA,cal:m.calories||null,eMax:m.maxElevation!=null?m.maxElevation:mx(S.e),eMin:m.minElevation!=null?m.minElevation:(nn(S.e).length?Math.min(...nn(S.e)):null),
+    te:m.aerobicTrainingEffect||null,load:m.activityTrainingLoad||null,tMin:m.minTemperature,tMax:m.maxTemperature};
+}
+let ryear='all';
+function filteredRides(){const q=($('#rq').value||'').trim().toLowerCase();return rides.slice().sort((x,y)=>String(y.date||'').localeCompare(String(x.date||''))).filter(rd=>(ryear==='all'||String(rd.date||'').startsWith(ryear))&&(!q||(rd.name+' '+(rd.date||'')).toLowerCase().includes(q)))}
+function renderGsum(){
+  const n=rides.length;$('#grow').hidden=!n;$('#rbox').hidden=!n;if(!n)$('#gconn').open=true;
+  if(!n){$('#gsum').innerHTML='<p class="empty" style="padding-top:0">Aún no hay salidas tuyas cargadas. Abre «Conexión con Garmin» más abajo y carga tus salidas.</p>';return}
+  const yrs=[...new Set(rides.map(r=>String(r.date||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  const L2=filteredRides(),S=L2.map(rStats);
+  const k=S.reduce((a,s)=>a+(s.dist||0),0),h=S.reduce((a,s)=>a+(s.moving||s.total||0),0),u=S.reduce((a,s)=>a+(s.up||0),0);
+  $('#gsum').innerHTML=`<div class="yrs">${['all',...yrs].map(y=>`<button type="button" data-y="${y}" class="${ryear===y?'on':''}">${y==='all'?'Todo':y}</button>`).join('')}</div>
+   <div class="kg"><div class="k"><span>Salidas</span><b>${nf0.format(L2.length)}</b></div><div class="k"><span>Distancia</span><b>${nf0.format(k/1000)} km</b></div><div class="k"><span>Desnivel +</span><b>${nf0.format(u)} m</b></div></div>
+   <div class="kg" style="margin-top:8px"><div class="k"><span>Tiempo</span><b>${Math.round(h/3600)} h</b></div><div class="k"><span>Media / salida</span><b>${L2.length?km(k/L2.length):'–'} km</b></div><div class="k"><span>Más larga</span><b>${L2.length?km(Math.max(...S.map(s=>s.dist||0))):'–'} km</b></div></div>`;
+}
 let rShown=30;
 function renderRides(){
-  $('#rbox').hidden=!rides.length;if(!rides.length)return;
-  const q=$('#rq').value.trim().toLowerCase();
-  const L2=rides.slice().sort((x,y)=>String(y.date||'').localeCompare(String(x.date||''))).filter(rd=>!q||(rd.name+' '+(rd.date||'')).toLowerCase().includes(q));
-  $('#rlist').innerHTML=L2.slice(0,rShown).map(rd=>`<li data-id="${esc(rd.id)}"><span><b>${esc(rd.name)}</b><small>${rd.date?esc(new Date(String(rd.date).replace(' ','T')).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short',year:'numeric'})):'Sin fecha'}</small></span><span class="km">${km(rd.dist)} km</span></li>`).join('')||'<li class="empty">Ninguna salida coincide.</li>';
+  if(!rides.length){$('#rlist').innerHTML='';return}
+  const L2=filteredRides();
+  $('#rlist').innerHTML=L2.slice(0,rShown).map(rd=>{const s=rStats(rd),d=dOf(rd);
+    return `<li data-id="${esc(rd.id)}"><span class="rd">${d?`<b>${d.getDate()}</b>${esc(d.toLocaleDateString('es-ES',{month:'short'}))}<i>${d.getFullYear()}</i>`:'–'}</span><span><b>${esc(rd.name)}</b>
+      <span class="rm"><span><em>${km(s.dist)}</em> km</span><span><em>${hms(s.moving||s.total)}</em></span>${s.up!=null?`<span><em>${m0(s.up)}</em> m</span>`:''}${s.vAvg?`<span><em>${nf1.format(s.vAvg)}</em> km/h</span>`:''}${s.hrAvg?`<span><em>${Math.round(s.hrAvg)}</em> ppm</span>`:''}</span></span></li>`}).join('')||'<li class="empty">Ninguna salida coincide.</li>';
   $('#rmore').hidden=L2.length<=rShown;
+  if($('#v-garmin').classList.contains('on'))drawRides(true);
+}
+let ridesShown=false;const layerRides=L.featureGroup();
+function drawRides(fitIt){
+  layerRides.clearLayers();const L2=$('#v-garmin').classList.contains('on')?filteredRides():rides;if(!L2.length)return;
+  L2.forEach(rd=>L.polyline(rd.pts,{color:'#ff7a45',weight:2.6,opacity:.75}).bindTooltip(esc(rd.name)+(rd.date?' · '+esc(dOf(rd).toLocaleDateString('es-ES')):''),{sticky:true}).on('click',()=>selectRide(rd)).addTo(layerRides));
+  if(!map.hasLayer(layerRides))layerRides.addTo(map);
+  if(fitIt&&layerRides.getLayers().length)fit(layerRides.getBounds());
+}
+function syncRidesLayer(v){const show=v==='garmin'||v==='salida'||ridesShown;if(show){if(!map.hasLayer(layerRides))drawRides(false)}else if(map.hasLayer(layerRides))map.removeLayer(layerRides)}
+let curRide=null;
+const SER=[['e','Altitud','m','#c8f53c',0],['v','Velocidad','km/h','#4d9bff',1],['hr','Frecuencia cardiaca','ppm','#ff5252',0],['p','Potencia','W','#c77dff',1],['c','Cadencia','rpm','#ffd23f',1]];
+function smooth(a,w){if(!w)return a;const o=[];for(let i=0;i<a.length;i++){let s=0,n=0;for(let j=i-2;j<=i+2;j++){const v=a[j];if(v!=null&&!isNaN(v)){s+=v;n++}}o.push(a[i]==null?null:n?s/n:null)}return o}
+function selectRide(rd){
+  curRide=rd;showView('salida');if(!isDesk())setSheet('half');
+  layerSel.clearLayers();L.polyline(rd.pts,{color:'#0b0f0d',weight:10,opacity:.8}).addTo(layerSel);L.polyline(rd.pts,{color:'#c8f53c',weight:5}).addTo(layerSel);
+  const a=rd.pts[0],z=rd.pts.at(-1);L.circleMarker(z,{radius:7,color:'#0b0f0d',weight:3,fillColor:'#ff5252',fillOpacity:1}).bindTooltip('Final').addTo(layerSel);L.circleMarker(a,{radius:8,color:'#0b0f0d',weight:3,fillColor:'#3fd48a',fillOpacity:1}).bindTooltip('Salida').addTo(layerSel);
+  fit(layerSel.getBounds());renderRide();$('.views').scrollTop=0;
+}
+function hrRef(){let m=0;rides.forEach(r=>{const v=(r.m&&r.m.maxHR)||mx((r.s||{}).hr);if(v>m)m=v});return m>120?m:190}
+function renderRide(){
+  const rd=curRide;if(!rd)return;const s=rStats(rd),S=rd.s||{},d=dOf(rd),gid=String(rd.id).startsWith('g-')?String(rd.id).slice(2):null;
+  const K=[['Tiempo en movimiento',hms(s.moving)],['Tiempo total',hms(s.total)],['Vel. media',s.vAvg?nf1.format(s.vAvg)+' km/h':null],['Vel. máx.',s.vMax?nf1.format(s.vMax)+' km/h':null],['Desnivel −',s.dn!=null?m0(s.dn)+' m':null],['Altitud máx.',s.eMax!=null?m0(s.eMax)+' m':null],
+    ['FC media',s.hrAvg?Math.round(s.hrAvg)+' ppm':null],['FC máx.',s.hrMax?Math.round(s.hrMax)+' ppm':null],['Potencia media',s.pAvg?Math.round(s.pAvg)+' W':null],['Potencia norm.',s.np?Math.round(s.np)+' W':null],['Cadencia media',s.cad?Math.round(s.cad)+' rpm':null],['Calorías',s.cal?nf0.format(s.cal)+' kcal':null],
+    ['Efecto aeróbico',s.te?nf1.format(s.te):null],['Carga',s.load?Math.round(s.load):null],['Temperatura',s.tMax!=null?Math.round(s.tMin)+'–'+Math.round(s.tMax)+' °C':null]].filter(k=>k[1]&&k[1]!=='–');
+  const has=SER.filter(x=>nn(S[x[0]]).length>3&&S.d);
+  // zonas FC
+  let zones='';
+  if(S.hr&&S.t&&nn(S.hr).length>10){const ref=hrRef(),B=[0.6,0.7,0.8,0.9],Z=[0,0,0,0,0];let tot=0;
+    for(let i=1;i<S.t.length;i++){const dt=S.t[i]-S.t[i-1],h=S.hr[i];if(h==null||!(dt>0)||dt>60)continue;const r=h/ref;let z=0;while(z<4&&r>=B[z])z++;Z[z]+=dt;tot+=dt}
+    const ZC=['#8a96a0','#4d9bff','#3fd48a','#ffa53f','#ff5252'],ZN=['Z1 Calentamiento','Z2 Suave','Z3 Aeróbico','Z4 Umbral','Z5 Máximo'];
+    if(tot)zones=`<div class="sec">Zonas de frecuencia cardiaca <span class="mu" style="font-weight:600">(sobre ${ref} ppm)</span></div><div class="surf" style="height:10px">${Z.map((t,i)=>t?`<i style="width:${(t/tot*100).toFixed(1)}%;background:${ZC[i]}"></i>`:'').join('')}</div>
+      <div class="zl">${Z.map((t,i)=>`<span><i style="background:${ZC[i]}"></i>${ZN[i]}<b>${hms(t)}</b><em>${Math.round(t/tot*100)}%</em></span>`).join('')}</div>`}
+  // parciales
+  let splits='';
+  if(S.d&&S.t&&S.d.length>5&&s.dist>2000){const step=s.dist>15000?5000:1000;const rows=[];let i0=0,next=step;
+    for(let i=1;i<S.d.length;i++){if(S.d[i]>=next||i===S.d.length-1){const dt=(S.t[i]||0)-(S.t[i0]||0),dd=S.d[i]-S.d[i0];let up=0;for(let j=i0+1;j<=i;j++){const a=S.e&&S.e[j-1],b=S.e&&S.e[j];if(a!=null&&b!=null&&b>a)up+=b-a}
+      const hr=S.hr?avg(S.hr.slice(i0,i+1)):null;rows.push([km(S.d[i]),hms(dt),dt>0?nf1.format(dd/dt*3.6):'–',S.e?m0(up):'–',hr?Math.round(hr):'–']);i0=i;next+=step}}
+    splits=`<div class="sec">Parciales cada ${step/1000} km</div><div class="scroll"><table class="ctable"><thead><tr><th>Km</th><th>Tiempo</th><th>km/h</th><th>D+ m</th><th>FC</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+  $('#sdet').innerHTML=`<div class="src" style="margin:4px 0 0">${d?esc(d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+' · '+esc(d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})):''}${rd.m&&rd.m.locationName?' · '+esc(rd.m.locationName):''}</div>
+    <h2>${esc(rd.name)}</h2>
+    <div class="big"><div><span>Distancia</span><b>${km(s.dist)}<small> km</small></b></div><div><span>Tiempo</span><b>${hms(s.moving||s.total)}</b></div><div><span>Desnivel +</span><b>${s.up!=null?m0(s.up):'–'}<small> m</small></b></div></div>
+    <div class="kg">${K.map(k=>`<div class="k"><span>${k[0]}</span><b>${esc(k[1])}</b></div>`).join('')}</div>
+    ${has.length?has.map(x=>`<div class="ch2"><div class="cht"><b>${x[1]}</b><span id="cv-${x[0]}"></span></div><div class="chart" data-k="${x[0]}"></div></div>`).join(''):'<p class="status">Esta salida no tiene gráficas: vuelve a sincronizar para traer las series de Garmin.</p>'}
+    ${zones}${splits}
+    <div class="acts"><button class="pri" id="rdl" type="button">Descargar GPX para repetirla</button><button id="rroute" class="gh" type="button">Abrir como ruta</button>${gid?`<a href="https://connect.garmin.com/modern/activity/${esc(gid)}" target="_blank" rel="noopener">Ver en Garmin</a>`:'<span></span>'}</div>`;
+  drawRideCharts();
+}
+function drawRideCharts(){
+  const rd=curRide;if(!rd||!rd.s||!rd.s.d)return;const S=rd.s,D=S.d,Dmax=D.at(-1)||1;
+  $$('#sdet .chart').forEach(box=>{
+    const k=box.dataset.k,cfg=SER.find(x=>x[0]===k),Y=smooth(S[k],cfg[4]);const W=box.clientWidth||380,H=104,pl=40,pb=16,pt=6;
+    const V=nn(Y);let y0=Math.min(...V),y1=Math.max(...V);if(k!=='e'&&k!=='hr')y0=Math.max(0,Math.min(y0,0));if(y1-y0<1)y1=y0+1;const pad=(y1-y0)*0.08;y1+=pad;if(k==='e'||k==='hr')y0-=pad;
+    const X=d=>pl+(W-pl-6)*d/Dmax,YY=v=>pt+(H-pt-pb)*(1-(v-y0)/(y1-y0));
+    const step=Math.max(1,Math.floor(D.length/(W*1.2)));let dd='',open=false,first=null,lastX=null;
+    for(let i=0;i<D.length;i+=step){const v=Y[i];if(v==null){open=false;continue}const x=X(D[i]).toFixed(1),y=YY(v).toFixed(1);dd+=(open?'L':'M')+x+','+y;if(first==null)first=x;lastX=x;open=true}
+    const av=avg(S[k]),ay=YY(av);
+    box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${cfg[1]}"><path d="${dd}L${lastX},${H-pb}L${first},${H-pb}Z" fill="${cfg[3]}" fill-opacity=".14"/><path d="${dd}" fill="none" stroke="${cfg[3]}" stroke-width="1.8"/>${k!=='e'&&av?`<line x1="${pl}" x2="${W-6}" y1="${ay}" y2="${ay}" stroke="${cfg[3]}" stroke-dasharray="3 4" opacity=".6"/>`:''}
+      <text x="${pl-6}" y="${YY(y1-pad)+4}" text-anchor="end">${Math.round(y1-pad)}</text><text x="${pl-6}" y="${H-pb}" text-anchor="end">${Math.round(y0)}</text><text x="${pl}" y="${H-3}">0</text><text x="${W-6}" y="${H-3}" text-anchor="end">${km(Dmax)} km</text>
+      <line class="cur" y1="${pt}" y2="${H-pb}" x1="-9" x2="-9" stroke="#eef2ee"/></svg>`;
+    $('#cv-'+k).textContent=av?'media '+(k==='v'?nf1.format(av):Math.round(av))+' '+cfg[2]:'';
+    const svg=box.firstChild;
+    const mv=ev=>{const rc=svg.getBoundingClientRect(),x=Math.min(W-6,Math.max(pl,ev.clientX-rc.left)),dv=(x-pl)/(W-pl-6)*Dmax;let lo=0,hi=D.length-1;while(lo<hi){const m=(lo+hi)>>1;if(D[m]<dv)lo=m+1;else hi=m}rideHover(lo)};
+    svg.addEventListener('pointermove',mv);svg.addEventListener('pointerdown',mv);svg.addEventListener('pointerleave',()=>rideHover(-1));
+  });
+}
+function rideHover(i){
+  const rd=curRide;if(!rd)return;const S=rd.s,Dmax=S.d.at(-1)||1;
+  $$('#sdet .chart').forEach(box=>{const k=box.dataset.k,cfg=SER.find(x=>x[0]===k),svg=box.firstChild;if(!svg)return;const W=+svg.getAttribute('width'),c=svg.querySelector('.cur');
+    if(i<0){c.setAttribute('x1',-9);c.setAttribute('x2',-9);const av=avg(S[k]);$('#cv-'+k).textContent=av?'media '+(k==='v'?nf1.format(av):Math.round(av))+' '+cfg[2]:'';return}
+    const x=40+(W-46)*S.d[i]/Dmax;c.setAttribute('x1',x);c.setAttribute('x2',x);const v=S[k][i];$('#cv-'+k).textContent=(v!=null?(k==='v'?nf1.format(v):Math.round(v))+' '+cfg[2]:'–')+' · km '+km(S.d[i])+(S.t&&S.t[i]!=null?' · '+hms(S.t[i]):'')});
+  if(i<0){if(hoverMk){map.removeLayer(hoverMk);hoverMk=null}return}
+  const p=rd.pts[i];if(!hoverMk)hoverMk=L.circleMarker(p,{radius:7,color:'#0b0f0d',weight:3,fillColor:'#c8f53c',fillOpacity:1}).addTo(map);else hoverMk.setLatLng(p);
 }
 function rideAsRoute(rd){
-  const id='ride-'+rd.id;const ex=saved.find(x=>x.id===id);if(ex)return ex;
-  const r={id,name:rd.name+(rd.date?' ('+new Date(String(rd.date).replace(' ','T')).toLocaleDateString('es-ES')+')':''),source:'Mi salida de Garmin',kind:'ride',tags:{},segs:[rd.pts.map(p=>[p[0],p[1],null])]};
+  const id='ride-'+rd.id;const ex=saved.find(x=>x.id===id);if(ex)return ex;const E=(rd.s&&rd.s.e)||[];
+  const r={id,name:rd.name+(rd.date?' ('+dOf(rd).toLocaleDateString('es-ES')+')':''),source:'Mi salida de Garmin',kind:'ride',tags:{},segs:[rd.pts.map((p,i)=>[p[0],p[1],E[i]!=null?E[i]:null])]};
+  if(!hasEle(r))r.segs[0].forEach(p=>{p[2]=null});
   r.dist=routeLen(r);r.d=rdiff(r);return r;
 }
 
@@ -961,12 +1109,15 @@ async function enableGoogle(key,quiet){
 let prevView='explorar';
 function showView(v){
   const cur=($('.view.on')||{id:'v-explorar'}).id.slice(2);
-  if(v==='detalle'&&cur!=='detalle')prevView=cur;
+  if((v==='detalle'||v==='salida')&&cur!=='detalle'&&cur!=='salida')prevView=cur;
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  const nav=v==='detalle'?prevView:v;
+  const nav=v==='detalle'?prevView:v==='salida'?'garmin':v;
   $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===nav));
   if(v==='webs'){renderLinks();ensurePlace()}
   if(v==='comparar')renderCmp();
+  if(typeof syncRidesLayer==='function')syncRidesLayer(v);
+  if(v==='garmin'&&rides.length){drawRides(true);if(!isDesk()&&sheet==='peek')setSheet('half')}
+  if(v!=='salida'&&v!=='detalle'){curRide=null;if(v!=='garmin')null}
   $('.views').scrollTop=0;
 }
 const SH={peek:150,half:()=>Math.round(window.innerHeight*.5),full:()=>Math.round(window.innerHeight*.88)};
@@ -1078,13 +1229,19 @@ try{localStorage.removeItem('rmtb_gkey');localStorage.removeItem('rmtb_gtok')}ca
 $('#gpw').value=LS.get('rmtb_gpw','')||'';
 $('#gload').addEventListener('click',()=>{const pw=$('#gpw').value;if(!pw){say($('#gstat'),'Escribe la contraseña que pusiste en GitHub (RIDES_PASSWORD).','warn');return}loadEnc(pw,false)});
 $('#gforget').addEventListener('click',()=>{LS.set('rmtb_gpw','');$('#gpw').value='';say($('#gstat'),'Contraseña olvidada en este navegador. Tus salidas ya cargadas se mantienen.','ok')});
-$('#gshow').addEventListener('click',()=>{ridesShown=!ridesShown;if(ridesShown){drawRides();layerRides.addTo(map);if(layerRides.getLayers().length)fit(layerRides.getBounds());if(!isDesk())setSheet('peek')}else map.removeLayer(layerRides);$('#gshow').textContent=ridesShown?'Ocultar lo que he rodado':'Ver lo que he rodado'});
+$('#gshow').addEventListener('click',()=>{ridesShown=!ridesShown;$('#gshow').textContent=ridesShown?'No mostrar mis salidas al explorar':'Ver mis salidas al explorar'});
 $('#gwipe').addEventListener('click',async e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Pulsa otra vez para borrar';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Borrar mis salidas'}},3000);return}
   b.classList.remove('sure');b.textContent='Borrar mis salidas';try{await IDB.clear()}catch(err){}rides=[];rebuildGrid();layerRides.clearLayers();afterRides();say($('#gstat'),'Salidas borradas de este navegador.','ok')});
 $('#gfile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)gImport(f)});
-$('#rq').addEventListener('input',()=>{rShown=30;renderRides()});
+$('#rq').addEventListener('input',()=>{rShown=30;renderGsum();renderRides()});
 $('#rmore').addEventListener('click',()=>{rShown+=30;renderRides()});
-$('#rlist').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(!li)return;const rd=rides.find(x=>String(x.id)===li.dataset.id);if(rd)select(rideAsRoute(rd))});
+$('#rlist').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(!li)return;const rd=rides.find(x=>String(x.id)===li.dataset.id);if(rd)selectRide(rd)});
+$('#gsum').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;ryear=b.dataset.y;rShown=30;renderGsum();renderRides();drawRides(true)});
+$('#sback').addEventListener('click',()=>{layerSel.clearLayers();if(hoverMk){map.removeLayer(hoverMk);hoverMk=null}curRide=null;showView('garmin')});
+$('#sdet').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!curRide)return;const r=rideAsRoute(curRide);
+  if(b.id==='rdl'){if(!hasEle(r)){b.textContent='Preparando altitudes…';try{await addElevation(r)}catch(err){}}download(fname(curRide.name,'.gpx'),toGPX(r),'application/gpx+xml');b.textContent='Descargado ✓'}
+  else if(b.id==='rroute')select(r)});
+const roR=new ResizeObserver(()=>{if(curRide&&$('#v-salida').classList.contains('on'))drawRideCharts()});roR.observe($('#panel'));
 $('#pv').value=pace.v;$('#pu').value=pace.u;
 ['pv','pu'].forEach(id=>$('#'+id).addEventListener('input',()=>{const v=parseFloat($('#pv').value),u=parseFloat($('#pu').value);if(v>=5&&v<=40)pace.v=v;if(u>=200&&u<=2000)pace.u=u;LS.set('rmtb_pace',pace);renderList();renderMis();renderCmp();if(current)renderDetail()}));
 $('#gmkey').value=LS.get('rmtb_gmkey','')||'';
