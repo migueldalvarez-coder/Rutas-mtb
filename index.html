@@ -255,16 +255,13 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 </style>
     <section id="v-garmin" class="view">
       <div id="gsum"></div>
-      <div class="sec">Conectar con Garmin Connect</div>
-      <ol class="steps">
-        <li>Crea tu clave en <a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener">Garmin Connect → Personal API Key</a>. En el móvil, ábrelo en el navegador, no en la app de Garmin.</li>
-        <li>Pégala aquí y pulsa Sincronizar. Se guarda solo en este navegador; no sale de tu dispositivo salvo hacia Garmin.</li>
-      </ol>
-      <input id="gkey" type="password" placeholder="Pega aquí tu clave de Garmin" autocomplete="off" spellcheck="false">
-      <div class="grid2" style="margin-top:10px;align-items:end"><label>Traer salidas de<select id="gfrom"><option value="1">el último año</option><option value="2" selected>los últimos 2 años</option><option value="5">los últimos 5 años</option><option value="0">siempre</option></select></label><button id="gsync" class="pri" type="button">Sincronizar</button></div>
+      <div class="sec">Sincronización automática con Garmin</div>
+      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Garmin no deja que una página web lea tus datos desde el navegador. Por eso la descarga la hace GitHub cada noche: lee tus salidas con tu clave, las guarda cifradas con tu contraseña y esta app las abre aquí.</p>
+      <input id="gpw" type="password" placeholder="Contraseña de tus salidas" autocomplete="current-password" spellcheck="false">
+      <div class="row"><button id="gload" class="pri" type="button" style="flex:1">Cargar mis salidas</button></div>
       <p id="gstat" class="status"></p>
       <div class="row" id="grow" hidden><button id="gshow" class="gh" type="button">Ver lo que he rodado</button><button id="gwipe" class="gh" type="button">Borrar mis salidas</button></div>
-      <div class="row"><button id="gforget" class="gh" type="button">Olvidar clave</button></div>
+      <div class="row"><button id="gforget" class="gh" type="button">Olvidar contraseña</button><a class="gh" style="display:inline-grid;place-items:center;border:1px solid var(--ln);border-radius:12px;min-height:44px;padding:0 14px;text-decoration:none;color:var(--tx);font-weight:600" href="https://github.com/migueldalvarez-coder/Rutas-mtb/actions/workflows/garmin.yml" target="_blank" rel="noopener">Sincronizar ahora en GitHub</a></div>
       <div class="sec">Otra forma: importar tus archivos</div>
       <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Sirve si la conexión directa no funciona. Acepta FIT, GPX o ZIP. Para traerlo todo de una vez, pide tu exportación en garmin.com → Cuenta → Gestión de datos → Exportar datos; te llega un ZIP por correo. Si es muy grande, descomprímelo y sube los ZIP de la carpeta «DI-Connect-Uploaded-Files».</p>
       <label class="drop"><input type="file" id="gfile" accept=".fit,.gpx,.zip" multiple hidden><b>Importar mis salidas</b><span>FIT, GPX o ZIP de Garmin</span></label>
@@ -862,42 +859,24 @@ function renderGsum(){
 }
 let ridesShown=false;const layerRides=L.featureGroup();
 function drawRides(){layerRides.clearLayers();if(!rides.length)return;L.polyline(rides.map(r=>r.pts),{color:'#ffffff',weight:2.2,opacity:.55,interactive:false}).addTo(layerRides)}
-async function gToken(){
-  const key=(LS.get('rmtb_gkey','')||'').trim();if(!key)throw new Error('Pega primero tu clave de Garmin.');
-  const t=LS.get('rmtb_gtok',null);if(t&&t.k===key.slice(-6)&&Date.now()-t.at<22*3600e3)return t.v;
-  let res;try{res=await fetch(GAPI+'/personalapitoken-service/personal-api/personal-api-key/token',{method:'POST',headers:{Authorization:'ApiKey '+key}})}catch(e){const er=new Error('cors');er.cors=true;throw er}
-  if(res.status===401||res.status===403)throw new Error('Garmin no acepta la clave: puede estar mal copiada o caducada. Crea una nueva.');
-  if(!res.ok)throw new Error('Garmin respondió con un error ('+res.status+').');
-  let txt=(await res.text()).trim();try{const j=JSON.parse(txt);txt=typeof j==='string'?j:(j.access_token||j.token||j.accessToken||txt)}catch(e){}
-  txt=String(txt).replace(/^"|"$/g,'');LS.set('rmtb_gtok',{v:txt,at:Date.now(),k:key.slice(-6)});return txt;
-}
-async function gGet(path,tok,bin){
-  let res;try{res=await fetch(GAPI+path,{headers:{Authorization:'Bearer '+tok}})}catch(e){const er=new Error('cors');er.cors=true;throw er}
-  if(res.status===401){LS.set('rmtb_gtok',null);throw new Error('La sesión con Garmin ha caducado. Vuelve a sincronizar.')}
-  if(!res.ok)throw new Error('Garmin respondió con un error ('+res.status+').');
-  return bin?res.arrayBuffer():res.json();
-}
-const isRide=a=>{const k=((a.activityType&&a.activityType.typeKey)||'').toLowerCase();return /bik|cycl|mountain|gravel/.test(k)&&!/indoor|virtual|trainer|spin/.test(k)};
-let gBusy=false;
-async function gSync(){
-  if(gBusy)return;const st=$('#gstat'),yrs=+$('#gfrom').value;gBusy=true;$('#gsync').disabled=true;
+const b64u=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function loadEnc(pw,quiet){
+  const st=$('#gstat');if(!quiet)busy(st,'Cargando tus salidas de Garmin…');
   try{
-    busy(st,'Conectando con Garmin…');const tok=await gToken();
-    const from=yrs?new Date(Date.now()-yrs*365.25*864e5).toISOString().slice(0,10):'2000-01-01',to=new Date().toISOString().slice(0,10);
-    const acts=[];for(let start=0;start<5000;start+=100){busy(st,`Leyendo tu lista de actividades… ${acts.length}`);const page=await gGet(`/activitylist-service/activities/search/activities?start=${start}&limit=100&startDate=${from}&endDate=${to}`,tok);const arr=Array.isArray(page)?page:(page.activityList||page.activities||[]);acts.push(...arr);if(arr.length<100)break}
-    const todo=acts.filter(isRide).filter(a=>!rides.some(r=>r.id==='g-'+a.activityId));
-    let n=0,fail=0;const batch=[];
-    for(const a of todo){
-      busy(st,`Descargando salidas: ${n} de ${todo.length}…`);
-      try{const buf=await gGet('/download-service/files/activity/'+a.activityId,tok,true);await ridesFromBlob('a.zip',buf,{id:a.activityId,name:a.activityName||'Salida',date:a.startTimeLocal||a.startTimeGMT||null},batch)}catch(e){if(e.cors)throw e;fail++}
-      n++;if(batch.length>=15){await saveRides(batch.splice(0))}
-    }
-    await saveRides(batch);
-    say(st,`Listo: ${acts.filter(isRide).length} salidas en bici en Garmin, ${todo.length-fail} nuevas importadas${fail?', '+fail+' no se pudieron descargar':''}. Las rutas ya muestran si las has hecho.`,'ok');
-  }catch(e){
-    if(e.cors)say(st,'Garmin no deja que una web lea tus datos directamente desde el navegador. Usa la opción de abajo: descarga tus salidas de Garmin Connect e impórtalas aquí. El resultado es el mismo.','err');
-    else say(st,e.message,'err');
-  }finally{gBusy=false;$('#gsync').disabled=false}
+    const res=await fetch('data/rides.enc?t='+Date.now(),{cache:'no-store'});
+    if(res.status===404){if(!quiet)say(st,'Todavía no hay salidas sincronizadas. Revisa que la sincronización de GitHub haya terminado.','warn');return}
+    if(!res.ok)throw new Error('No se pudo leer el archivo de salidas ('+res.status+').');
+    const j=await res.json();
+    const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64u(j.salt),iterations:j.iter||200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(j.iv)},key,b64u(j.ct))}catch(e){const er=new Error('La contraseña no coincide con la que pusiste en GitHub (secreto RIDES_PASSWORD).');er.pw=true;throw er}
+    const data=JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    const g=(data.rides||[]).filter(r=>Array.isArray(r.pts)&&r.pts.length>1);
+    rides=rides.filter(r=>!String(r.id).startsWith('g-')).concat(g);
+    try{await IDB.clear();for(const r of rides)await IDB.put(r)}catch(e){}
+    rebuildGrid();afterRides();LS.set('rmtb_gpw',pw);
+    if(!quiet)say(st,`${g.length} salidas de Garmin cargadas`+(data.updated?` (sincronizadas el ${new Date(data.updated).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})})`:'')+'. Las rutas ya muestran si las has hecho.','ok');
+  }catch(e){if(!quiet||e.pw)say(st,e.message,'err')}
 }
 async function gImport(files){
   const st=$('#gstat');const out=[];let i=0;
@@ -905,7 +884,7 @@ async function gImport(files){
   await saveRides(out);
   say(st,out.length?`${out.length} salidas importadas. Las rutas ya muestran si las has hecho.`:'No se encontraron salidas en bici con GPS en esos archivos.',out.length?'ok':'warn');
 }
-IDB.all().then(a=>{rides=a||[];rebuildGrid();afterRides()}).catch(()=>renderGsum());
+IDB.all().then(a=>{rides=a||[];rebuildGrid();afterRides()}).catch(()=>renderGsum()).finally(()=>{const pw=LS.get('rmtb_gpw','');if(pw)loadEnc(pw,true)});
 
 /* ================= Panel / vistas ================= */
 let prevView='explorar';
@@ -1024,9 +1003,10 @@ map.on('moveend',()=>{const c=map.getCenter();LS.set('rmtb_view',{lat:c.lat,lng:
 map.on('dragstart',()=>{placeName=''});
 window.addEventListener('resize',()=>{if(!isDesk())setSheet(sheet)});
 
-$('#gkey').value=LS.get('rmtb_gkey','')||'';
-$('#gsync').addEventListener('click',()=>{const k=$('#gkey').value.trim();if(!k){say($('#gstat'),'Pega primero tu clave de Garmin.','warn');return}if(k!==LS.get('rmtb_gkey',''))LS.set('rmtb_gtok',null);LS.set('rmtb_gkey',k);gSync()});
-$('#gforget').addEventListener('click',()=>{LS.set('rmtb_gkey','');LS.set('rmtb_gtok',null);$('#gkey').value='';say($('#gstat'),'Clave borrada de este navegador. Tus salidas ya importadas se mantienen.','ok')});
+try{localStorage.removeItem('rmtb_gkey');localStorage.removeItem('rmtb_gtok')}catch(e){}
+$('#gpw').value=LS.get('rmtb_gpw','')||'';
+$('#gload').addEventListener('click',()=>{const pw=$('#gpw').value;if(!pw){say($('#gstat'),'Escribe la contraseña que pusiste en GitHub (RIDES_PASSWORD).','warn');return}loadEnc(pw,false)});
+$('#gforget').addEventListener('click',()=>{LS.set('rmtb_gpw','');$('#gpw').value='';say($('#gstat'),'Contraseña olvidada en este navegador. Tus salidas ya cargadas se mantienen.','ok')});
 $('#gshow').addEventListener('click',()=>{ridesShown=!ridesShown;if(ridesShown){drawRides();layerRides.addTo(map);if(layerRides.getLayers().length)fit(layerRides.getBounds());if(!isDesk())setSheet('peek')}else map.removeLayer(layerRides);$('#gshow').textContent=ridesShown?'Ocultar lo que he rodado':'Ver lo que he rodado'});
 $('#gwipe').addEventListener('click',async e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Pulsa otra vez para borrar';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Borrar mis salidas'}},3000);return}
   b.classList.remove('sure');b.textContent='Borrar mis salidas';try{await IDB.clear()}catch(err){}rides=[];rebuildGrid();layerRides.clearLayers();afterRides();say($('#gstat'),'Salidas borradas de este navegador.','ok')});
