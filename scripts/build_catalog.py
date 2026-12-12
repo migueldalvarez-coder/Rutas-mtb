@@ -14,6 +14,7 @@ RADIUS_KM = 100
 MIN_KM = 20
 LOOP_M = 1000                        # inicio y fin a menos de 1 km = circular
 OUT = 'data/catalogo.json'
+BLOCKED = 0
 UA = {'User-Agent': 'rutas-mtb-catalogo/1.0 (github.com/migueldalvarez-coder/Rutas-mtb)'}
 
 
@@ -232,17 +233,22 @@ def elevation(segs):
     for k in range(0, len(smp), 100):
         ch = smp[k:k + 100]
         u = 'https://api.open-meteo.com/v1/elevation?latitude=' + ','.join(f'{s[1]:.5f}' for s in ch) + '&longitude=' + ','.join(f'{s[2]:.5f}' for s in ch)
-        for attempt in range(6):
+        global BLOCKED
+        if BLOCKED >= 3:
+            raise RuntimeError('servicio de altitud limitado; la app la calculará')
+        for attempt in range(2):
             try:
                 req = urllib.request.Request(u, headers=UA)
                 with urllib.request.urlopen(req, timeout=60) as f:
                     ele += json.loads(f.read())['elevation']
+                BLOCKED = 0
                 break
             except urllib.error.HTTPError as e:
-                if e.code != 429 or attempt == 5:
+                if e.code != 429 or attempt == 1:
+                    BLOCKED += e.code == 429
                     raise
-                time.sleep(30 * (attempt + 1))
-        time.sleep(2)
+                time.sleep(20)
+        time.sleep(1.5)
     # interpola en cada punto
     m, out = 0, []
     for c in cum:
