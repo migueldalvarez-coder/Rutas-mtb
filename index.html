@@ -120,7 +120,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
       <div class="homebar"><span>Salida desde: <b id="homeLbl">sin fijar</b></span><button id="homeMe" class="gh" type="button">Mi ubicación</button><button id="homeCenter" class="gh" type="button">Centro del mapa</button></div>
       <button id="go" class="pri" type="button" style="width:100%">Buscar rutas en esta zona</button>
       <button id="cat" class="catb" type="button"><b>Catálogo Pamplona</b><span>Todas las rutas circulares de más de 20 km a menos de 100 km · Gobierno de Navarra y OpenStreetMap</span></button>
-      <div class="row"><label class="ck"><input type="checkbox" id="incBike"> Incluir rutas ciclistas generales</label></div>
+      <div class="row"><label class="ck"><input type="checkbox" id="incBike"> Incluir rutas ciclistas generales</label><label class="ck"><input type="checkbox" id="fver"> Solo GPX verificados</label></div>
       <div class="row"><button id="trails" class="gh" type="button">Ver senderos con dificultad MTB</button><button id="cleartr" class="gh" type="button" hidden>Quitar senderos</button></div>
       <p id="status" class="status">Mueve el mapa a tu zona y pulsa buscar. Verás todas las rutas numeradas en el mapa y en la lista; marca «Comparar» en las que te interesen.</p>
       <p id="eleprog"></p>
@@ -171,6 +171,9 @@ label input,label select{margin-top:5px;background:var(--card2)}
 </style>
 
 <style>
+.qlist{display:grid;gap:6px}.qlist div{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border-radius:12px;padding:9px 12px}
+.qlist i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px}.qlist i.ok{background:#3fd48a;color:#08130c}.qlist i.ko{background:#ffd23f;color:#1a1400}
+.qlist b{display:block;font-size:14px}.qlist small{color:var(--mu);font-size:12.5px}
 .hero-img{display:block;width:100%;height:180px;object-fit:cover;border-radius:16px;margin:4px 0 10px}
 .back{background:transparent;padding:4px 0;color:var(--mu);min-height:36px;font-weight:600}
 h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-weight:800}
@@ -629,12 +632,28 @@ async function loadCatalog(){
   try{const res=await fetch('data/catalogo.json?t='+Math.floor(Date.now()/36e5),{cache:'no-cache'});
     if(res.status===404){say(st,'El catálogo todavía se está preparando. Prueba en unos minutos.','warn');return}
     const j=await res.json();bgRun++;
-    results=(j.routes||[]).map(o=>{const r={id:o.id,osmId:o.osmId,name:o.name,source:o.source,kind:o.kind||'mtb',tags:o.tags||{},surf:o.surf,link:o.link,licence:o.licence,image:o.image,gpx:o.gpx,origin:o.origin,segs:o.segs};r.dist=routeLen(r);r.d=rdiff(r);return r}).filter(r=>r.segs&&r.segs.length);
+    results=(j.routes||[]).map(o=>{const r={id:o.id,osmId:o.osmId,name:o.name,source:o.source,kind:o.kind||'mtb',tags:o.tags||{},surf:o.surf,link:o.link,licence:o.licence,image:o.image,gpx:o.gpx,origin:o.origin,segs:o.segs,full:o.full,q:o.q,town:o.town,dem:o.dem,tech:o.tech,npts:o.npts};r.dist=routeLen(r);r.d=rdiff(r);return r}).filter(r=>r.segs&&r.segs.length);
     showView('explorar');renderList();if(layerRes.getLayers().length)fit(layerRes.getBounds());
     const src={};results.forEach(r=>{src[r.source]=(src[r.source]||0)+1});
     say(st,`${results.length} rutas circulares de más de ${j.min_km||20} km a menos de ${j.radius_km||100} km de Pamplona (${Object.entries(src).map(([k,v])=>v+' de '+k).join(', ')}). Actualizado ${new Date(j.updated).toLocaleDateString('es-ES')}.`,'ok');
     setTimeout(bgWork,60);
   }catch(e){say(st,'No se pudo cargar el catálogo ('+e.message+').','err')}
+}
+
+async function ensureFull(r){
+  if(!r.full||r._full)return;
+  try{const res=await fetch(r.full+'?v='+encodeURIComponent(r.q?r.q.tramos+'-'+(r.npts||''):''),{cache:'no-cache'});if(!res.ok)return;const j=await res.json();
+    if(Array.isArray(j.segs)&&j.segs.length){r.segs=j.segs;r._full=true;r._st=null;r._smp=null;r._clp=null;r._c=null;r.dist=routeLen(r);r.d=rdiff(r);if(isSaved(r))persist()}}catch(e){}
+}
+function qTag(r){if(!r.q)return '';return r.q.ok?'<span class="st st-done">GPX ✓</span>':'<span class="st st-part">GPX: revisar</span>'}
+function qHTML(r){
+  if(!r.q)return '';const q=r.q,c=q.checks||{};const it=[
+    [c.continuo,'Trazado continuo',c.continuo?'Un solo tramo, sin cortes'+(q.reparados?` (${q.reparados} hueco${q.reparados>1?'s':''} reparado${q.reparados>1?'s':''} siguiendo caminos reales)`:''):`${q.tramos} tramos separados; hueco mayor ${m0(q.hueco_max)} m`],
+    [c.circular,'Circuito cerrado',`Salida y llegada a ${m0(q.cierre)} m`],
+    [c.longitud,'Coincide con la longitud oficial',q.dif_oficial==null?'Sin longitud oficial con la que comparar':`Diferencia ${q.dif_oficial>0?'+':''}${nf1.format(q.dif_oficial)} %`],
+    [true,'Altitud',r.dem?r.dem+' en cada punto':'Calculada con Open-Meteo'],
+    [true,'Precisión',r.npts?nf0.format(r.npts)+' puntos, sin recortar curvas':'—']];
+  return `<div class="sec">Fiabilidad del GPX · ${q.ok?'<span style="color:#3fd48a">verificado</span>':'<span style="color:#ffd23f">revisar antes de salir</span>'}</div><div class="qlist">${it.map(x=>`<div><i class="${x[0]?'ok':'ko'}">${x[0]?'✓':'!'}</i><span><b>${x[1]}</b><small>${esc(x[2])}</small></span></div>`).join('')}</div>`;
 }
 
 /* ================= Distancia en coche (OSRM) ================= */
@@ -660,13 +679,13 @@ function surfBar(s){if(!s)return '';return '<div class="surf">'+['path','track',
 function surfTxt(s){if(!s)return '';return ['path','track','road'].filter(k=>s[k]>=0.03).map(k=>Math.round(s[k]*100)+'% '+SURF[k][0].toLowerCase()).join(' · ')}
 function cardHTML(r,i,ctx){
   const st=getSt(r),col=ctx==='mis'?LVC[r.d.lvl||0]:PAL[i%PAL.length];
-  const bits=[isLoop(r)?'Circular':'Lineal',surfTxt(r.surf),r.drive?'a '+hm(r.drive.min/60)+' en coche':''].filter(Boolean).join(' · ');
+  const bits=[r.town?'Salida: '+r.town:'',isLoop(r)?'Circular':'Lineal',surfTxt(r.surf),r.drive?'a '+hm(r.drive.min/60)+' en coche':''].filter(Boolean).join(' · ');
   const sub=ctx==='mis'?[r.source,r.want?'Quiero hacer':''].filter(Boolean).join(' · '):[r.source,r.tags.network||'',r.kind==='bicycle'?'ruta ciclista':''].filter(Boolean).join(' · ');
   return `<li class="card" data-i="${i}" tabindex="0">
     <div class="ch"><span class="num" style="--c:${col}">${ctx==='mis'?(r.want?'★':'•'):i+1}</span><div class="tt"><b>${esc(r.name)}</b><small>${esc(sub)}</small></div>
     ${ctx==='mis'?`<button class="del" type="button" data-del="${i}">Borrar</button>`:`<label class="cmp"><input type="checkbox" data-cmp="${i}"${cmp.has(r.id)?' checked':''}>Comparar</label>`}</div>
     ${spark(r,col)}
-    <div class="kpis"><span><b>${km(r.dist)}</b> km</span><span><b>${st.ele?'+'+m0(st.up):'…'}</b> m</span><span><b>${st.ele?hm(tEst(st)):'…'}</b></span><span class="dif" style="--d:${LVC[r.d.lvl||0]}">${r.d.lvl?LV[r.d.lvl]+(r.d.est?' est.':''):'Sin dato'}</span>${stTag(r)}</div>
+    <div class="kpis"><span><b>${km(r.dist)}</b> km</span><span><b>${st.ele?'+'+m0(st.up):'…'}</b> m</span><span><b>${st.ele?hm(tEst(st)):'…'}</b></span><span class="dif" style="--d:${LVC[r.d.lvl||0]}">${r.d.lvl?LV[r.d.lvl]+(r.d.est?' est.':''):'Sin dato'}</span>${stTag(r)}${qTag(r)}</div>
     ${surfBar(r.surf)}<div class="sl">${esc(bits)}</div></li>`;
 }
 
@@ -681,6 +700,7 @@ function filtered(){
     if(cm&&(!r.drive||r.drive.min>cm))return false;
     if(df==='none'&&r.d.lvl)return false;if(df!=='all'&&df!=='none'&&String(r.d.lvl)!==df)return false;
     if(dn!=='all'){const d=doneOf(r);if(!d||d.s!==dn)return false}
+    if($('#fver').checked&&!(r.q&&r.q.ok))return false;
     if(ty==='loop'&&!isLoop(r))return false;if(ty==='line'&&isLoop(r))return false;
     if(tx&&!(r.name+' '+(r.tags.network||'')+' '+(r.tags.operator||'')+' '+(r.tags.description||'')+' '+(r.tags.ref||'')).toLowerCase().includes(tx))return false;return true});
   a.forEach(r=>{r._near=hav(cc,centerOf(r))});
@@ -715,6 +735,7 @@ async function select(r){
   drawSel(r);fit(layerSel.getBounds());renderDetail();
   $('.views').scrollTop=0;
   weather(r);
+  if(r.full&&!r._full){await ensureFull(r);if(current===r){drawSel(r);renderDetail()}}
   if(home&&!r.drive)driveTimes([r]).then(()=>{if(current===r)renderDetail()});
   if(!hasEle(r)){
     try{await addElevation(r);if(isSaved(r))persist()}catch(e){if(current===r){const p=$('#prof');if(p)p.innerHTML='<p class="status err">No se pudo obtener la altitud ('+esc(e.message)+').</p>'}return}
@@ -741,9 +762,9 @@ function renderDetail(){
     ['Web',/^https?:\/\//.test(t.website||'')?`<a href="${esc(t.website)}" target="_blank" rel="noopener">${esc(t.website)}</a>`:''],
     ['Ficha original',r.link&&!r.osmId?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.origin||r.source)}</a>`:''],['GPX original',r.gpx?`<a href="${esc(r.gpx)}" target="_blank" rel="noopener">Descargar</a>`:''],['Datos oficiales',t.longitud_oficial?esc(t.longitud_oficial+' km'+(t.desnivel_oficial?' · '+t.desnivel_oficial+' m':'')+(t.duracion?' · '+t.duracion+' h':'')):''],['Fuente',esc(r.link&&!r.osmId?r.source:'')],['Licencia',esc(r.licence||'')],
     ['Ver en',r.osmId?`<a href="https://www.openstreetmap.org/relation/${r.osmId}" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://mtb.waymarkedtrails.org/#route?type=relation&id=${r.osmId}" target="_blank" rel="noopener">Waymarked Trails</a>`:'']].filter(x=>x[1]);
-  $('#det').innerHTML=`${/^https:\/\//.test(r.image||'')?`<img class="hero-img" src="${esc(r.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}<h2>${esc(r.name)}</h2><div class="src">${esc(r.source)}${t.network?' · '+esc(t.network):''}</div>
+  $('#det').innerHTML=`${/^https:\/\//.test(r.image||'')?`<img class="hero-img" src="${esc(r.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}<h2>${esc(r.name)}</h2><div class="src">${r.town?'Salida en '+esc(r.town)+' · ':''}${esc(r.source)}${t.network?' · '+esc(t.network):''}</div>
     <div class="kg">${K.map(k=>`<div class="k"><span>${k[0]}</span><b>${esc(k[1])}</b></div>`).join('')}</div>
-    <div class="chips">${chips}</div>
+    <div class="chips">${chips}</div>${qHTML(r)}
     ${r.surf?`<div class="sec">Tipo de camino</div>${surfBar(r.surf)}<div class="leg">${['path','track','road','unk'].filter(k=>r.surf[k]>=0.01).map(k=>`<span><i style="background:${SURF[k][1]}"></i>${SURF[k][0]} ${Math.round(r.surf[k]*100)}%</span>`).join('')}</div>`:''}
     <div class="sec">Perfil</div><div id="prof" class="prof">${e?'':'<p class="status busy">Calculando perfil y desnivel…</p>'}</div>
     <div class="leg"><span><i style="background:#3fd48a"></i>&lt;6 %</span><span><i style="background:#ffd23f"></i>6–10 %</span><span><i style="background:#ffa53f"></i>10–15 %</span><span><i style="background:#ff5252"></i>&gt;15 %</span></div>
@@ -864,7 +885,7 @@ function parseGPX(txt,file){
 }
 
 /* ================= Mis rutas ================= */
-function slim(r){return {id:r.id,osmId:r.osmId,tech:r.tech,surf:r.surf,name:r.name,source:r.source,kind:r.kind,tags:r.tags,want:!!r.want,added:r.added||Date.now(),segs:r.segs.map(s=>s.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),p[2]==null?null:+(+p[2]).toFixed(1)]))}}
+function slim(r){return {id:r.id,osmId:r.osmId,tech:r.tech,q:r.q,full:r.full,_full:r._full,town:r.town,dem:r.dem,npts:r.npts,link:r.link,licence:r.licence,image:r.image,gpx:r.gpx,origin:r.origin,surf:r.surf,name:r.name,source:r.source,kind:r.kind,tags:r.tags,want:!!r.want,added:r.added||Date.now(),segs:r.segs.map(s=>s.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),p[2]==null?null:+(+p[2]).toFixed(1)]))}}
 function hydrate(o){o.dist=routeLen(o);o._st=null;o.d=rdiff(o);return o}
 saved=saved.filter(o=>o&&Array.isArray(o.segs)&&o.segs.length).map(hydrate);
 function persist(){const ok=LS.set('rmtb_saved_v1',saved.map(slim));if(!ok)say($('#mstat'),'El navegador no deja guardar más rutas (memoria llena). Borra alguna.','err');return ok}
@@ -1351,7 +1372,7 @@ $('#back').addEventListener('click',()=>{layerSel.clearLayers();if(hoverMk){map.
 $('#loc').addEventListener('click',()=>locate((la,lo,acc)=>placeMe(la,lo,acc)));
 $('#homeMe').addEventListener('click',()=>locate((la,lo,acc,city)=>{placeMe(la,lo,acc);setHome(la,lo,city||null)}));
 $('#homeCenter').addEventListener('click',()=>{const c=map.getCenter();setHome(c.lat,c.lng,null)});
-const fil=['dmin','dmax','umin','umax','cmax','fdone','fdiff','ftype','ftext','ford','incBike'];
+const fil=['dmin','dmax','umin','umax','cmax','fdone','fdiff','ftype','ftext','ford','incBike','fver'];
 const fsv=LS.get('rmtb_filters2',{});
 const saveF=()=>{const o={};fil.forEach(k=>{const e=$('#'+k);o[k]=e.type==='checkbox'?e.checked:e.value});LS.set('rmtb_filters2',o)};
 fil.forEach(id=>{const el=$('#'+id);if(fsv[id]!=null){if(el.type==='checkbox')el.checked=fsv[id];else el.value=fsv[id]}
@@ -1378,7 +1399,7 @@ $('#bkImp').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
 $('#det').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!current)return;const r=current;
   if(b.classList.contains('climb')&&r._clp){const c=r._clp[+b.dataset.c],P=getSt(r).prof.slice(c.a,c.b+1).map(x=>[x[2][0],x[2][1]]);drawSel(r);L.polyline(P,{color:'#ffffff',weight:9,opacity:.95}).addTo(layerSel);fit(L.latLngBounds(P));if(!isDesk())setSheet('peek');return}
-  if(b.id==='dl'){if(!hasEle(r)){b.textContent='Preparando altitudes…';try{await addElevation(r)}catch(err){}}download(fname(r.name,'.gpx'),toGPX(r),'application/gpx+xml');b.textContent='Descargado ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Descargar GPX para Garmin'},2500)}
+  if(b.id==='dl'){if(r.full&&!r._full){b.textContent='Cargando trazado completo…';await ensureFull(r)}if(!hasEle(r)){b.textContent='Preparando altitudes…';try{await addElevation(r)}catch(err){}}download(fname(r.name,'.gpx'),toGPX(r),'application/gpx+xml');b.textContent='Descargado ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Descargar GPX para Garmin'},2500)}
   else if(b.id==='aCmp'){toggleCmp(r);renderDetail();renderList()}
   else if(b.id==='aSav'){if(isSaved(r))saved.splice(saved.findIndex(x=>x.id===r.id),1);else ensureSaved(r);persist();renderMis();renderDetail()}
   else if(b.id==='aWant'){const s=ensureSaved(r);s.want=!s.want;persist();renderMis();renderDetail()}
