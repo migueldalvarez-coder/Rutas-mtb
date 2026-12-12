@@ -7,7 +7,7 @@ en un radio de 100 km de Pamplona, a partir de fuentes abiertas:
 Para cada ruta calcula distancia, desnivel (Open-Meteo), superficie (OSM)
 y guarda la geometría simplificada.
 """
-import io, json, math, os, sys, time, urllib.parse, urllib.request, zipfile
+import io, json, math, os, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
 
 CENTER = (42.8125, -1.6458)          # Pamplona
 RADIUS_KM = 100
@@ -171,7 +171,7 @@ def from_idena():
     prj = next((z.read(n).decode('latin-1') for n in names if n.lower() == (base + '.prj').lower()), None)
     src = CRS.from_wkt(prj) if prj else CRS.from_epsg(25830)
     tr = Transformer.from_crs(src, 'EPSG:4326', always_xy=True)
-    enc = 'utf-8'
+    enc = 'cp1252'
     for n in names:
         if n.lower() == (base + '.cpg').lower():
             enc = z.read(n).decode().strip() or enc
@@ -198,10 +198,14 @@ def from_idena():
         segs = stitch(segs)
         low = {k.lower(): v for k, v in rec.items()}
         name = next((low[k] for k in ('nombre', 'denominaci', 'denominacion', 'nom_ruta', 'ruta', 'name', 'titulo') if low.get(k)), '') or f'Ruta BTT {i + 1}'
-        tags = {k: v for k, v in rec.items() if v and len(v) < 300}
-        url = next((v for v in rec.values() if v.startswith('http')), None)
-        out.append({'id': f'idena-{i}', 'name': name, 'source': 'Gobierno de Navarra (IDENA)', 'kind': 'mtb',
+        g = lambda k: (low.get(k) or '').strip()
+        img = g('imagen'); img = img[img.find('http'):] if 'http' in img else ''
+        tags = {'difficulty': g('dificultad'), 'description': g('descripcio'), 'fuente': g('fuente'), 'longitud_oficial': g('longitud'), 'desnivel_oficial': g('desnivel'), 'duracion': g('duracion')}
+        tags = {k: v for k, v in tags.items() if v}
+        url = g('url') if g('url').startswith('http') else None
+        out.append({'id': f"idena-{g('idruta') or i}", 'name': name, 'source': 'Gobierno de Navarra (IDENA)', 'kind': 'mtb',
                     'licence': 'CC BY 4.0 © Gobierno de Navarra', 'link': url or 'https://datosabiertos.navarra.es/dataset/spasitnadotaci_lin_rutasbtt-xml',
+                    'image': img or None, 'gpx': g('descarga') if g('descarga').startswith('http') else None, 'origin': g('fuente') or None,
                     'tags': tags, 'surf': None, 'segs': segs})
     return out
 
@@ -228,8 +232,17 @@ def elevation(segs):
     for k in range(0, len(smp), 100):
         ch = smp[k:k + 100]
         u = 'https://api.open-meteo.com/v1/elevation?latitude=' + ','.join(f'{s[1]:.5f}' for s in ch) + '&longitude=' + ','.join(f'{s[2]:.5f}' for s in ch)
-        ele += json.loads(http(u, timeout=60))['elevation']
-        time.sleep(0.25)
+        for attempt in range(6):
+            try:
+                req = urllib.request.Request(u, headers=UA)
+                with urllib.request.urlopen(req, timeout=60) as f:
+                    ele += json.loads(f.read())['elevation']
+                break
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or attempt == 5:
+                    raise
+                time.sleep(30 * (attempt + 1))
+        time.sleep(2)
     # interpola en cada punto
     m, out = 0, []
     for c in cum:
@@ -276,8 +289,19 @@ def main():
             continue
         uniq.append(r)
     print(f'Sin duplicados: {len(uniq)}')
+    prev = {}
+    try:
+        for o in json.load(open(OUT))['routes']:
+            if o.get('up') is not None:
+                prev[o['id']] = o
+    except Exception:
+        pass
     out = []
     for i, r in enumerate(uniq):
+        old = prev.get(r['id'])
+        if old and abs(old.get('dist', 0) - r['dist']) < 50 and sum(len(s) for s in old['segs']) == sum(len(s) for s in r['segs']):
+            out.append({**r, 'segs': old['segs'], 'up': old['up'], 'dn': old.get('dn'), 'emax': old.get('emax'), 'emin': old.get('emin')})
+            continue
         try:
             ev = elevation(r['segs'])
         except Exception as e:
