@@ -82,7 +82,8 @@ a{color:var(--ac)}
     <button data-t="explorar" class="on">Explorar</button>
     <button data-t="comparar">Comparar<b id="ncmp" hidden></b></button>
     <button data-t="mis">Mis rutas<b id="nmis" hidden></b></button>
-    <button data-t="webs">Otras webs</button>
+    <button data-t="garmin">Garmin</button>
+    <button data-t="webs">Webs</button>
     <button data-t="ayuda">Ayuda</button>
   </nav>
   <div class="views">
@@ -126,6 +127,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
           <label>Dificultad<select id="fdiff"><option value="all">Todas</option><option value="1">Fácil</option><option value="2">Media</option><option value="3">Difícil</option><option value="none">Sin dato</option></select></label>
           <label>Tipo<select id="ftype"><option value="all">Todas</option><option value="loop">Circulares</option><option value="line">Lineales</option></select></label>
           <label>Máx. en coche (min)<input id="cmax" type="number" min="0" step="5" inputmode="numeric"></label>
+          <label>Estado<select id="fdone"><option value="all">Todas</option><option value="new">Solo nuevas</option><option value="part">Parciales</option><option value="done">Ya hechas</option></select></label>
           <label>Ordenar<select id="ford"><option value="near">Más cercanas al centro</option><option value="home">Más cerca de casa</option><option value="short">Más cortas</option><option value="long">Más largas</option><option value="upasc">Menos desnivel</option><option value="path">Más sendero</option><option value="name">Por nombre</option></select></label>
         </div>
         <label>Texto<input id="ftext" type="search" placeholder="nombre, red, club…"></label>
@@ -246,6 +248,28 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 .help ol,.help ul{padding-left:20px;margin:6px 0;color:#cfd8d2;font-size:14px}
 .help li{margin:5px 0}
 </style>
+<style>
+.st{display:inline-block;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:800}
+.st-done{background:#3fd48a;color:#08130c}.st-part{background:#ffd23f;color:#1a1400}.st-new{border:1px solid rgba(200,245,60,.6);color:var(--ac)}
+.steps{padding-left:20px;margin:6px 0 12px;font-size:14px;color:#cfd8d2}.steps li{margin:5px 0}
+</style>
+    <section id="v-garmin" class="view">
+      <div id="gsum"></div>
+      <div class="sec">Conectar con Garmin Connect</div>
+      <ol class="steps">
+        <li>Crea tu clave en <a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener">Garmin Connect → Personal API Key</a>. En el móvil, ábrelo en el navegador, no en la app de Garmin.</li>
+        <li>Pégala aquí y pulsa Sincronizar. Se guarda solo en este navegador; no sale de tu dispositivo salvo hacia Garmin.</li>
+      </ol>
+      <input id="gkey" type="password" placeholder="Pega aquí tu clave de Garmin" autocomplete="off" spellcheck="false">
+      <div class="grid2" style="margin-top:10px;align-items:end"><label>Traer salidas de<select id="gfrom"><option value="1">el último año</option><option value="2" selected>los últimos 2 años</option><option value="5">los últimos 5 años</option><option value="0">siempre</option></select></label><button id="gsync" class="pri" type="button">Sincronizar</button></div>
+      <p id="gstat" class="status"></p>
+      <div class="row" id="grow" hidden><button id="gshow" class="gh" type="button">Ver lo que he rodado</button><button id="gwipe" class="gh" type="button">Borrar mis salidas</button></div>
+      <div class="row"><button id="gforget" class="gh" type="button">Olvidar clave</button></div>
+      <div class="sec">Otra forma: importar tus archivos</div>
+      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Sirve si la conexión directa no funciona. Acepta FIT, GPX o ZIP. Para traerlo todo de una vez, pide tu exportación en garmin.com → Cuenta → Gestión de datos → Exportar datos; te llega un ZIP por correo. Si es muy grande, descomprímelo y sube los ZIP de la carpeta «DI-Connect-Uploaded-Files».</p>
+      <label class="drop"><input type="file" id="gfile" accept=".fit,.gpx,.zip" multiple hidden><b>Importar mis salidas</b><span>FIT, GPX o ZIP de Garmin</span></label>
+    </section>
+
     <section id="v-ayuda" class="view help">
       <h3 style="margin-top:4px">Pasar una ruta al Garmin Edge</h3>
       <ol>
@@ -388,8 +412,9 @@ function surfClass(tg){
 const scaleColor=s=>{const n=parseInt(s);return isNaN(n)?'#777':['#3fd48a','#4d9bff','#ff5252','#e8e8e8','#c77dff','#c77dff','#c77dff'][Math.min(n,6)]};
 
 /* ================= Avisos ================= */
-function busy(el,msg){const t0=Date.now();clearInterval(tmr);el.className='status busy';const u=()=>{el.textContent=msg+' ('+Math.round((Date.now()-t0)/1000)+' s)'};u();tmr=setInterval(u,1000)}
-function say(el,msg,cls){if(el.id==='status')clearInterval(tmr);el.className='status '+(cls||'');el.textContent=msg}
+let tmrEl=null;
+function busy(el,msg){const t0=Date.now();clearInterval(tmr);tmrEl=el;el.className='status busy';const u=()=>{el.textContent=msg+' ('+Math.round((Date.now()-t0)/1000)+' s)'};u();tmr=setInterval(u,1000)}
+function say(el,msg,cls){if(el===tmrEl)clearInterval(tmr);el.className='status '+(cls||'');el.textContent=msg}
 
 /* ================= Servicios ================= */
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
@@ -525,7 +550,7 @@ function cardHTML(r,i,ctx){
     <div class="ch"><span class="num" style="--c:${col}">${ctx==='mis'?(r.want?'★':'•'):i+1}</span><div class="tt"><b>${esc(r.name)}</b><small>${esc(sub)}</small></div>
     ${ctx==='mis'?`<button class="del" type="button" data-del="${i}">Borrar</button>`:`<label class="cmp"><input type="checkbox" data-cmp="${i}"${cmp.has(r.id)?' checked':''}>Comparar</label>`}</div>
     ${spark(r,col)}
-    <div class="kpis"><span><b>${km(r.dist)}</b> km</span><span><b>${st.ele?'+'+m0(st.up):'…'}</b> m</span><span><b>${st.ele?hm(st.time):'…'}</b></span><span class="dif" style="--d:${LVC[r.d.lvl||0]}">${r.d.lvl?LV[r.d.lvl]+(r.d.est?' est.':''):'Sin dato'}</span></div>
+    <div class="kpis"><span><b>${km(r.dist)}</b> km</span><span><b>${st.ele?'+'+m0(st.up):'…'}</b> m</span><span><b>${st.ele?hm(st.time):'…'}</b></span><span class="dif" style="--d:${LVC[r.d.lvl||0]}">${r.d.lvl?LV[r.d.lvl]+(r.d.est?' est.':''):'Sin dato'}</span>${stTag(r)}</div>
     ${surfBar(r.surf)}<div class="sl">${esc(bits)}</div></li>`;
 }
 
@@ -533,12 +558,13 @@ function cardHTML(r,i,ctx){
 function num(id){const v=parseFloat($('#'+id).value);return isNaN(v)||v<=0?null:v}
 function filtered(){
   const mn=num('dmin')||0,mx=num('dmax')||Infinity,umn=num('umin'),umx=num('umax'),cm=num('cmax');
-  const df=$('#fdiff').value,ty=$('#ftype').value,tx=$('#ftext').value.trim().toLowerCase(),ord=$('#ford').value;
+  const dn=$('#fdone').value,df=$('#fdiff').value,ty=$('#ftype').value,tx=$('#ftext').value.trim().toLowerCase(),ord=$('#ford').value;
   const c=map.getCenter(),cc=[c.lat,c.lng];
   const a=results.filter(r=>{const k=r.dist/1000;if(k<mn||k>mx)return false;
     if(umn||umx){if(!hasEle(r))return false;const up=getSt(r).up;if(umn&&up<umn)return false;if(umx&&up>umx)return false}
     if(cm&&(!r.drive||r.drive.min>cm))return false;
     if(df==='none'&&r.d.lvl)return false;if(df!=='all'&&df!=='none'&&String(r.d.lvl)!==df)return false;
+    if(dn!=='all'){const d=doneOf(r);if(!d||d.s!==dn)return false}
     if(ty==='loop'&&!isLoop(r))return false;if(ty==='line'&&isLoop(r))return false;
     if(tx&&!(r.name+' '+(r.tags.network||'')+' '+(r.tags.operator||'')+' '+(r.tags.description||'')+' '+(r.tags.ref||'')).toLowerCase().includes(tx))return false;return true});
   a.forEach(r=>{r._near=hav(cc,centerOf(r))});
@@ -593,7 +619,7 @@ function renderDetail(){
   const r=current;if(!r)return;
   const st=getSt(r),e=st.ele,t=r.tags||{},s=startOf(r),sv=savedOf(r);
   const K=[['Distancia',km(st.dist)+' km'],['Desnivel +',e?m0(st.up)+' m':'…'],['Tiempo est.',e?hm(st.time):'…'],['Desnivel −',e?m0(st.dn)+' m':'…'],['Altitud máx.',e?m0(st.mx)+' m':'…'],['Pendiente máx.',e?Math.round(st.slope*100)+' %':'…']];
-  const chips=[`<span style="color:${LVC[r.d.lvl||0]}">${esc(r.d.lvl?LV[r.d.lvl]+(r.d.est?' (est.)':''):'Dificultad sin dato')}</span>`,`<span>${isLoop(r)?'Circular':'Lineal'}</span>`,r.drive?`<span>${hm(r.drive.min/60)} en coche · ${nf0.format(r.drive.km)} km</span>`:''].join('');
+  const chips=[`<span style="color:${LVC[r.d.lvl||0]}">${esc(r.d.lvl?LV[r.d.lvl]+(r.d.est?' (est.)':''):'Dificultad sin dato')}</span>`,`<span>${isLoop(r)?'Circular':'Lineal'}</span>`,r.drive?`<span>${hm(r.drive.min/60)} en coche · ${nf0.format(r.drive.km)} km</span>`:'',(()=>{const d=doneOf(r);return d?`<span class="st st-${d.s}" style="padding:6px 10px">${d.s==='done'?'Ya la has hecho':d.s==='part'?'Hecha en parte':'Nueva para ti'}${d.s==='new'?'':' · '+Math.round(d.c*100)+'%'}</span>`:''})()].join('');
   const rows=[['Escala',esc(r.d.lab)],['Red',esc(t.network)],['Gestiona',esc(t.operator)],['Código',esc(t.ref)],['Desde / hasta',t.from||t.to?esc((t.from||'?')+' → '+(t.to||'?')):''],['Descripción',esc(t.description)],['Tramos',r.segs.length>1?r.segs.length+' tramos sin unir: revisa el trazado':''],
     ['Web',/^https?:\/\//.test(t.website||'')?`<a href="${esc(t.website)}" target="_blank" rel="noopener">${esc(t.website)}</a>`:''],
     ['Ver en',r.osmId?`<a href="https://www.openstreetmap.org/relation/${r.osmId}" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://mtb.waymarkedtrails.org/#route?type=relation&id=${r.osmId}" target="_blank" rel="noopener">Waymarked Trails</a>`:'']].filter(x=>x[1]);
@@ -768,6 +794,119 @@ function renderLinks(){
   $('#links').innerHTML=W.map(w=>`<li><b>${esc(w.n)}</b><span class="mu">${esc(w.d)}</span><span class="btns">${w.u?`<a class="m" href="${esc(w.u)}" target="_blank" rel="noopener">Abrir en el mapa</a>`:''}${w.g?`<a href="${esc(w.g)}" target="_blank" rel="noopener">Buscar en Google${P?' · '+esc(P):''}</a>`:''}</span></li>`).join('');
 }
 
+/* ================= Garmin: mis salidas ================= */
+const GAPI='https://personal.connectapi.garmin.com';
+const IDB={db:null,
+  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{const r=indexedDB.open('rutasmtb',1);r.onupgradeneeded=()=>r.result.createObjectStore('rides',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res(r.result)};r.onerror=()=>rej(r.error)})},
+  async all(){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('rides').objectStore('rides').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})},
+  async put(o){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('rides','readwrite');t.objectStore('rides').put(o);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
+  async clear(){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('rides','readwrite');t.objectStore('rides').clear();t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
+let rides=[], gridVer=0;const grid=new Set();const CL=0.00025,CG=0.00034;
+const cellKey=(la,lo)=>Math.floor(la/CL)+','+Math.floor(lo/CG);
+function addToGrid(pts){
+  for(let i=0;i<pts.length;i++){const p=pts[i];grid.add(cellKey(p[0],p[1]));
+    if(i){const a=pts[i-1],d=hav(a,p);if(d>20&&d<500){const n=Math.ceil(d/20);for(let k=1;k<n;k++){const f=k/n;grid.add(cellKey(a[0]+(p[0]-a[0])*f,a[1]+(p[1]-a[1])*f))}}}}
+}
+function rebuildGrid(){grid.clear();rides.forEach(r=>addToGrid(r.pts));gridVer++}
+function nearGrid(p){const a=Math.floor(p[0]/CL),b=Math.floor(p[1]/CG);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(grid.has((a+i)+','+(b+j)))return true;return false}
+function doneOf(r){
+  if(!rides.length)return null;if(r._dv===gridVer)return r._done;
+  let tot=0,hit=0;const ck=p=>{tot++;if(nearGrid(p))hit++};
+  for(const s of r.segs){ck(s[0]);let rem=50;for(let i=1;i<s.length;i++){const a=s[i-1],b=s[i],d=hav(a,b);let pos=rem;while(pos<=d){const f=pos/d;ck([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);pos+=50}rem=pos-d}}
+  const c=tot?hit/tot:0;r._dv=gridVer;r._done={c,s:c>=0.7?'done':c>=0.2?'part':'new'};return r._done;
+}
+const STL={done:'Hecha',part:'Parcial',new:'Nueva'};
+function stTag(r){const d=doneOf(r);if(!d)return '';return `<span class="st st-${d.s}">${STL[d.s]}${d.s==='new'?'':' '+Math.round(d.c*100)+'%'}</span>`}
+function simplify(pts){const out=[];let last=null;for(const p of pts){if(!last||hav(last,p)>=25){out.push([+p[0].toFixed(5),+p[1].toFixed(5)]);last=p}}const e=pts.at(-1);if(e&&last!==e)out.push([+e[0].toFixed(5),+e[1].toFixed(5)]);return out}
+function parseFIT(buf){
+  const dv=new DataView(buf),SC=180/2147483648,pts=[];let sport=null;
+  if(buf.byteLength<14)throw new Error('archivo FIT vacío');
+  const hs=dv.getUint8(0);if(String.fromCharCode(dv.getUint8(8),dv.getUint8(9),dv.getUint8(10),dv.getUint8(11))!=='.FIT')throw new Error('no es un archivo FIT');
+  const end=Math.min(buf.byteLength,hs+dv.getUint32(4,true));const defs={};let p=hs;
+  const readData=(d,p0)=>{
+    if(d.gnum===20){let la=null,lo=null;for(const f of d.fields){if((f.num===0||f.num===1)&&f.sz===4&&p0+f.off+4<=buf.byteLength){const v=dv.getInt32(p0+f.off,d.le);if(v!==0x7FFFFFFF){if(f.num===0)la=v;else lo=v}}}if(la!=null&&lo!=null&&la!==0)pts.push([la*SC,lo*SC])}
+    else if(d.gnum===18&&sport==null){for(const f of d.fields)if(f.num===5&&f.sz===1&&p0+f.off<buf.byteLength)sport=dv.getUint8(p0+f.off)}
+    return p0+d.size};
+  try{
+    while(p<end){
+      const h=dv.getUint8(p++);
+      if(h&0x80){const d=defs[(h>>5)&3];if(!d)break;p=readData(d,p);continue}
+      const lt=h&0x0F;
+      if(h&0x40){p++;const le=dv.getUint8(p++)===0;const gnum=dv.getUint16(p,le);p+=2;const nf=dv.getUint8(p++);const fields=[];let size=0;
+        for(let i=0;i<nf;i++){const num=dv.getUint8(p),sz=dv.getUint8(p+1);p+=3;fields.push({num,sz,off:size});size+=sz}
+        if(h&0x20){const nd=dv.getUint8(p++);for(let i=0;i<nd;i++){size+=dv.getUint8(p+1);p+=3}}
+        defs[lt]={gnum,le,fields,size}}
+      else{const d=defs[lt];if(!d)break;p=readData(d,p)}
+    }
+  }catch(e){}
+  return {pts,sport};
+}
+let jszipP=null;
+function loadJSZip(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!jszipP)jszipP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>rej(new Error('no se pudo cargar el lector de ZIP'));document.head.appendChild(s)});return jszipP}
+async function ridesFromBlob(name,buf,meta,out){
+  const low=name.toLowerCase();
+  if(low.endsWith('.zip')){const Z=await loadJSZip();const z=await Z.loadAsync(buf);for(const f of Object.values(z.files)){if(f.dir)continue;const n=f.name.toLowerCase();if(!/\.(fit|gpx|zip)$/.test(n))continue;await ridesFromBlob(f.name,await f.async('arraybuffer'),meta,out)}return}
+  let pts=[],ok=true;
+  if(low.endsWith('.fit')){const r=parseFIT(buf);pts=r.pts;if(r.sport!=null&&r.sport!==2&&!meta)ok=false}
+  else if(low.endsWith('.gpx')){try{const g=parseGPX(new TextDecoder().decode(buf),name);pts=g.segs.flat()}catch(e){ok=false}}
+  if(!ok||pts.length<10)return;
+  const sp=simplify(pts),dist=segLen(sp);if(dist<500)return;
+  out.push({id:meta?'g-'+meta.id:'f-'+name.replace(/[^\w.-]/g,'_')+'-'+pts.length,name:meta?meta.name:name.replace(/\.(fit|gpx)$/i,'').split('/').pop(),date:meta?meta.date:null,dist,pts:sp});
+}
+async function saveRides(list){for(const r of list){if(!rides.some(x=>x.id===r.id)){rides.push(r);try{await IDB.put(r)}catch(e){}}}rebuildGrid();afterRides()}
+function afterRides(){renderGsum();renderList();if(current)renderDetail();if(ridesShown)drawRides()}
+function renderGsum(){
+  const n=rides.length,k=rides.reduce((a,r)=>a+r.dist,0),last=rides.map(r=>r.date).filter(Boolean).sort().at(-1);
+  $('#gsum').innerHTML=n?`<div class="kg"><div class="k"><span>Salidas</span><b>${nf0.format(n)}</b></div><div class="k"><span>Km rodados</span><b>${nf0.format(k/1000)}</b></div><div class="k"><span>Última</span><b>${last?new Date(last).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'–'}</b></div></div>`:'<p class="empty" style="padding-top:0">Aún no hay salidas tuyas cargadas. Conecta Garmin o importa tus archivos y cada ruta se marcará como <b>Hecha</b>, <b>Parcial</b> o <b>Nueva</b>.</p>';
+  $('#grow').hidden=!n;
+}
+let ridesShown=false;const layerRides=L.featureGroup();
+function drawRides(){layerRides.clearLayers();if(!rides.length)return;L.polyline(rides.map(r=>r.pts),{color:'#ffffff',weight:2.2,opacity:.55,interactive:false}).addTo(layerRides)}
+async function gToken(){
+  const key=(LS.get('rmtb_gkey','')||'').trim();if(!key)throw new Error('Pega primero tu clave de Garmin.');
+  const t=LS.get('rmtb_gtok',null);if(t&&t.k===key.slice(-6)&&Date.now()-t.at<22*3600e3)return t.v;
+  let res;try{res=await fetch(GAPI+'/personalapitoken-service/personal-api/personal-api-key/token',{method:'POST',headers:{Authorization:'ApiKey '+key}})}catch(e){const er=new Error('cors');er.cors=true;throw er}
+  if(res.status===401||res.status===403)throw new Error('Garmin no acepta la clave: puede estar mal copiada o caducada. Crea una nueva.');
+  if(!res.ok)throw new Error('Garmin respondió con un error ('+res.status+').');
+  let txt=(await res.text()).trim();try{const j=JSON.parse(txt);txt=typeof j==='string'?j:(j.access_token||j.token||j.accessToken||txt)}catch(e){}
+  txt=String(txt).replace(/^"|"$/g,'');LS.set('rmtb_gtok',{v:txt,at:Date.now(),k:key.slice(-6)});return txt;
+}
+async function gGet(path,tok,bin){
+  let res;try{res=await fetch(GAPI+path,{headers:{Authorization:'Bearer '+tok}})}catch(e){const er=new Error('cors');er.cors=true;throw er}
+  if(res.status===401){LS.set('rmtb_gtok',null);throw new Error('La sesión con Garmin ha caducado. Vuelve a sincronizar.')}
+  if(!res.ok)throw new Error('Garmin respondió con un error ('+res.status+').');
+  return bin?res.arrayBuffer():res.json();
+}
+const isRide=a=>{const k=((a.activityType&&a.activityType.typeKey)||'').toLowerCase();return /bik|cycl|mountain|gravel/.test(k)&&!/indoor|virtual|trainer|spin/.test(k)};
+let gBusy=false;
+async function gSync(){
+  if(gBusy)return;const st=$('#gstat'),yrs=+$('#gfrom').value;gBusy=true;$('#gsync').disabled=true;
+  try{
+    busy(st,'Conectando con Garmin…');const tok=await gToken();
+    const from=yrs?new Date(Date.now()-yrs*365.25*864e5).toISOString().slice(0,10):'2000-01-01',to=new Date().toISOString().slice(0,10);
+    const acts=[];for(let start=0;start<5000;start+=100){busy(st,`Leyendo tu lista de actividades… ${acts.length}`);const page=await gGet(`/activitylist-service/activities/search/activities?start=${start}&limit=100&startDate=${from}&endDate=${to}`,tok);const arr=Array.isArray(page)?page:(page.activityList||page.activities||[]);acts.push(...arr);if(arr.length<100)break}
+    const todo=acts.filter(isRide).filter(a=>!rides.some(r=>r.id==='g-'+a.activityId));
+    let n=0,fail=0;const batch=[];
+    for(const a of todo){
+      busy(st,`Descargando salidas: ${n} de ${todo.length}…`);
+      try{const buf=await gGet('/download-service/files/activity/'+a.activityId,tok,true);await ridesFromBlob('a.zip',buf,{id:a.activityId,name:a.activityName||'Salida',date:a.startTimeLocal||a.startTimeGMT||null},batch)}catch(e){if(e.cors)throw e;fail++}
+      n++;if(batch.length>=15){await saveRides(batch.splice(0))}
+    }
+    await saveRides(batch);
+    say(st,`Listo: ${acts.filter(isRide).length} salidas en bici en Garmin, ${todo.length-fail} nuevas importadas${fail?', '+fail+' no se pudieron descargar':''}. Las rutas ya muestran si las has hecho.`,'ok');
+  }catch(e){
+    if(e.cors)say(st,'Garmin no deja que una web lea tus datos directamente desde el navegador. Usa la opción de abajo: descarga tus salidas de Garmin Connect e impórtalas aquí. El resultado es el mismo.','err');
+    else say(st,e.message,'err');
+  }finally{gBusy=false;$('#gsync').disabled=false}
+}
+async function gImport(files){
+  const st=$('#gstat');const out=[];let i=0;
+  for(const f of files){busy(st,`Leyendo ${f.name} (${++i} de ${files.length})…`);try{await ridesFromBlob(f.name,await f.arrayBuffer(),null,out)}catch(e){}}
+  await saveRides(out);
+  say(st,out.length?`${out.length} salidas importadas. Las rutas ya muestran si las has hecho.`:'No se encontraron salidas en bici con GPS en esos archivos.',out.length?'ok':'warn');
+}
+IDB.all().then(a=>{rides=a||[];rebuildGrid();afterRides()}).catch(()=>renderGsum());
+
 /* ================= Panel / vistas ================= */
 let prevView='explorar';
 function showView(v){
@@ -821,12 +960,12 @@ $('#back').addEventListener('click',()=>{layerSel.clearLayers();if(hoverMk){map.
 $('#loc').addEventListener('click',()=>locate((la,lo,acc)=>placeMe(la,lo,acc)));
 $('#homeMe').addEventListener('click',()=>locate((la,lo,acc,city)=>{placeMe(la,lo,acc);setHome(la,lo,city||null)}));
 $('#homeCenter').addEventListener('click',()=>{const c=map.getCenter();setHome(c.lat,c.lng,null)});
-const fil=['dmin','dmax','umin','umax','cmax','fdiff','ftype','ftext','ford','incBike'];
+const fil=['dmin','dmax','umin','umax','cmax','fdone','fdiff','ftype','ftext','ford','incBike'];
 const fsv=LS.get('rmtb_filters2',{});
 const saveF=()=>{const o={};fil.forEach(k=>{const e=$('#'+k);o[k]=e.type==='checkbox'?e.checked:e.value});LS.set('rmtb_filters2',o)};
 fil.forEach(id=>{const el=$('#'+id);if(fsv[id]!=null){if(el.type==='checkbox')el.checked=fsv[id];else el.value=fsv[id]}
   el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{saveF();if(id==='incBike'){if(results.length)searchArea()}else renderList()})});
-$('#freset').addEventListener('click',()=>{['dmin','dmax','umin','umax','cmax','ftext'].forEach(k=>$('#'+k).value='');$('#fdiff').value='all';$('#ftype').value='all';$('#ford').value='near';saveF();renderList()});
+$('#freset').addEventListener('click',()=>{['dmin','dmax','umin','umax','cmax','ftext'].forEach(k=>$('#'+k).value='');$('#fdiff').value='all';$('#fdone').value='all';$('#ftype').value='all';$('#ford').value='near';saveF();renderList()});
 $('#list').addEventListener('click',e=>{const cb=e.target.closest('[data-cmp]');if(cb){const r=shown[+cb.dataset.cmp];if(r&&!toggleCmp(r))cb.checked=false;return}if(e.target.closest('.cmp'))return;const it=e.target.closest('.card');if(it)select(shown[+it.dataset.i])});
 $('#list').addEventListener('keydown',e=>{if(e.key==='Enter'){const it=e.target.closest('.card');if(it)select(shown[+it.dataset.i])}});
 $('#list').addEventListener('mouseover',e=>{const it=e.target.closest('.card');$$('#list .card.hl').forEach(c=>{if(c!==it)hl(+c.dataset.i,false)});if(it&&!it.classList.contains('hl'))hl(+it.dataset.i,true)});
@@ -885,6 +1024,13 @@ map.on('moveend',()=>{const c=map.getCenter();LS.set('rmtb_view',{lat:c.lat,lng:
 map.on('dragstart',()=>{placeName=''});
 window.addEventListener('resize',()=>{if(!isDesk())setSheet(sheet)});
 
+$('#gkey').value=LS.get('rmtb_gkey','')||'';
+$('#gsync').addEventListener('click',()=>{const k=$('#gkey').value.trim();if(!k){say($('#gstat'),'Pega primero tu clave de Garmin.','warn');return}if(k!==LS.get('rmtb_gkey',''))LS.set('rmtb_gtok',null);LS.set('rmtb_gkey',k);gSync()});
+$('#gforget').addEventListener('click',()=>{LS.set('rmtb_gkey','');LS.set('rmtb_gtok',null);$('#gkey').value='';say($('#gstat'),'Clave borrada de este navegador. Tus salidas ya importadas se mantienen.','ok')});
+$('#gshow').addEventListener('click',()=>{ridesShown=!ridesShown;if(ridesShown){drawRides();layerRides.addTo(map);if(layerRides.getLayers().length)fit(layerRides.getBounds());if(!isDesk())setSheet('peek')}else map.removeLayer(layerRides);$('#gshow').textContent=ridesShown?'Ocultar lo que he rodado':'Ver lo que he rodado'});
+$('#gwipe').addEventListener('click',async e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Pulsa otra vez para borrar';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Borrar mis salidas'}},3000);return}
+  b.classList.remove('sure');b.textContent='Borrar mis salidas';try{await IDB.clear()}catch(err){}rides=[];rebuildGrid();layerRides.clearLayers();afterRides();say($('#gstat'),'Salidas borradas de este navegador.','ok')});
+$('#gfile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)gImport(f)});
 renderMis();renderCmp();
 /* Diagnóstico de conexión */
 const showOffline=()=>{$('#offline').hidden=false};
