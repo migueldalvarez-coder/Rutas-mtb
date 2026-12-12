@@ -262,8 +262,11 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 .steps{padding-left:20px;margin:6px 0 12px;font-size:14px;color:#cfd8d2}.steps li{margin:5px 0}
 </style>
     <section id="v-garmin" class="view">
-      <div id="gsum"></div>
+      <div class="seg" id="gseg" hidden><button data-g="res" class="on" type="button">Resumen</button><button data-g="list" type="button">Salidas</button></div>
+      <div id="gdash"></div>
+      <div id="glist" hidden><div id="gsum"></div>
       <div id="rbox" hidden><input id="rq" type="search" placeholder="Buscar por nombre o fecha" style="margin-top:12px"><ul id="rlist" class="rlist"></ul><button id="rmore" class="gh" type="button" style="width:100%;margin-top:8px" hidden>Ver más</button></div>
+      </div>
       <details id="gconn"><summary>Conexión con Garmin</summary>
       <p class="mu" style="font-size:13.5px;margin:4px 0 10px">GitHub descarga tus salidas de Garmin cada noche y las guarda cifradas con tu contraseña. Escríbela aquí una vez para cargarlas.</p>
       <input id="gpw" type="password" placeholder="Contraseña de tus salidas" autocomplete="current-password" spellcheck="false">
@@ -299,6 +302,51 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 .zl{display:grid;gap:4px;margin-top:8px;font-size:13px}
 .zl span{display:grid;grid-template-columns:14px minmax(0,1fr) auto 42px;gap:8px;align-items:center}
 .zl i{width:10px;height:10px;border-radius:3px}.zl em{font-style:normal;color:var(--mu);text-align:right}
+</style>
+<style>
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:18px 18px 16px;background:radial-gradient(120% 140% at 100% 0%,rgba(200,245,60,.28),rgba(200,245,60,0) 55%),linear-gradient(160deg,#1b2620,#121815);border:1px solid rgba(200,245,60,.22)}
+.hero>span{font-size:12.5px;font-weight:700;color:var(--mu)}
+.hero>b{display:block;font-size:46px;line-height:1.05;font-weight:800;letter-spacing:-.035em;margin:4px 0 2px}
+.hero>b em{font-style:normal}.hero>b small{font-size:18px;color:var(--mu);font-weight:700}
+.hs{font-size:13px;color:var(--mu)}.hs .up{color:var(--ac);font-weight:800}.hs .down{color:#ff8a80;font-weight:800}
+.hk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.hk span{font-size:11.5px;color:var(--mu);line-height:1.2}.hk b{display:block;font-size:19px;color:var(--tx);font-weight:800}
+.wk{position:relative;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;height:130px;align-items:end;background:var(--card);border-radius:14px;padding:10px 10px 0}
+.wb{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:default}
+.wb i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#5b6a62,#3a4540);height:2%;max-height:calc(100% - 18px)}
+.wb.cur i{background:linear-gradient(180deg,#d8ff63,#9cc21f)}
+.wb:hover i{filter:brightness(1.3)}
+.wb span{height:18px;font-size:9.5px;color:var(--mu);white-space:nowrap;line-height:18px}
+.wavg{position:absolute;left:10px;right:10px;border-top:1px dashed rgba(200,245,60,.5);pointer-events:none}
+.cum{background:var(--card);border-radius:14px;padding:12px}
+.cum svg{display:block;width:100%;height:120px}
+.cal{overflow-x:auto;background:var(--card);border-radius:14px;padding:12px}
+.calg{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:3px;width:max-content}
+.calg i{border-radius:3px}.calg i[data-day]{cursor:pointer}
+.calg i[data-day]:hover{outline:2px solid #fff}
+.recs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rec{display:grid;gap:2px;text-align:left;background:var(--card);border-radius:14px;padding:12px;min-height:auto;font-weight:500}
+.rec span{font-size:11.5px;color:var(--mu);font-weight:700}.rec b{font-size:19px;font-weight:800;letter-spacing:-.02em}.rec small{font-size:11.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec:hover{background:#1d2722}
+.climbs{display:grid;gap:6px}
+.climb{display:grid;grid-template-columns:auto minmax(0,1fr) 10px;gap:10px;align-items:center;text-align:left;background:var(--card);border-radius:12px;padding:10px 12px;font-weight:500;min-height:auto}
+.climb b{display:block;font-size:14px}.climb small{color:var(--mu);font-size:12.5px}
+.cat{font-size:11px;font-weight:800;padding:4px 7px;border-radius:7px;background:var(--card2);color:var(--mu);white-space:nowrap}
+.cat.c4{background:#2b6fd6;color:#fff}.cat.c3{background:#3fd48a;color:#08130c}.cat.c2{background:#ffd23f;color:#1a1400}.cat.c1{background:#ffa53f;color:#1a0d00}.cat.cHC{background:#ff5252;color:#fff}
+.cbar{height:34px;width:8px;border-radius:4px;background:var(--card2);display:flex;align-items:flex-end;overflow:hidden}.cbar i{display:block;width:100%}
+.cby{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px;font-size:12.5px;color:var(--mu);font-weight:700}
+.cby>span{width:100%}
+.cby button{min-height:34px;padding:4px 11px;font-size:13px;background:var(--card);color:var(--mu)}
+.cby button.on{background:var(--ac);color:var(--acink)}
+.cby .play{margin-left:auto;background:#fff;color:#0b0f0d}
+.lgd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu);margin:0 0 10px}.lgd i{flex:1;height:8px;border-radius:4px}
+#panel{box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.brand i{box-shadow:0 0 22px rgba(200,245,60,.45)}
+.pri{box-shadow:0 6px 22px rgba(200,245,60,.25)}
+.k,.big div,.card,.ch2{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.view.on{animation:vin .25s ease}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.leaflet-tile.hs{mix-blend-mode:multiply}
 </style>
     <section id="v-salida" class="view">
       <button id="sback" class="back" type="button">← Mis salidas</button>
@@ -390,10 +438,11 @@ const base={
  'Satélite con nombres':L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri, Maxar'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.8}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]),
  'Ortofoto IGN (España)':L.tileLayer('https://www.ign.es/wmts/pnoa-ma?layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fjpeg&TileMatrix={z}&TileCol={x}&TileRow={y}',{maxZoom:20,attribution:'PNOA © Instituto Geográfico Nacional'}),
  'Callejero':L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}),
+  'Relieve oscuro':L.layerGroup([L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,maxNativeZoom:16,opacity:.32,attribution:'Relieve © Esri'}),L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd'})]),
  'Relieve (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})
 };
-const over={'Rutas MTB señalizadas':L.tileLayer('https://tile.waymarkedtrails.org/mtb/{z}/{x}/{y}.png',{maxZoom:18,opacity:.85,attribution:'Waymarked Trails'})};
-const bName=LS.get('rmtb_base2','Topográfico');
+const over={'Sombreado de relieve':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:16,opacity:.55,className:'hs',attribution:'Relieve © Esri'}),'Rutas MTB señalizadas':L.tileLayer('https://tile.waymarkedtrails.org/mtb/{z}/{x}/{y}.png',{maxZoom:18,opacity:.85,attribution:'Waymarked Trails'})};
+const bName=LS.get('rmtb_base2','Relieve oscuro');
 (base[bName]&&!bName.startsWith('Google')?base[bName]:base['Topográfico']).addTo(map);
 const layerCtl=L.control.layers(base,over,{position:'topright'}).addTo(map);
 L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
@@ -678,6 +727,7 @@ function renderDetail(){
     ${r.surf?`<div class="sec">Tipo de camino</div>${surfBar(r.surf)}<div class="leg">${['path','track','road','unk'].filter(k=>r.surf[k]>=0.01).map(k=>`<span><i style="background:${SURF[k][1]}"></i>${SURF[k][0]} ${Math.round(r.surf[k]*100)}%</span>`).join('')}</div>`:''}
     <div class="sec">Perfil</div><div id="prof" class="prof">${e?'':'<p class="status busy">Calculando perfil y desnivel…</p>'}</div>
     <div class="leg"><span><i style="background:#3fd48a"></i>&lt;6 %</span><span><i style="background:#ffd23f"></i>6–10 %</span><span><i style="background:#ffa53f"></i>10–15 %</span><span><i style="background:#ff5252"></i>&gt;15 %</span></div>
+    ${e?(()=>{const P=st.prof;const C=findClimbs(P.map(x=>x[0]),P.map(x=>x[1]),null);C.forEach(c=>{c.da=P[c.a][0]});r._clp=C;return climbsHTML(C,null)})():''}
     <div class="acts"><button class="pri" id="dl" type="button">Descargar GPX para Garmin</button>
       <button id="aCmp" type="button" class="${cmp.has(r.id)?'on':'gh'}">${cmp.has(r.id)?'En comparación':'Comparar'}</button>
       <button id="aWant" type="button" class="${sv&&sv.want?'on':'gh'}">${sv&&sv.want?'★ Quiero hacer':'☆ Quiero hacer'}</button>
@@ -804,7 +854,7 @@ function renderMis(){
   const L2=misMode==='want'?saved.filter(r=>r.want):saved;
   $('#mlist').innerHTML=L2.length?L2.map(r=>cardHTML(r,saved.indexOf(r),'mis')).join(''):`<li class="empty">${misMode==='want'?'Aún no has marcado ninguna ruta como «Quiero hacer». Hazlo desde su ficha.':'Aún no tienes rutas guardadas. Guárdalas desde su ficha o importa tus GPX.'}</li>`;
   $('#showall').hidden=!L2.length;
-  $$('.seg button').forEach(b=>{b.classList.toggle('on',b.dataset.m===misMode);if(b.dataset.m==='want')b.textContent='Quiero hacer'+(nw?' ('+nw+')':'')});
+  $$('#v-mis .seg button').forEach(b=>{b.classList.toggle('on',b.dataset.m===misMode);if(b.dataset.m==='want')b.textContent='Quiero hacer'+(nw?' ('+nw+')':'')});
 }
 async function importFiles(files){
   const st=$('#mstat');let n=0;const errs=[];
@@ -848,7 +898,7 @@ const GAPI='https://personal.connectapi.garmin.com';
 const IDB={db:null,
   open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{const r=indexedDB.open('rutasmtb',1);r.onupgradeneeded=()=>r.result.createObjectStore('rides',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res(r.result)};r.onerror=()=>rej(r.error)})},
   async all(){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('rides').objectStore('rides').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})},
-  async put(o){const db=await this.open();const c={...o};delete c._bb;delete c._cells;delete c._rs;return new Promise((res,rej)=>{const t=db.transaction('rides','readwrite');t.objectStore('rides').put(c);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
+  async put(o){const db=await this.open();const c={...o};delete c._bb;delete c._cells;delete c._rs;delete c._cl;return new Promise((res,rej)=>{const t=db.transaction('rides','readwrite');t.objectStore('rides').put(c);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
   async clear(){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('rides','readwrite');t.objectStore('rides').clear();t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
 let rides=[], gridVer=0;const grid=new Set();const CL=0.00025,CG=0.00034;
 const cellKey=(la,lo)=>Math.floor(la/CL)+','+Math.floor(lo/CG);
@@ -922,7 +972,7 @@ async function ridesFromBlob(name,buf,meta,out){
   out.push({id:meta?'g-'+meta.id:'f-'+name.replace(/[^\w.-]/g,'_')+'-'+pts.length,name:meta?meta.name:name.replace(/\.(fit|gpx)$/i,'').split('/').pop(),date:meta?meta.date:null,dist,pts:sp});
 }
 async function saveRides(list){for(const r of list){if(!rides.some(x=>x.id===r.id)){rides.push(r);try{await IDB.put(r)}catch(e){}}}rebuildGrid();afterRides()}
-function afterRides(){rides.forEach(rd=>{rd._bb=null;rd._cells=null;rd._rs=null});renderGsum();renderRides();renderList();if(current)renderDetail();if(ridesShown)drawRides()}
+function afterRides(){rides.forEach(rd=>{rd._bb=null;rd._cells=null;rd._rs=null;rd._cl=null});renderGsum();renderRides();renderList();if(current)renderDetail();if(ridesShown)drawRides()}
 const b64u=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function loadEnc(pw,quiet){
   const st=$('#gstat');if(!quiet)busy(st,'Cargando tus salidas de Garmin…');
@@ -988,7 +1038,7 @@ function rStats(rd){
 let ryear='all';
 function filteredRides(){const q=($('#rq').value||'').trim().toLowerCase();return rides.slice().sort((x,y)=>String(y.date||'').localeCompare(String(x.date||''))).filter(rd=>(ryear==='all'||String(rd.date||'').startsWith(ryear))&&(!q||(rd.name+' '+(rd.date||'')).toLowerCase().includes(q)))}
 function renderGsum(){
-  const n=rides.length;$('#grow').hidden=!n;$('#rbox').hidden=!n;if(!n)$('#gconn').open=true;
+  const n=rides.length;$('#grow').hidden=!n;$('#rbox').hidden=!n;$('#gseg').hidden=!n;if(!n){$('#gdash').hidden=true;$('#glist').hidden=false}else{$('#gdash').hidden=gmode!=='res';$('#glist').hidden=gmode!=='list';if(gmode==='res')renderDash()}if(!n)$('#gconn').open=true;
   if(!n){$('#gsum').innerHTML='<p class="empty" style="padding-top:0">Aún no hay salidas tuyas cargadas. Abre «Conexión con Garmin» más abajo y carga tus salidas.</p>';return}
   const yrs=[...new Set(rides.map(r=>String(r.date||'').slice(0,4)).filter(Boolean))].sort().reverse();
   const L2=filteredRides(),S=L2.map(rStats);
@@ -1020,9 +1070,7 @@ const SER=[['e','Altitud','m','#c8f53c',0],['v','Velocidad','km/h','#4d9bff',1],
 function smooth(a,w){if(!w)return a;const o=[];for(let i=0;i<a.length;i++){let s=0,n=0;for(let j=i-2;j<=i+2;j++){const v=a[j];if(v!=null&&!isNaN(v)){s+=v;n++}}o.push(a[i]==null?null:n?s/n:null)}return o}
 function selectRide(rd){
   curRide=rd;showView('salida');if(!isDesk())setSheet('half');
-  layerSel.clearLayers();L.polyline(rd.pts,{color:'#0b0f0d',weight:10,opacity:.8}).addTo(layerSel);L.polyline(rd.pts,{color:'#c8f53c',weight:5}).addTo(layerSel);
-  const a=rd.pts[0],z=rd.pts.at(-1);L.circleMarker(z,{radius:7,color:'#0b0f0d',weight:3,fillColor:'#ff5252',fillOpacity:1}).bindTooltip('Final').addTo(layerSel);L.circleMarker(a,{radius:8,color:'#0b0f0d',weight:3,fillColor:'#3fd48a',fillOpacity:1}).bindTooltip('Salida').addTo(layerSel);
-  fit(layerSel.getBounds());renderRide();$('.views').scrollTop=0;
+  stopReplay();renderRide();layerRides.eachLayer(l=>l.setStyle&&l.setStyle({opacity:.18}));drawRideTrack();fit(L.latLngBounds(rd.pts));$('.views').scrollTop=0;
 }
 function hrRef(){let m=0;rides.forEach(r=>{const v=(r.m&&r.m.maxHR)||mx((r.s||{}).hr);if(v>m)m=v});return m>120?m:190}
 function renderRide(){
@@ -1047,9 +1095,10 @@ function renderRide(){
   $('#sdet').innerHTML=`<div class="src" style="margin:4px 0 0">${d?esc(d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+' · '+esc(d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})):''}${rd.m&&rd.m.locationName?' · '+esc(rd.m.locationName):''}</div>
     <h2>${esc(rd.name)}</h2>
     <div class="big"><div><span>Distancia</span><b>${km(s.dist)}<small> km</small></b></div><div><span>Tiempo</span><b>${hms(s.moving||s.total)}</b></div><div><span>Desnivel +</span><b>${s.up!=null?m0(s.up):'–'}<small> m</small></b></div></div>
+    <div class="cby"><span>Colorear recorrido</span>${[['none','Simple'],['v','Velocidad'],['hr','Pulso'],['g','Pendiente'],['e','Altitud']].filter(c=>c[0]==='none'||c[0]==='g'?(c[0]==='none'||(S.e&&S.d)):S[c[0]]).map(c=>`<button type="button" data-cb="${c[0]}" class="${colorBy===c[0]?'on':''}">${c[1]}</button>`).join('')}${S.t||rd.pts.length?'<button type="button" id="rplay" class="play">▶ Reproducir</button>':''}</div><div id="clg"></div>
     <div class="kg">${K.map(k=>`<div class="k"><span>${k[0]}</span><b>${esc(k[1])}</b></div>`).join('')}</div>
     ${has.length?has.map(x=>`<div class="ch2"><div class="cht"><b>${x[1]}</b><span id="cv-${x[0]}"></span></div><div class="chart" data-k="${x[0]}"></div></div>`).join(''):'<p class="status">Esta salida no tiene gráficas: vuelve a sincronizar para traer las series de Garmin.</p>'}
-    ${zones}${splits}
+    ${zones}${splits}${S.e&&S.d?climbsHTML(rd._cl||(rd._cl=findClimbs(S.d,S.e,S.t)),rd):''}${effortsHTML(S)}
     <div class="acts"><button class="pri" id="rdl" type="button">Descargar GPX para repetirla</button><button id="rroute" class="gh" type="button">Abrir como ruta</button>${gid?`<a href="https://connect.garmin.com/modern/activity/${esc(gid)}" target="_blank" rel="noopener">Ver en Garmin</a>`:'<span></span>'}</div>`;
   drawRideCharts();
 }
@@ -1086,6 +1135,124 @@ function rideAsRoute(rd){
   r.dist=routeLen(r);r.d=rdiff(r);return r;
 }
 
+/* ================= Premium: subidas, esfuerzos, color, reproducción, panel ================= */
+const RAMP=['#2b6fd6','#2fd8c9','#3fd48a','#c8f53c','#ffd23f','#ffa53f','#ff5252'];
+function rampCol(t){t=Math.max(0,Math.min(1,t));const x=t*(RAMP.length-1),i=Math.min(RAMP.length-2,Math.floor(x)),f=x-i;const a=RAMP[i],b=RAMP[i+1];const h=(c,k)=>parseInt(c.slice(1+k*2,3+k*2),16);return '#'+[0,1,2].map(k=>Math.round(h(a,k)+(h(b,k)-h(a,k))*f).toString(16).padStart(2,'0')).join('')}
+function smoothN(a,w){const o=[];for(let i=0;i<a.length;i++){let s=0,n=0;for(let j=i-w;j<=i+w;j++){const v=a[j];if(v!=null&&!isNaN(v)){s+=v;n++}}o.push(n?s/n:null)}return o}
+function findClimbs(D,E,T){
+  const n=Math.min(D.length,E.length);if(n<6)return [];const Es=smoothN(E,3);const out=[];
+  let lo=Es.findIndex(v=>v!=null);if(lo<0)return [];let pk=lo;
+  const consider=(a,b)=>{const len=D[b]-D[a],gain=Es[b]-Es[a];if(len>=400&&gain>=30&&gain/len>=0.03){
+      let mg=0,j=a;for(let i=a;i<=b;i++){while(j<b&&D[j]-D[i]<100)j++;if(D[j]-D[i]>=100){const g=(Es[j]-Es[i])/(D[j]-D[i]);if(g>mg)mg=g}}
+      const dt=T&&T[a]!=null&&T[b]!=null?T[b]-T[a]:null;
+      out.push({a,b,len,gain,avg:gain/len,max:mg,dt,vam:dt>0?gain/(dt/3600):null,cat:gain>=800?'HC':gain>=640?'1':gain>=320?'2':gain>=160?'3':gain>=80?'4':''})}};
+  for(let i=lo+1;i<n;i++){const e=Es[i];if(e==null)continue;
+    if(e>Es[pk])pk=i;
+    if(pk===lo&&e<Es[lo]){lo=i;pk=i;continue}
+    if(Es[pk]-e>Math.max(20,(Es[pk]-Es[lo])*0.3)){consider(lo,pk);lo=i;pk=i}}
+  consider(lo,pk);return out;
+}
+function climbsHTML(C,ride){
+  if(!C.length)return '<div class="sec">Subidas</div><p class="mu" style="font-size:13.5px;margin:4px 0">Sin subidas destacables (más de 400 m, 30 m de desnivel y 3 % de media).</p>';
+  return `<div class="sec">Subidas · ${C.length}</div><div class="climbs">${C.map((c,i)=>`<button type="button" class="climb" data-c="${i}"><span class="cat ${c.cat?'c'+c.cat:''}">${c.cat?(c.cat==='HC'?'HC':'Cat '+c.cat):'–'}</span>
+    <span><b>Subida ${i+1} · km ${km(ride?ride.s.d[c.a]:c.da)}</b><small>${km(c.len)} km · +${m0(c.gain)} m · ${nf1.format(c.avg*100)} % media · ${Math.round(c.max*100)} % máx.${c.dt?` · ${hms(c.dt)} · VAM ${m0(c.vam)} m/h`:''}</small></span>
+    <span class="cbar"><i style="height:${Math.min(100,c.avg*100/15*100)}%;background:${rampCol(c.avg/0.14)}"></i></span></button>`).join('')}</div>`;
+}
+function bestAvg(T,V,win){
+  if(!T||!V)return null;const n=Math.min(T.length,V.length);if(n<3||(T[n-1]-T[0])<win)return null;
+  const C=[0];for(let i=1;i<n;i++){const dt=Math.max(0,Math.min(30,(T[i]??T[i-1])-(T[i-1]??0)));const v=V[i]!=null?V[i]:(V[i-1]!=null?V[i-1]:0);C.push(C[i-1]+v*dt)}
+  let best=null,j=0;for(let i=1;i<n;i++){if(T[i]==null)continue;while(j<i&&T[i]-T[j+1]>=win)j++;const dt=T[i]-T[j];if(dt>=win*0.95&&dt<=win*1.6){const a=(C[i]-C[j])/dt;if(best==null||a>best)best=a}}
+  return best;
+}
+function effortsHTML(S){
+  const W=[[60,'1 min'],[300,'5 min'],[1200,'20 min'],[3600,'60 min']];const rows=[];
+  if(S.p&&nn(S.p).length>20)rows.push(['Potencia','W',W.map(w=>bestAvg(S.t,S.p,w[0]))]);
+  if(S.hr&&nn(S.hr).length>20)rows.push(['Pulso','ppm',W.map(w=>bestAvg(S.t,S.hr,w[0]))]);
+  if(S.v&&nn(S.v).length>20)rows.push(['Velocidad','km/h',W.map(w=>bestAvg(S.t,S.v,w[0]))]);
+  if(!rows.length||!S.t)return '';
+  return `<div class="sec">Mejores esfuerzos</div><div class="scroll"><table class="ctable"><thead><tr><th></th>${W.map(w=>`<th>${w[1]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${r[2].map(v=>`<td>${v==null?'–':(r[1]==='km/h'?nf1.format(v):Math.round(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+let colorBy='none';
+function rideValues(rd,k){const S=rd.s||{};
+  if(k==='g'){if(!S.e||!S.d)return null;const E=smoothN(S.e,3),o=[];for(let i=0;i<E.length;i++){let j=i;while(j<E.length-1&&S.d[j]-S.d[i]<60)j++;let h=i;while(h>0&&S.d[i]-S.d[h]<0)h--;const dd=S.d[j]-S.d[i];o.push(dd>10&&E[j]!=null&&E[i]!=null?(E[j]-E[i])/dd*100:null)}return o}
+  return S[k]?smoothN(S[k],k==='e'?0:2):null}
+function drawRideTrack(){
+  const rd=curRide;if(!rd)return;layerSel.clearLayers();const P=rd.pts;
+  L.polyline(P,{color:'#0b0f0d',weight:10,opacity:.8}).addTo(layerSel);
+  const V=colorBy==='none'?null:rideValues(rd,colorBy);let lg='';
+  if(V&&nn(V).length){const s=nn(V).slice().sort((a,b)=>a-b);let lo=s[Math.floor(s.length*0.03)],hi=s[Math.floor(s.length*0.97)];if(colorBy==='g'){lo=-15;hi=15}if(hi-lo<1e-6)hi=lo+1;
+    for(let i=1;i<P.length;i++){const v=V[i]??V[i-1];L.polyline([P[i-1],P[i]],{color:v==null?'#777':rampCol((v-lo)/(hi-lo)),weight:5,interactive:false}).addTo(layerSel)}
+    const u={v:'km/h',hr:'ppm',e:'m',g:'%'}[colorBy];lg=`<div class="lgd"><span>${colorBy==='v'?nf1.format(lo):Math.round(lo)} ${u}</span><i style="background:linear-gradient(90deg,${RAMP.join(',')})"></i><span>${colorBy==='v'?nf1.format(hi):Math.round(hi)} ${u}</span></div>`}
+  else L.polyline(P,{color:'#c8f53c',weight:5}).addTo(layerSel);
+  L.circleMarker(P.at(-1),{radius:7,color:'#0b0f0d',weight:3,fillColor:'#ff5252',fillOpacity:1}).bindTooltip('Final').addTo(layerSel);L.circleMarker(P[0],{radius:8,color:'#0b0f0d',weight:3,fillColor:'#3fd48a',fillOpacity:1}).bindTooltip('Salida').addTo(layerSel);
+  const el=$('#clg');if(el)el.innerHTML=lg;
+}
+let rp=null,trail=null;
+function stopReplay(){if(rp){cancelAnimationFrame(rp);rp=null}if(trail){map.removeLayer(trail);trail=null}const b=$('#rplay');if(b)b.textContent='▶ Reproducir'}
+function replay(){
+  if(rp){stopReplay();rideHover(-1);return}
+  const rd=curRide;if(!rd)return;const P=rd.pts,T=rd.s&&rd.s.t&&rd.s.t.at(-1)?rd.s.t:null,total=T?T.at(-1):P.length-1,dur=Math.min(40000,Math.max(15000,P.length*12));
+  trail=L.polyline([],{color:'#ffffff',weight:6,opacity:.9}).addTo(map);$('#rplay').textContent='■ Parar';
+  const t0=performance.now();let lastI=0;
+  const step=now=>{const f=Math.min(1,(now-t0)/dur),tg=f*total;let i;
+    if(T){let lo=lastI,hi=T.length-1;while(lo<hi){const m=(lo+hi)>>1;if((T[m]??0)<tg)lo=m+1;else hi=m}i=lo}else i=Math.round(tg);
+    if(i!==lastI||f===0){trail.setLatLngs(P.slice(0,i+1));rideHover(i);lastI=i;if(!map.getBounds().pad(-0.1).contains(P[i]))map.panTo(P[i],{animate:true})}
+    if(f<1)rp=requestAnimationFrame(step);else{rp=null;$('#rplay').textContent='▶ Reproducir'}};
+  rp=requestAnimationFrame(step);
+}
+function hlRange(pts){const g=L.polyline(pts,{color:'#ffffff',weight:9,opacity:.95}).addTo(layerSel);setTimeout(()=>{if(layerSel.hasLayer(g)){}},0);fit(L.latLngBounds(pts))}
+
+/* ---------- Panel de resumen ---------- */
+function weekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x}
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function countUp(el){const to=+el.dataset.v,dec=+(el.dataset.d||0),t0=performance.now();const f=new Intl.NumberFormat('es-ES',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=f.format(to);return}
+  const st=now=>{const p=Math.min(1,(now-t0)/900),e=1-(1-p)**3;el.textContent=f.format(to*e);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+function renderDash(){
+  const box=$('#gdash');if(!rides.length){box.innerHTML='';return}
+  const now=new Date(),Y=now.getFullYear(),items=rides.map(r=>({r,d:dOf(r),s:rStats(r)})).filter(x=>x.d);
+  const doy=d=>Math.floor((d-new Date(d.getFullYear(),0,1))/864e5);const nd=doy(now);
+  const yr=(y,lim)=>items.filter(x=>x.d.getFullYear()===y&&(lim==null||doy(x.d)<=lim));
+  const sum=(L2,f)=>L2.reduce((a,x)=>a+(f(x)||0),0);
+  const cy=yr(Y),py=yr(Y-1,nd),kmC=sum(cy,x=>x.s.dist)/1000,kmP=sum(py,x=>x.s.dist)/1000;
+  const diff=kmP>0?Math.round((kmC/kmP-1)*100):null;
+  // semanas
+  const wk=[];const w0=weekStart(now);for(let i=15;i>=0;i--){const a=new Date(w0);a.setDate(a.getDate()-7*i);wk.push({a,km:0,n:0,up:0})}
+  items.forEach(x=>{const w=weekStart(x.d).getTime();const o=wk.find(z=>z.a.getTime()===w);if(o){o.km+=x.s.dist/1000;o.n++;o.up+=x.s.up||0}});
+  const wmax=Math.max(10,...wk.map(w=>w.km)),wavg=wk.slice(0,-1).reduce((a,w)=>a+w.km,0)/15;
+  // acumulado año vs anterior
+  const cum=y=>{const arr=new Array(366).fill(0);yr(y).forEach(x=>{arr[doy(x.d)]+=x.s.dist/1000});let c=0;return arr.map(v=>c+=v)};
+  const cC=cum(Y).slice(0,nd+1),cP=cum(Y-1),cmax=Math.max(1,cC.at(-1),cP.at(-1));
+  // calendario
+  const byDay={};items.forEach(x=>{const k=dkey(x.d);(byDay[k]=byDay[k]||[]).push(x)});
+  const start=weekStart(new Date(now.getFullYear(),now.getMonth(),now.getDate()-7*52));const cells=[];let kmMax=1;
+  for(let d=new Date(start);d<=now;d.setDate(d.getDate()+1)){const k=dkey(d),L2=byDay[k]||[],v=sum(L2,x=>x.s.dist)/1000;kmMax=Math.max(kmMax,v);cells.push({k,v,n:L2.length,dow:(d.getDay()+6)%7,m:d.getDate()<=7&&(d.getDay()+6)%7===0?d.toLocaleDateString('es-ES',{month:'short'}):''})}
+  const nAct=cells.filter(c=>c.n).length;
+  // racha semanal
+  let streak=0;for(let i=wk.length-1;i>=0;i--){if(wk[i].n)streak++;else if(i===wk.length-1)continue;else break}
+  // récords
+  const best=(f,min)=>{let b=null;items.forEach(x=>{const v=f(x);if(v!=null&&(!min||min(x))&&(!b||v>b.v))b={v,x}});return b};
+  const R=[['Salida más larga',best(x=>x.s.dist),v=>km(v)+' km'],['Más desnivel',best(x=>x.s.up),v=>m0(v)+' m'],['Más tiempo',best(x=>x.s.moving||x.s.total),v=>hms(v)],['Más rápida (>15 km)',best(x=>x.s.vAvg,x=>x.s.dist>15000),v=>nf1.format(v)+' km/h'],['Velocidad máxima',best(x=>x.s.vMax),v=>nf1.format(v)+' km/h'],['Más alto',best(x=>x.s.eMax),v=>m0(v)+' m'],['Potencia norm.',best(x=>x.s.np),v=>Math.round(v)+' W'],['Más calorías',best(x=>x.s.cal),v=>nf0.format(v)+' kcal']].filter(r=>r[1]);
+  const W=320,H=120;const X=i=>i/365*W,YY=v=>H-6-(H-14)*v/cmax;
+  const pth=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+YY(v).toFixed(1)).join('');
+  box.innerHTML=`<div class="hero"><span>${Y} · distancia</span><b><em data-v="${Math.round(kmC)}">0</em><small> km</small></b>
+      <div class="hs">${diff!=null?`<span class="${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} ${Math.abs(diff)} %</span> que a estas alturas de ${Y-1} (${nf0.format(kmP)} km)`:'Primer año con datos'}</div>
+      <div class="hk"><span><b data-v="${cy.length}">0</b>salidas</span><span><b data-v="${Math.round(sum(cy,x=>x.s.up))}">0</b>m de desnivel</span><span><b data-v="${Math.round(sum(cy,x=>x.s.moving||x.s.total)/3600)}">0</b>horas</span><span><b data-v="${streak}">0</b>semanas seguidas</span></div></div>
+    <div class="sec">Últimas 16 semanas <span class="mu" style="font-weight:600">· media ${nf0.format(wavg)} km</span></div>
+    <div class="wk">${wk.map((w,i)=>`<div class="wb${i===wk.length-1?' cur':''}" title="Semana del ${w.a.toLocaleDateString('es-ES',{day:'numeric',month:'short'})}: ${nf1.format(w.km)} km, ${w.n} salidas, +${m0(w.up)} m"><i style="height:${Math.max(2,w.km/wmax*100)}%"></i><span>${i%4===3||i===wk.length-1?w.a.toLocaleDateString('es-ES',{day:'numeric',month:'short'}):''}</span></div>`).join('')}<div class="wavg" style="bottom:calc(${wavg/wmax*100}% * .82 + 18px)"></div></div>
+    <div class="sec">Distancia acumulada · ${Y} frente a ${Y-1}</div>
+    <div class="cum"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${pth(cP)}" fill="none" stroke="#97a39c" stroke-width="1.6" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><path d="${pth(cC)}L${X(nd)},${H}L0,${H}Z" fill="rgba(200,245,60,.12)"/><path d="${pth(cC)}" fill="none" stroke="#c8f53c" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
+      <div class="leg"><span><i style="background:#c8f53c"></i>${Y}: ${nf0.format(kmC)} km</span><span><i style="background:#97a39c"></i>${Y-1}: ${nf0.format(cP.at(-1))} km en total</span></div></div>
+    <div class="sec">Último año · ${nAct} días con salida</div>
+    <div class="cal"><div class="calg">${cells.map(c=>`<i style="grid-row:${c.dow+1};background:${c.n?rampCol(0.35+0.65*Math.min(1,c.v/Math.max(30,kmMax*0.7))):'var(--card2)'}" ${c.n?`data-day="${c.k}" title="${c.k}: ${nf1.format(c.v)} km"`:''}></i>`).join('')}</div></div>
+    <div class="sec">Récords personales</div>
+    <div class="recs">${R.map(r=>`<button type="button" class="rec" data-id="${esc(r[1].x.r.id)}"><span>${r[0]}</span><b>${r[2](r[1].v)}</b><small>${esc(r[1].x.r.name)} · ${r[1].x.d.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})}</small></button>`).join('')}</div>`;
+  box.querySelectorAll('[data-v]').forEach(countUp);
+  const cal=box.querySelector('.cal');if(cal)cal.scrollLeft=cal.scrollWidth;
+}
+let gmode='res';
+function setGmode(m){gmode=m;$$('#gseg button').forEach(b=>b.classList.toggle('on',b.dataset.g===m));$('#gdash').hidden=m!=='res';$('#glist').hidden=m!=='list';if(m==='res')renderDash()}
+
 /* ================= Google Maps ================= */
 let gmOn=false;
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=()=>rej(new Error('no se pudo cargar '+src.split('?')[0]));document.head.appendChild(s)})}
@@ -1116,6 +1283,8 @@ function showView(v){
   if(v==='webs'){renderLinks();ensurePlace()}
   if(v==='comparar')renderCmp();
   if(typeof syncRidesLayer==='function')syncRidesLayer(v);
+  if(v!=='salida'&&typeof stopReplay==='function')stopReplay();
+  if(v==='garmin'&&gmode==='res'&&rides.length)renderDash();
   if(v==='garmin'&&rides.length){drawRides(true);if(!isDesk()&&sheet==='peek')setSheet('half')}
   if(v!=='salida'&&v!=='detalle'){curRide=null;if(v!=='garmin')null}
   $('.views').scrollTop=0;
@@ -1177,7 +1346,7 @@ $('#mlist').addEventListener('click',e=>{
     const r=saved[+d.dataset.del];saved.splice(+d.dataset.del,1);persist();renderMis();if(current&&r&&current.id===r.id)renderDetail();return}
   const it=e.target.closest('.card');if(it)select(saved[+it.dataset.i]);
 });
-$$('.seg button').forEach(b=>b.addEventListener('click',()=>{misMode=b.dataset.m;renderMis()}));
+$$('#v-mis .seg button').forEach(b=>b.addEventListener('click',()=>{misMode=b.dataset.m;renderMis()}));
 $('#showall').addEventListener('click',showMisOnMap);
 $('#bkExp').addEventListener('click',()=>{download('Rutas MTB copia '+new Date().toLocaleDateString('es-ES').replace(/\//g,'-')+'.json',JSON.stringify({app:'rutas-mtb',v:1,home,saved:saved.map(slim)}),'application/json');say($('#mstat'),'Copia descargada. Ábrela en el otro dispositivo con «Restaurar copia».','ok')});
 $('#bkImp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1187,6 +1356,7 @@ $('#bkImp').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
   catch(err){say($('#mstat'),'Ese archivo no es una copia de Rutas MTB.','err')}});
 $('#det').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!current)return;const r=current;
+  if(b.classList.contains('climb')&&r._clp){const c=r._clp[+b.dataset.c],P=getSt(r).prof.slice(c.a,c.b+1).map(x=>[x[2][0],x[2][1]]);drawSel(r);L.polyline(P,{color:'#ffffff',weight:9,opacity:.95}).addTo(layerSel);fit(L.latLngBounds(P));if(!isDesk())setSheet('peek');return}
   if(b.id==='dl'){if(!hasEle(r)){b.textContent='Preparando altitudes…';try{await addElevation(r)}catch(err){}}download(fname(r.name,'.gpx'),toGPX(r),'application/gpx+xml');b.textContent='Descargado ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Descargar GPX para Garmin'},2500)}
   else if(b.id==='aCmp'){toggleCmp(r);renderDetail();renderList()}
   else if(b.id==='aSav'){if(isSaved(r))saved.splice(saved.findIndex(x=>x.id===r.id),1);else ensureSaved(r);persist();renderMis();renderDetail()}
@@ -1237,8 +1407,14 @@ $('#rq').addEventListener('input',()=>{rShown=30;renderGsum();renderRides()});
 $('#rmore').addEventListener('click',()=>{rShown+=30;renderRides()});
 $('#rlist').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(!li)return;const rd=rides.find(x=>String(x.id)===li.dataset.id);if(rd)selectRide(rd)});
 $('#gsum').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;ryear=b.dataset.y;rShown=30;renderGsum();renderRides();drawRides(true)});
-$('#sback').addEventListener('click',()=>{layerSel.clearLayers();if(hoverMk){map.removeLayer(hoverMk);hoverMk=null}curRide=null;showView('garmin')});
-$('#sdet').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!curRide)return;const r=rideAsRoute(curRide);
+$('#gseg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)setGmode(b.dataset.g)});
+$('#gdash').addEventListener('click',e=>{const r=e.target.closest('.rec');if(r){const rd=rides.find(x=>String(x.id)===r.dataset.id);if(rd)selectRide(rd);return}const c=e.target.closest('[data-day]');if(c){const rd=rides.find(x=>dOf(x)&&dkey(dOf(x))===c.dataset.day);if(rd)selectRide(rd)}});
+$('#sback').addEventListener('click',()=>{stopReplay();layerSel.clearLayers();if(hoverMk){map.removeLayer(hoverMk);hoverMk=null}curRide=null;showView('garmin')});
+$('#sdet').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!curRide)return;
+  if(b.dataset.cb){colorBy=b.dataset.cb;$$('#sdet [data-cb]').forEach(x=>x.classList.toggle('on',x===b));drawRideTrack();return}
+  if(b.id==='rplay'){replay();return}
+  if(b.classList.contains('climb')){const c=curRide._cl[+b.dataset.c];drawRideTrack();const P=curRide.pts.slice(c.a,c.b+1);L.polyline(P,{color:'#ffffff',weight:9,opacity:.95}).addTo(layerSel);fit(L.latLngBounds(P));if(!isDesk())setSheet('peek');return}
+  const r=rideAsRoute(curRide);
   if(b.id==='rdl'){if(!hasEle(r)){b.textContent='Preparando altitudes…';try{await addElevation(r)}catch(err){}}download(fname(curRide.name,'.gpx'),toGPX(r),'application/gpx+xml');b.textContent='Descargado ✓'}
   else if(b.id==='rroute')select(r)});
 const roR=new ResizeObserver(()=>{if(curRide&&$('#v-salida').classList.contains('on'))drawRideCharts()});roR.observe($('#panel'));
