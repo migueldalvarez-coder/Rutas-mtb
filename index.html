@@ -92,6 +92,8 @@ a{color:var(--ac)}
   <div class="views">
 
 <style>
+.catb{width:100%;margin-top:8px;display:grid;gap:2px;text-align:left;padding:12px 14px;background:linear-gradient(135deg,#1f2a24,#162019);border:1px solid rgba(200,245,60,.3);font-weight:500}
+.catb b{color:var(--ac);font-size:15px}.catb span{font-size:12.5px;color:var(--mu)}
 .homebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mu);margin-bottom:10px}
 .homebar b{color:var(--tx)}
 .homebar button{min-height:34px;padding:4px 10px;font-size:13px}
@@ -117,6 +119,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
     <section id="v-explorar" class="view on">
       <div class="homebar"><span>Salida desde: <b id="homeLbl">sin fijar</b></span><button id="homeMe" class="gh" type="button">Mi ubicación</button><button id="homeCenter" class="gh" type="button">Centro del mapa</button></div>
       <button id="go" class="pri" type="button" style="width:100%">Buscar rutas en esta zona</button>
+      <button id="cat" class="catb" type="button"><b>Catálogo Pamplona</b><span>Todas las rutas circulares de más de 20 km a menos de 100 km · Gobierno de Navarra y OpenStreetMap</span></button>
       <div class="row"><label class="ck"><input type="checkbox" id="incBike"> Incluir rutas ciclistas generales</label></div>
       <div class="row"><button id="trails" class="gh" type="button">Ver senderos con dificultad MTB</button><button id="cleartr" class="gh" type="button" hidden>Quitar senderos</button></div>
       <p id="status" class="status">Mueve el mapa a tu zona y pulsa buscar. Verás todas las rutas numeradas en el mapa y en la lista; marca «Comparar» en las que te interesen.</p>
@@ -619,10 +622,24 @@ async function loadTrails(){
   }catch(e){say(st,'No se pudieron cargar los senderos ('+e.message+').','err')}
 }
 
+/* ================= Catálogo ================= */
+async function loadCatalog(){
+  const st=$('#status');busy(st,'Cargando el catálogo de rutas…');
+  try{const res=await fetch('data/catalogo.json?t='+Math.floor(Date.now()/36e5),{cache:'no-cache'});
+    if(res.status===404){say(st,'El catálogo todavía se está preparando. Prueba en unos minutos.','warn');return}
+    const j=await res.json();bgRun++;
+    results=(j.routes||[]).map(o=>{const r={id:o.id,osmId:o.osmId,name:o.name,source:o.source,kind:o.kind||'mtb',tags:o.tags||{},surf:o.surf,link:o.link,licence:o.licence,segs:o.segs};r.dist=routeLen(r);r.d=rdiff(r);return r}).filter(r=>r.segs&&r.segs.length);
+    showView('explorar');renderList();if(layerRes.getLayers().length)fit(layerRes.getBounds());
+    const src={};results.forEach(r=>{src[r.source]=(src[r.source]||0)+1});
+    say(st,`${results.length} rutas circulares de más de ${j.min_km||20} km a menos de ${j.radius_km||100} km de Pamplona (${Object.entries(src).map(([k,v])=>v+' de '+k).join(', ')}). Actualizado ${new Date(j.updated).toLocaleDateString('es-ES')}.`,'ok');
+    setTimeout(bgWork,60);
+  }catch(e){say(st,'No se pudo cargar el catálogo ('+e.message+').','err')}
+}
+
 /* ================= Distancia en coche (OSRM) ================= */
 async function driveTimes(list){
   if(!home)return;
-  const todo=list.filter(r=>!r.drive||r.drive.h!==home.lat+','+home.lng).slice(0,90);
+  const todo=list.filter(r=>!r.drive||r.drive.h!==home.lat+','+home.lng).slice(0,400);
   for(let k=0;k<todo.length;k+=45){
     const ch=todo.slice(k,k+45);
     const coords=[[home.lng,home.lat]].concat(ch.map(r=>[startOf(r)[1],startOf(r)[0]])).map(c=>c[0].toFixed(5)+','+c[1].toFixed(5)).join(';');
@@ -721,6 +738,7 @@ function renderDetail(){
   const chips=[hist?`<span class="st st-done" style="padding:6px 10px">La has hecho ${hist.n===1?'1 vez':hist.n+' veces'}${hist.last?' · última '+new Date(hist.last).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}):''}</span>`:'',`<span style="color:${LVC[r.d.lvl||0]}">${esc(r.d.lvl?LV[r.d.lvl]+(r.d.est?' (est.)':''):'Dificultad sin dato')}</span>`,`<span>${isLoop(r)?'Circular':'Lineal'}</span>`,r.drive?`<span>${hm(r.drive.min/60)} en coche · ${nf0.format(r.drive.km)} km</span>`:'',(()=>{const d=doneOf(r);return d?`<span class="st st-${d.s}" style="padding:6px 10px">${d.s==='done'?'Ya la has hecho':d.s==='part'?'Hecha en parte':'Nueva para ti'}${d.s==='new'?'':' · '+Math.round(d.c*100)+'%'}</span>`:''})()].join('');
   const rows=[['Escala',esc(r.d.lab)],['Red',esc(t.network)],['Gestiona',esc(t.operator)],['Código',esc(t.ref)],['Desde / hasta',t.from||t.to?esc((t.from||'?')+' → '+(t.to||'?')):''],['Descripción',esc(t.description)],['Tramos',r.segs.length>1?r.segs.length+' tramos sin unir: revisa el trazado':''],
     ['Web',/^https?:\/\//.test(t.website||'')?`<a href="${esc(t.website)}" target="_blank" rel="noopener">${esc(t.website)}</a>`:''],
+    ['Fuente',r.link&&!r.osmId?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.source)}</a>`:''],['Licencia',esc(r.licence||'')],
     ['Ver en',r.osmId?`<a href="https://www.openstreetmap.org/relation/${r.osmId}" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://mtb.waymarkedtrails.org/#route?type=relation&id=${r.osmId}" target="_blank" rel="noopener">Waymarked Trails</a>`:'']].filter(x=>x[1]);
   $('#det').innerHTML=`<h2>${esc(r.name)}</h2><div class="src">${esc(r.source)}${t.network?' · '+esc(t.network):''}</div>
     <div class="kg">${K.map(k=>`<div class="k"><span>${k[0]}</span><b>${esc(k[1])}</b></div>`).join('')}</div>
@@ -1325,6 +1343,7 @@ function placeMe(lat,lng,acc){placeName='';map.setView([lat,lng],12);if(meMk)map
 /* ================= Eventos ================= */
 $$('.tabs button').forEach(b=>b.addEventListener('click',()=>{showView(b.dataset.t);if(!isDesk()&&sheet==='peek')setSheet('half')}));
 $('#go').addEventListener('click',searchArea);
+$('#cat').addEventListener('click',loadCatalog);
 $('#trails').addEventListener('click',loadTrails);
 $('#cleartr').addEventListener('click',()=>{layerTracks.clearLayers();$('#cleartr').hidden=true});
 $('#back').addEventListener('click',()=>{layerSel.clearLayers();if(hoverMk){map.removeLayer(hoverMk);hoverMk=null}current=null;profSt=null;showView(prevView)});
