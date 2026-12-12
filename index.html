@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rutas MTB</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f4f3ef;--panel:#fff;--ink:#17201c;--mut:#5c6862;--line:#e1e3de;--soft:#f1f2ee;--acc:#ff6a13;--deep:#1d2b33}
+@media (prefers-color-scheme:dark){:root{--bg:#111513;--panel:#181e1b;--ink:#e8ebe8;--mut:#9ba6a0;--line:#2a322e;--soft:#202824}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+input,select{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);width:100%}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;min-height:44px;background:var(--soft)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:inherit}
+.primary{background:var(--acc);color:#fff;font-weight:700;width:100%}
+.ghost{background:transparent;border:1px solid var(--line)}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#fff;display:flex;gap:10px;align-items:center;padding:8px 14px;flex-wrap:wrap;position:relative;z-index:1001}
+.brand{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;letter-spacing:-.01em;margin-right:6px}
+#sf{flex:1 1 280px;display:flex;gap:6px;position:relative;max-width:560px}
+#sf input{background:#fff;color:#17201c;border:0}
+#sf button{background:var(--acc);color:#fff;font-weight:700}
+#sugg{position:absolute;top:100%;left:0;right:0;margin:4px 0 0;padding:4px;list-style:none;background:var(--panel);color:var(--ink);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#sugg button{width:100%;text-align:left;background:transparent;min-height:40px;padding:8px 10px}
+#sugg button:hover{background:var(--soft)}
+#loc{color:#fff;border-color:rgba(255,255,255,.35)}
+</style>
+<header>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 12 9l6 10 4-6 8 13z" fill="#ff6a13"/><path d="M12 9l3 5-3 2-2-3z" fill="#fff"/></svg>Rutas MTB</div>
+  <form id="sf" autocomplete="off"><input id="q" type="search" placeholder="Busca un lugar: Pamplona, Urbasa, Sierra de Guara…" aria-label="Buscar lugar"><button type="submit">Ir</button><ul id="sugg" hidden></ul></form>
+  <button id="loc" class="ghost" type="button">Mi ubicación</button>
+<div id="offline" hidden style="background:#c2261b;color:#fff;padding:12px 14px;font-size:15px;flex:1 1 100%;border-radius:8px"><b>Esta ventana no tiene acceso a internet</b>, así que el mapa, la búsqueda de rutas y la ubicación no pueden funcionar. Pasa al abrir el archivo dentro de la app de Claude o en la vista previa del móvil. Descárgalo y ábrelo con Chrome en el ordenador.</div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:410px minmax(0,1fr);min-height:0}
+#side{overflow:auto;background:var(--panel);border-right:1px solid var(--line)}
+#map{min-height:0;height:100%;background:#dfe3dc}
+@media(max-width:820px){body{overflow:auto;display:block;height:auto}main{display:flex;flex-direction:column}#map{height:56vh;flex:none;order:-1}#side{overflow:visible;border:0}}
+.tabs{display:flex;gap:2px;padding:6px 6px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:5;overflow-x:auto}
+.tabs button{background:transparent;border-radius:8px 8px 0 0;padding:10px 12px;white-space:nowrap;color:var(--mut);font-weight:500;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
+.tab{display:none}.tab.on{display:block}
+.pad{padding:14px}
+.row{margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row label{display:flex;gap:8px;align-items:center}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.status{margin:10px 0;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:14px}
+.status:empty{display:none}
+.status.busy{background:#fff1e6;color:#8a3a00}
+.status.warn{background:#fff4d6;color:#6b4e00}
+.status.err{background:#fde4e2;color:#8c1c13}
+.status.ok{background:#e3f4e9;color:#14532d}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:12px 0}
+summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+label{font-size:13px;color:var(--mut);display:block}
+label input,label select{margin-top:4px;color:var(--ink)}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li{border-bottom:1px solid var(--line)}
+.item{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;text-align:left;background:transparent;border-radius:0;padding:12px 4px}
+.item:hover{background:var(--soft)}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:5px}
+.item b{display:block;font-size:15px;line-height:1.3}
+.item small{color:var(--mut);font-size:13px}
+.del{background:transparent;color:var(--mut);font-size:13px;padding:8px}
+.del.sure{color:#c2261b;font-weight:700}
+</style>
+<main>
+<aside id="side">
+  <nav class="tabs" role="tablist">
+    <button data-t="buscar" class="on">Buscar</button>
+    <button data-t="mis">Mis rutas <span id="nmis"></span></button>
+    <button data-t="webs">Otras webs</button>
+    <button data-t="ayuda">Garmin y ayuda</button>
+  </nav>
+
+  <section id="t-buscar" class="tab on"><div class="pad">
+    <button id="go" class="primary" type="button">Buscar rutas MTB en esta zona</button>
+    <div class="row"><label><input type="checkbox" id="incBike"> Incluir también rutas ciclistas generales</label></div>
+    <div class="row"><button id="trails" class="ghost" type="button">Ver senderos con dificultad MTB</button><button id="cleartr" class="ghost" type="button" hidden>Quitar senderos</button></div>
+    <p id="status" class="status">Mueve el mapa a la zona que quieras y pulsa buscar. Las rutas salen de OpenStreetMap; en «Otras webs» tienes Wikiloc, Komoot, Trailforks y más para la misma zona.</p>
+    <p id="eleprog" class="mut" style="font-size:13px;margin:4px 0"></p>
+    <details id="filt" open><summary>Filtros y orden</summary>
+      <div class="grid2">
+        <label>Distancia mín. (km)<input id="dmin" type="number" min="0" step="1" inputmode="decimal"></label>
+        <label>Distancia máx. (km)<input id="dmax" type="number" min="0" step="1" inputmode="decimal"></label>
+        <label>Desnivel mín. (m)<input id="umin" type="number" min="0" step="50" inputmode="numeric"></label>
+        <label>Desnivel máx. (m)<input id="umax" type="number" min="0" step="50" inputmode="numeric"></label>
+        <label>Dificultad<select id="fdiff"><option value="all">Todas</option><option value="1">Fácil</option><option value="2">Media</option><option value="3">Difícil</option><option value="none">Sin dato</option></select></label>
+        <label>Ordenar<select id="ford"><option value="near">Más cercanas al centro</option><option value="short">Más cortas</option><option value="long">Más largas</option><option value="upasc">Menos desnivel</option><option value="name">Por nombre</option></select></label>
+      </div>
+      <label>Texto<input id="ftext" type="search" placeholder="nombre, red, club…"></label>
+      <div class="row" style="justify-content:space-between"><span id="fcount" class="mut" style="font-size:13px"></span><button id="freset" class="ghost" type="button">Quitar filtros</button></div>
+    </details>
+    <ul id="list" class="list"></ul>
+  </div></section>
+
+<style>
+.back{background:transparent;padding:6px 0;color:var(--mut);min-height:36px}
+h2{font-size:26px;line-height:1.1;margin:4px 0 10px;letter-spacing:-.01em}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.chip{background:var(--soft);border-radius:10px;padding:8px 10px}
+.chip span{display:block;font-size:12px;color:var(--mut)}
+.chip b{font-size:17px}
+.prof{margin:12px 0;min-height:40px;position:relative}
+.prof svg{display:block;width:100%;touch-action:none}
+.prof text{font-size:11px;fill:var(--mut)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.acts .primary{grid-column:1/-1}
+.meta{font-size:14px;margin:10px 0}
+.meta div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.meta div span:first-child{color:var(--mut)}
+.meta span{overflow-wrap:anywhere}
+</style>
+  <section id="t-detalle" class="tab"><div class="pad">
+    <button id="back" class="back" type="button">← Volver a la lista</button>
+    <div id="det"></div>
+    <div id="prof" class="prof"></div>
+    <div id="dact" class="acts"></div>
+    <div id="dmeta" class="meta"></div>
+  </div></section>
+
+<style>
+.drop{display:grid;gap:4px;place-items:center;text-align:center;border:2px dashed var(--line);border-radius:12px;padding:22px 14px;cursor:pointer;color:var(--ink);font-size:14px}
+.drop b{font-size:17px;color:var(--acc)}
+.drop.over{border-color:var(--acc);background:var(--soft)}
+</style>
+  <section id="t-mis" class="tab"><div class="pad">
+    <label class="drop" id="drop"><input type="file" id="file" accept=".gpx,application/gpx+xml" multiple hidden><b>Importar GPX</b><span class="mut">Arrastra aquí archivos descargados de Wikiloc, Komoot, Strava, Trailforks… o pulsa para elegirlos</span></label>
+    <p id="mstat" class="status"></p>
+    <div class="row"><button id="showall" class="ghost" type="button">Ver todas en el mapa</button></div>
+    <ul id="mlist" class="list"></ul>
+  </div></section>
+
+<style>
+.links{list-style:none;padding:0;margin:8px 0}
+.links li{border-bottom:1px solid var(--line);padding:12px 0;display:grid;gap:6px}
+.links b{font-size:16px}
+.links .btns{display:flex;gap:8px;flex-wrap:wrap}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:8px;background:var(--soft);text-decoration:none;font-size:14px;font-weight:500}
+.links a.main{background:var(--acc);color:#fff}
+</style>
+  <section id="t-webs" class="tab"><div class="pad">
+    <p class="mut" style="margin-top:0">Abren cada web en la zona que tienes en el mapa<span id="pname"></span>. Descarga allí el GPX y tráelo con «Mis rutas → Importar GPX» para verlo junto al resto y pasarlo al Garmin.</p>
+    <ul id="links" class="links"></ul>
+  </div></section>
+
+<style>
+.help h3{font-size:17px;margin:18px 0 6px}
+.help ol,.help ul{padding-left:20px;margin:6px 0}
+.help li{margin:4px 0}
+</style>
+  <section id="t-ayuda" class="tab"><div class="pad help">
+    <h3>Pasar una ruta al Garmin Edge</h3>
+    <ol>
+      <li>En la ficha de la ruta pulsa <b>Descargar GPX para Garmin</b>. Se guarda con altitudes para que el Edge muestre el perfil de subida.</li>
+      <li>Entra en Garmin Connect desde el navegador: <b>Entrenamiento y planificación → Recorridos → Importar</b>, elige el GPX y guárdalo como recorrido de ciclismo de montaña.</li>
+      <li>En el recorrido, pulsa <b>Enviar al dispositivo</b>. Se sincroniza con el Edge por Bluetooth o wifi y aparece en <b>Navegación → Recorridos</b>.</li>
+    </ol>
+    <h3>De dónde salen las rutas</h3>
+    <ul>
+      <li><b>OpenStreetMap:</b> rutas MTB señalizadas (centros BTT, redes locales, grandes travesías) y senderos con escala de dificultad MTB. Es la única fuente grande que se puede consultar libremente.</li>
+      <li><b>Wikiloc, Komoot, Trailforks, Strava…</b> no permiten que otras apps lean sus rutas. Por eso la app abre cada web en tu zona y luego importas el GPX que bajes.</li>
+      <li><b>Altitud y desnivel:</b> se calculan con el modelo de terreno de Open-Meteo. Pueden diferir unos metros de lo que mide el Edge.</li>
+    </ul>
+    <h3>Dificultad</h3>
+    <ul>
+      <li><b style="color:#1f9d55">Fácil</b> S0–S1 · <b style="color:#2b6fd6">Media</b> S2 · <b style="color:#d7352b">Difícil</b> S3 o más (escala MTB de OpenStreetMap). En naranja, las que no tienen dato.</li>
+      <li>En los senderos: verde S0, azul S1, rojo S2, negro S3, morado S4 o más.</li>
+    </ul>
+    <h3>Consejos</h3>
+    <ul>
+      <li>Si una búsqueda tarda o falla, acerca el mapa o vuelve a intentarlo: el servidor de OpenStreetMap a veces va saturado.</li>
+      <li>Algunas rutas de OpenStreetMap tienen variantes o tramos sin cerrar. Revisa el trazado en el mapa antes de salir.</li>
+      <li>«Mis rutas» se guarda en este navegador. Si cambias de ordenador o de navegador, no se lleva las rutas.</li>
+    </ul>
+  </div></section>
+</aside>
+<div id="map" aria-label="Mapa"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const fmtKm=m=>(m/1000).toLocaleString('es-ES',{maximumFractionDigits:1,minimumFractionDigits:1})+' km';
+const fmtM=m=>Math.round(m).toLocaleString('es-ES')+' m';
+
+/* ---------- Estado ---------- */
+let results=[], current=null, prevTab='buscar', placeName='', tmr=null, hoverMk=null, profData=null;
+let saved=(LS.get('rmtb_saved_v1',[])||[]);
+const view=LS.get('rmtb_view',{lat:42.8125,lng:-1.6458,z:11});
+
+/* ---------- Mapa ---------- */
+const map=L.map('map',{preferCanvas:true}).setView([view.lat,view.lng],view.z);
+const base={
+ 'Topográfico (OpenTopoMap)':L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,subdomains:'abc',attribution:'© OpenStreetMap, SRTM | © OpenTopoMap (CC-BY-SA)'}),
+ 'Ciclismo (CyclOSM)':L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{maxZoom:20,subdomains:'abc',attribution:'© OpenStreetMap | CyclOSM'}),
+ 'IGN España (MTN)':L.tileLayer('https://www.ign.es/wmts/mapa-raster?layer=MTN&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fjpeg&TileMatrix={z}&TileCol={x}&TileRow={y}',{maxZoom:20,attribution:'© Instituto Geográfico Nacional'}),
+ 'Satélite (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri, Maxar'}),
+ 'OpenStreetMap':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})
+};
+const over={'Rutas MTB señalizadas (Waymarked Trails)':L.tileLayer('https://tile.waymarkedtrails.org/mtb/{z}/{x}/{y}.png',{maxZoom:18,opacity:.85,attribution:'Waymarked Trails'})};
+const bName=LS.get('rmtb_base','Topográfico (OpenTopoMap)');
+(base[bName]||base['Topográfico (OpenTopoMap)']).addTo(map);
+L.control.layers(base,over).addTo(map);
+L.control.scale({imperial:false}).addTo(map);
+map.on('baselayerchange',e=>LS.set('rmtb_base',e.name));
+const layerRes=L.featureGroup().addTo(map);
+const layerTracks=L.featureGroup().addTo(map);
+const layerSel=L.featureGroup().addTo(map);
+
+/* ---------- Geometría ---------- */
+const RAD=Math.PI/180;
+function hav(a,b){const dLa=(b[0]-a[0])*RAD,dLo=(b[1]-a[1])*RAD;const x=Math.sin(dLa/2)**2+Math.cos(a[0]*RAD)*Math.cos(b[0]*RAD)*Math.sin(dLo/2)**2;return 12742000*Math.asin(Math.sqrt(Math.min(1,x)))}
+function segLen(s){let d=0;for(let i=1;i<s.length;i++)d+=hav(s[i-1],s[i]);return d}
+function routeLen(r){return r.segs.reduce((a,s)=>a+segLen(s),0)}
+function stitch(ways){
+  const segs=ways.filter(w=>w.length>1);
+  if(!segs.length)return [];
+  const used=segs.map(()=>false);used[0]=true;
+  const out=[];let chain=segs[0].slice();
+  for(let k=1;k<segs.length;k++){
+    const end=chain[chain.length-1],start=chain[0];
+    let best=-1,bd=Infinity,mode=0;
+    for(let i=0;i<segs.length;i++){
+      if(used[i])continue;const s=segs[i],a=s[0],b=s[s.length-1];
+      const c=[hav(end,a),hav(end,b),hav(start,b),hav(start,a)];
+      for(let m=0;m<4;m++)if(c[m]<bd){bd=c[m];best=i;mode=m+1}
+    }
+    used[best]=true;const s=segs[best];
+    if(bd>60){out.push(chain);chain=(mode===2||mode===4)?s.slice().reverse():s.slice();continue}
+    if(mode===1)chain=chain.concat(s.slice(1));
+    else if(mode===2)chain=chain.concat(s.slice().reverse().slice(1));
+    else if(mode===3)chain=s.slice(0,-1).concat(chain);
+    else chain=s.slice().reverse().slice(0,-1).concat(chain);
+  }
+  out.push(chain);
+  return out.sort((a,b)=>b.length-a.length).length>1?orderChains(out):out;
+}
+function orderChains(ch){ // encadena tramos sueltos por cercanía
+  const rest=ch.slice(1),res=[ch[0]];
+  while(rest.length){
+    const end=res[res.length-1].at(-1);let bi=0,bd=Infinity,rev=false;
+    rest.forEach((c,i)=>{const d1=hav(end,c[0]),d2=hav(end,c.at(-1));if(d1<bd){bd=d1;bi=i;rev=false}if(d2<bd){bd=d2;bi=i;rev=true}});
+    const c=rest.splice(bi,1)[0];res.push(rev?c.slice().reverse():c);
+  }
+  return res;
+}
+function bboxCenter(r){let la=0,lo=0,n=0;for(const s of r.segs)for(let i=0;i<s.length;i+=Math.max(1,Math.floor(s.length/20))){la+=s[i][0];lo+=s[i][1];n++}return [la/n,lo/n]}
+
+/* ---------- Dificultad ---------- */
+function diff(t){
+  t=t||{};let lvl=null,lab='';
+  const sc=t['mtb:scale'],im=t['mtb:scale:imba'];
+  if(sc!=null&&!isNaN(parseInt(sc))){const n=parseInt(sc);lvl=n<=1?1:n===2?2:3;lab='S'+sc}
+  else if(im!=null&&!isNaN(parseInt(im))){const n=parseInt(im);lvl=n<=1?1:n===2?2:3;lab='IMBA '+n}
+  else if(t.difficulty){const d=String(t.difficulty).toLowerCase();lvl=/easy|f[aá]cil|baj|low|green|verde/.test(d)?1:/hard|dif[ií]cil|alt|expert|high|black|negr|red|roj/.test(d)?3:/medi|intermed|blue|azul/.test(d)?2:null;lab=t.difficulty}
+  return {lvl,lab:lvl?['','Fácil','Media','Difícil'][lvl]+(lab?' · '+lab:''):'Sin dato'};
+}
+const lvlColor=l=>l===1?'#1f9d55':l===2?'#2b6fd6':l===3?'#d7352b':'#ff6a13';
+const scaleColor=s=>{const n=parseInt(s);return isNaN(n)?'#777':['#1f9d55','#2b6fd6','#d7352b','#1c1c1c','#7b2cbf','#7b2cbf','#7b2cbf'][Math.min(n,6)]};
+
+/* ---------- Estado / avisos ---------- */
+function busy(el,msg){const t0=Date.now();clearInterval(tmr);el.className='status busy';const u=()=>{el.textContent=msg+' ('+Math.round((Date.now()-t0)/1000)+' s)'};u();tmr=setInterval(u,1000)}
+function say(el,msg,cls){clearInterval(tmr);el.className='status '+(cls||'');el.textContent=msg}
+
+/* ---------- Servicios ---------- */
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+async function overpass(q){
+  let last;
+  for(const url of OVERPASS){
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),110000);
+    try{
+      const r=await fetch(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});
+      clearTimeout(to);
+      if(!r.ok){last=new Error('el servidor respondió '+r.status);continue}
+      return await r.json();
+    }catch(e){clearTimeout(to);last=e}
+  }
+  throw last||new Error('sin respuesta');
+}
+function bboxStr(){const b=map.getBounds();return [b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(x=>x.toFixed(5)).join(',')}
+
+async function addElevation(r){
+  const pts=[];let cum=0,prev=null;
+  r.segs.forEach(s=>s.forEach((p,i)=>{if(prev&&i>0)cum+=hav(prev,p);prev=p;pts.push({p,c:cum})}));
+  if(pts.length<2)return;
+  const total=cum,N=Math.min(300,Math.max(2,Math.ceil(total/40)));
+  const smp=[];let j=0;
+  for(let k=0;k<N;k++){
+    const c=total*k/(N-1);
+    while(j<pts.length-2&&pts[j+1].c<c)j++;
+    const a=pts[j],b=pts[j+1],t=b.c>a.c?Math.min(1,Math.max(0,(c-a.c)/(b.c-a.c))):0;
+    smp.push({c,lat:a.p[0]+(b.p[0]-a.p[0])*t,lng:a.p[1]+(b.p[1]-a.p[1])*t,e:null});
+  }
+  for(let k=0;k<smp.length;k+=100){
+    const ch=smp.slice(k,k+100);
+    const url='https://api.open-meteo.com/v1/elevation?latitude='+ch.map(s=>s.lat.toFixed(5)).join(',')+'&longitude='+ch.map(s=>s.lng.toFixed(5)).join(',');
+    const res=await fetch(url);if(!res.ok)throw new Error('altitud no disponible ('+res.status+')');
+    const js=await res.json();(js.elevation||[]).forEach((e,i)=>{ch[i].e=e});
+  }
+  let m=0;
+  for(const q of pts){
+    while(m<smp.length-2&&smp[m+1].c<q.c)m++;
+    const a=smp[m],b=smp[m+1],t=b.c>a.c?Math.min(1,Math.max(0,(q.c-a.c)/(b.c-a.c))):0;
+    if(a.e!=null&&b.e!=null)q.p[2]=Math.round((a.e+(b.e-a.e)*t)*10)/10;
+  }
+}
+const hasEle=r=>r.segs.every(s=>s.every(p=>p[2]!=null&&!isNaN(p[2])));
+function stats(r){
+  const prof=[];let c=0,prev=null;
+  r.segs.forEach(s=>s.forEach((p,i)=>{if(prev&&i>0)c+=hav(prev,p);prev=p;prof.push([c,p[2],p])}));
+  const es=prof.filter(x=>x[1]!=null&&!isNaN(x[1]));
+  let up=0,dn=0,mx=-Infinity,mn=Infinity;
+  if(es.length){let ref=es[0][1];for(const x of es){const e=x[1];if(e>mx)mx=e;if(e<mn)mn=e;if(e-ref>=4){up+=e-ref;ref=e}else if(ref-e>=4){dn+=ref-e;ref=e}}}
+  return {dist:c,up,dn,mx,mn,prof:es};
+}
+
+/* ---------- Búsqueda OSM ---------- */
+function parseRelations(data){
+  const wt={};for(const el of data.elements||[])if(el.type==='way'&&el.tags)wt[el.id]=el.tags;
+  const out=[];
+  for(const el of data.elements||[]){
+    if(el.type!=='relation')continue;
+    const mem=(el.members||[]).filter(m=>m.type==='way'&&Array.isArray(m.geometry)&&!/platform|stop/.test(m.role||'')).map(m=>({ref:m.ref,g:m.geometry.filter(Boolean).map(g=>[g.lat,g.lon])})).filter(m=>m.g.length>1);
+    if(!mem.length)continue;
+    const t=el.tags||{};
+    // dificultad técnica a partir de los tramos de la ruta (escala del 10 % más difícil del recorrido)
+    const by={};let tot=0,tech=null;
+    mem.forEach(m=>{const tg=wt[m.ref];if(!tg)return;const s=parseInt(tg['mtb:scale']);if(isNaN(s))return;const l=segLen(m.g);by[s]=(by[s]||0)+l;tot+=l});
+    if(tot>0){let acc=0;for(const k of Object.keys(by).map(Number).sort((a,b)=>b-a)){acc+=by[k];if(acc>=tot*0.1){tech=k;break}}}
+    const r={id:'osm-'+el.id,osmId:el.id,source:'OpenStreetMap',kind:t.route,tags:t,tech,segs:stitch(mem.map(m=>m.g)),
+      name:t.name||t['name:es']||t.ref||(t.from&&t.to?t.from+' – '+t.to:'Ruta sin nombre')};
+    r.dist=routeLen(r);r.d=rdiff(r);
+    out.push(r);
+  }
+  return out;
+}
+const LV=['','Fácil','Media','Difícil'];
+function rdiff(r){
+  const d=diff(r.tags);if(d.lvl)return d;
+  if(r.tech!=null){const n=r.tech,l=n<=1?1:n===2?2:3;return {lvl:l,lab:LV[l]+' · tramos hasta S'+n+' (estimada)',est:true}}
+  if(hasEle(r)){const st=stats(r),sc=st.dist/1000+st.up/100,l=sc<25?1:sc<50?2:3;return {lvl:l,lab:LV[l]+' · por distancia y desnivel (estimada)',est:true}}
+  return d;
+}
+let bgRun=0;
+async function bgElevation(){
+  const run=++bgRun,todo=filtered().filter(r=>!hasEle(r)).slice(0,80),pg=$('#eleprog');
+  let n=0,last=Date.now();
+  for(const r of todo){
+    if(run!==bgRun)return;
+    pg.textContent=`Calculando desnivel de las rutas: ${n}/${todo.length}…`;
+    try{await addElevation(r);r.d=rdiff(r)}catch(e){}
+    n++;
+    if(Date.now()-last>1500||n===todo.length){last=Date.now();if(run===bgRun)renderList()}
+  }
+  if(run===bgRun)pg.textContent='';
+}
+async function searchArea(){
+  const st=$('#status');
+  if(map.getZoom()<9){say(st,'Acerca un poco el mapa para buscar: la zona visible es demasiado grande.','warn');return}
+  const bb=bboxStr(),bike=$('#incBike').checked;
+  const q=`[out:json][timeout:100];(relation["type"="route"]["route"="mtb"](${bb});${bike?`relation["type"="route"]["route"="bicycle"](${bb});`:''})->.r;.r out geom;way(r.r)["mtb:scale"];out tags;`;
+  busy(st,'Buscando rutas en OpenStreetMap…');$('#go').disabled=true;bgRun++;
+  try{
+    const data=await overpass(q);
+    results=parseRelations(data);
+    renderList();
+    setTimeout(bgElevation,50);
+    if(results.length)say(st,results.length+(results.length===1?' ruta encontrada':' rutas encontradas')+' en OpenStreetMap. Pulsa una para ver su perfil y descargarla.','ok');
+    else say(st,'No hay rutas MTB señalizadas en OpenStreetMap en esta zona. Prueba «Ver senderos con dificultad MTB», amplía la zona o mira la pestaña «Otras webs».','warn');
+  }catch(e){say(st,'No se pudo consultar OpenStreetMap ('+(e.name==='AbortError'?'tardó demasiado':e.message)+'). Acerca el mapa y vuelve a intentarlo.','err')}
+  finally{$('#go').disabled=false}
+}
+async function loadTrails(){
+  const st=$('#status');
+  if(map.getZoom()<12){say(st,'Acerca el mapa (zoom 12 o más) para cargar los senderos.','warn');return}
+  busy(st,'Cargando senderos con dificultad MTB…');
+  try{
+    const data=await overpass(`[out:json][timeout:60];way["mtb:scale"](${bboxStr()});out geom;`);
+    layerTracks.clearLayers();let n=0;
+    for(const w of data.elements||[]){
+      if(!w.geometry)continue;const t=w.tags||{};n++;
+      L.polyline(w.geometry.filter(Boolean).map(g=>[g.lat,g.lon]),{color:scaleColor(t['mtb:scale']),weight:3,opacity:.9,dashArray:'6 4'})
+        .bindTooltip(esc((t.name||'Sendero')+' · S'+t['mtb:scale']+(t.surface?' · '+t.surface:'')),{sticky:true}).addTo(layerTracks);
+    }
+    $('#cleartr').hidden=!n;
+    say(st,n?n+' tramos de sendero cargados (línea discontinua, color según dificultad S0–S5).':'No hay senderos con escala MTB en esta zona.',n?'ok':'warn');
+  }catch(e){say(st,'No se pudieron cargar los senderos ('+e.message+').','err')}
+}
+
+/* ---------- Lista de resultados ---------- */
+function filtered(){
+  const mn=parseFloat($('#dmin').value)||0,mxv=parseFloat($('#dmax').value),mx=isNaN(mxv)||mxv<=0?Infinity:mxv;
+  const df=$('#fdiff').value,tx=$('#ftext').value.trim().toLowerCase(),ord=$('#ford').value;
+  const umn=parseFloat($('#umin').value),umxv=parseFloat($('#umax').value),uOn=(umn>0)||(umxv>0);
+  const c=map.getCenter(),cc=[c.lat,c.lng];
+  const a=results.filter(r=>{const km=r.dist/1000;if(km<mn||km>mx)return false;
+    if(uOn){if(!hasEle(r))return false;const up=stats(r).up;if(umn>0&&up<umn)return false;if(umxv>0&&up>umxv)return false}
+    if(df==='none'&&r.d.lvl)return false;if(df!=='all'&&df!=='none'&&String(r.d.lvl)!==df)return false;
+    if(tx&&!(r.name+' '+(r.tags.network||'')+' '+(r.tags.operator||'')+' '+(r.tags.description||'')+' '+(r.tags.ref||'')).toLowerCase().includes(tx))return false;return true});
+  a.forEach(r=>{r._near=hav(cc,r._c||(r._c=bboxCenter(r)))});
+  const upOf=r=>hasEle(r)?stats(r).up:Infinity;
+  const f={near:(x,y)=>x._near-y._near,short:(x,y)=>x.dist-y.dist,long:(x,y)=>y.dist-x.dist,upasc:(x,y)=>upOf(x)-upOf(y),name:(x,y)=>x.name.localeCompare(y.name,'es')}[ord]||((x,y)=>x._near-y._near);
+  return a.sort(f);
+}
+function itemHTML(r,i,withDel){
+  const st=hasEle(r)?stats(r):null;
+  const meta=[fmtKm(r.dist),st?'+'+fmtM(st.up):'',r.d.lab,r.kind==='bicycle'?'ruta ciclista':'',withDel?r.source:(r.tags.network||'')].filter(Boolean).join(' · ');
+  return `<li><div class="item" role="button" tabindex="0" data-i="${i}"><span class="dot" style="background:${lvlColor(r.d.lvl)}"></span><span><b>${esc(r.name)}</b><small>${esc(meta)}</small></span>${withDel?`<button class="del" type="button" data-del="${i}">Borrar</button>`:'<span></span>'}</div></li>`;
+}
+let shown=[];
+function renderList(){
+  shown=filtered();
+  $('#list').innerHTML=shown.map((r,i)=>itemHTML(r,i,false)).join('');
+  layerRes.clearLayers();
+  shown.forEach((r,i)=>{
+    r._pl=L.polyline(r.segs.map(s=>s.map(p=>[p[0],p[1]])),{color:lvlColor(r.d.lvl),weight:4,opacity:.85})
+      .bindTooltip(esc(r.name),{sticky:true}).on('click',()=>select(r)).addTo(layerRes);
+  });
+  const pend=results.filter(r=>!hasEle(r)).length,uOn=parseFloat($('#umin').value)>0||parseFloat($('#umax').value)>0;
+  $('#fcount').textContent=results.length?`Mostrando ${shown.length} de ${results.length} rutas`+(uOn&&pend?` · ${pend} aún sin desnivel calculado`:''):'';
+  if(results.length&&!shown.length)$('#list').innerHTML='<li class="mut" style="padding:12px 0">Ninguna ruta cumple los filtros. Prueba a ampliarlos o pulsa «Quitar filtros».</li>';
+}
+
+/* ---------- Ficha de ruta ---------- */
+async function select(r){
+  current=r;showTab('detalle');
+  drawSel(r);
+  map.fitBounds(layerSel.getBounds(),{padding:[30,30],maxZoom:15});
+  renderDetail();
+  if(!hasEle(r)){
+    $('#prof').innerHTML='<p class="status busy">Calculando perfil y desnivel…</p>';
+    try{await addElevation(r);r.d=rdiff(r);if(isSaved(r))persist()}catch(e){if(current===r)$('#prof').innerHTML='<p class="status err">No se pudo obtener la altitud ('+esc(e.message)+'). El GPX se descargará sin altitudes.</p>';return}
+    if(current===r)renderDetail();
+    renderList();renderMis();
+  }
+}
+function drawSel(r){
+  layerSel.clearLayers();
+  const ll=r.segs.map(s=>s.map(p=>[p[0],p[1]]));
+  L.polyline(ll,{color:'#fff',weight:10,opacity:.95}).addTo(layerSel);
+  L.polyline(ll,{color:lvlColor(r.d.lvl),weight:5}).addTo(layerSel);
+  const a=r.segs[0][0],z=r.segs.at(-1).at(-1);
+  L.circleMarker([z[0],z[1]],{radius:7,color:'#fff',weight:2,fillColor:'#c2261b',fillOpacity:1}).bindTooltip('Final').addTo(layerSel);
+  L.circleMarker([a[0],a[1]],{radius:8,color:'#fff',weight:2,fillColor:'#1f9d55',fillOpacity:1}).bindTooltip('Salida').addTo(layerSel);
+}
+const isSaved=r=>saved.some(x=>x.id===r.id);
+function renderDetail(){
+  const r=current;if(!r)return;
+  const st=stats(r),t=r.tags||{},e=hasEle(r);
+  const ch=[['Distancia',fmtKm(st.dist)],['Desnivel +',e?fmtM(st.up):'…'],['Desnivel −',e?fmtM(st.dn):'…'],['Altitud máx.',e?fmtM(st.mx):'…'],['Altitud mín.',e?fmtM(st.mn):'…'],['Dificultad',r.d.lvl?LV[r.d.lvl]+(r.d.est?' (est.)':''):'Sin dato']];
+  $('#det').innerHTML=`<h2>${esc(r.name)}</h2><div class="chips">${ch.map(c=>`<div class="chip"><span>${c[0]}</span><b>${esc(c[1])}</b></div>`).join('')}</div>`;
+  $('#dact').innerHTML=`<button class="primary" id="dl" type="button">Descargar GPX para Garmin</button><button class="ghost" id="rev" type="button">Invertir sentido</button><button class="ghost" id="sav" type="button">${isSaved(r)?'Quitar de Mis rutas':'Guardar en Mis rutas'}</button>`;
+  const rows=[['Fuente',esc(r.source)],['Escala',esc(r.d.lab)],['Red',esc(t.network)],['Gestiona',esc(t.operator)],['Código',esc(t.ref)],['Desde / hasta',t.from||t.to?esc((t.from||'?')+' → '+(t.to||'?')):''],['Descripción',esc(t.description)],['Tramos',r.segs.length>1?r.segs.length+' tramos sin unir (revisa el trazado)':''],
+    ['Web',/^https?:\/\//.test(t.website||'')?`<a href="${esc(t.website)}" target="_blank" rel="noopener">${esc(t.website)}</a>`:''],
+    ['Ver en',r.osmId?`<a href="https://www.openstreetmap.org/relation/${r.osmId}" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://mtb.waymarkedtrails.org/#route?type=relation&id=${r.osmId}" target="_blank" rel="noopener">Waymarked Trails</a>`:'']].filter(x=>x[1]);
+  $('#dmeta').innerHTML=rows.map(x=>`<div><span>${x[0]}</span><span>${x[1]}</span></div>`).join('');
+  if(e)drawProfile(st);else if(!$('#prof .status'))$('#prof').innerHTML='';
+}
+function drawProfile(st){
+  const box=$('#prof');profData=st;
+  if(!st.prof.length){box.innerHTML='';return}
+  const W=box.clientWidth||360,H=160,pl=40,pb=20,pt=10;
+  const D=st.dist||1,e0=Math.floor(st.mn/10)*10,e1=Math.max(e0+20,Math.ceil(st.mx/10)*10),sp=e1-e0;
+  const X=c=>pl+(W-pl-8)*c/D,Y=e=>pt+(H-pt-pb)*(1-(e-e0)/sp);
+  const step=Math.max(1,Math.floor(st.prof.length/(W*1.5)));
+  let d='';for(let i=0;i<st.prof.length;i+=step){const x=st.prof[i];d+=(d?'L':'M')+X(x[0]).toFixed(1)+','+Y(x[1]).toFixed(1)}
+  const last=st.prof.at(-1);d+='L'+X(last[0]).toFixed(1)+','+Y(last[1]).toFixed(1);
+  const area=d+`L${X(last[0]).toFixed(1)},${H-pb}L${pl},${H-pb}Z`;
+  const mid=Math.round((e0+e1)/2/10)*10;
+  box.innerHTML=`<svg id="psvg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Perfil de altitud">
+    <line x1="${pl}" x2="${W-8}" y1="${Y(mid)}" y2="${Y(mid)}" style="stroke:var(--line)"/>
+    <path d="${area}" style="fill:var(--acc);fill-opacity:.18"/><path d="${d}" style="fill:none;stroke:var(--acc);stroke-width:2"/>
+    <text x="${pl-5}" y="${Y(e1)+4}" text-anchor="end">${e1} m</text><text x="${pl-5}" y="${Y(mid)+4}" text-anchor="end">${mid}</text><text x="${pl-5}" y="${Y(e0)}" text-anchor="end">${e0}</text>
+    <text x="${pl}" y="${H-4}">0 km</text><text x="${W-8}" y="${H-4}" text-anchor="end">${(D/1000).toFixed(1)} km</text>
+    <line id="pcur" y1="${pt}" y2="${H-pb}" x1="-10" x2="-10" style="stroke:var(--ink);stroke-width:1"/><text id="pinf" x="${pl+6}" y="${pt+12}" style="fill:var(--ink);font-weight:700"></text></svg>`;
+  const svg=$('#psvg');
+  const mv=ev=>{
+    const rc=svg.getBoundingClientRect(),x=Math.min(W-8,Math.max(pl,ev.clientX-rc.left)),c=(x-pl)/(W-pl-8)*D;
+    let lo=0,hi=st.prof.length-1;while(lo<hi){const m=(lo+hi)>>1;if(st.prof[m][0]<c)lo=m+1;else hi=m}
+    const p=st.prof[lo];$('#pcur').setAttribute('x1',X(p[0]));$('#pcur').setAttribute('x2',X(p[0]));
+    $('#pinf').textContent=(p[0]/1000).toFixed(1)+' km · '+Math.round(p[1])+' m';
+    if(!hoverMk)hoverMk=L.circleMarker([p[2][0],p[2][1]],{radius:7,color:'#fff',weight:3,fillColor:'#ff6a13',fillOpacity:1}).addTo(map);else hoverMk.setLatLng([p[2][0],p[2][1]]);
+  };
+  svg.addEventListener('pointermove',mv);svg.addEventListener('pointerdown',mv);
+  svg.addEventListener('pointerleave',()=>{if(hoverMk){map.removeLayer(hoverMk);hoverMk=null}$('#pinf').textContent='';$('#pcur').setAttribute('x1',-10);$('#pcur').setAttribute('x2',-10)});
+}
+const ro=new ResizeObserver(()=>{if(current&&$('#t-detalle').classList.contains('on')&&profData&&profData.prof.length)drawProfile(profData)});
+ro.observe($('#prof'));
+
+/* ---------- GPX ---------- */
+const xesc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toGPX(r){
+  let s=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Rutas MTB" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${xesc(r.name)}</name><time>${new Date().toISOString()}</time></metadata>\n<trk><name>${xesc(r.name)}</name>${r.tags&&r.tags.description?`<desc>${xesc(r.tags.description)}</desc>`:''}<type>mountain_biking</type>\n`;
+  for(const seg of r.segs){s+='<trkseg>\n';for(const p of seg)s+=`<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}">${p[2]!=null&&!isNaN(p[2])?`<ele>${p[2].toFixed(1)}</ele>`:''}</trkpt>\n`;s+='</trkseg>\n'}
+  return s+'</trk>\n</gpx>\n';
+}
+const fname=s=>(String(s).normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60)||'ruta')+'.gpx';
+function download(name,text){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/gpx+xml'}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+function parseGPX(txt,file){
+  const doc=new DOMParser().parseFromString(txt,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length)throw new Error('no es un GPX válido');
+  const pt=p=>{const e=p.getElementsByTagName('ele')[0],v=e?parseFloat(e.textContent):NaN;return [parseFloat(p.getAttribute('lat')),parseFloat(p.getAttribute('lon')),isNaN(v)?null:v]};
+  const ok=p=>!isNaN(p[0])&&!isNaN(p[1]);
+  let segs=[...doc.getElementsByTagName('trkseg')].map(sg=>[...sg.getElementsByTagName('trkpt')].map(pt).filter(ok)).filter(s=>s.length>1);
+  if(!segs.length)segs=[...doc.getElementsByTagName('rte')].map(rt=>[...rt.getElementsByTagName('rtept')].map(pt).filter(ok)).filter(s=>s.length>1);
+  if(!segs.length)throw new Error('no contiene ningún track');
+  const nmEl=doc.querySelector('trk > name')||doc.querySelector('metadata > name')||doc.querySelector('rte > name');
+  const dsEl=doc.querySelector('trk > desc')||doc.querySelector('metadata > desc');
+  const creator=(doc.documentElement.getAttribute('creator')||'')+' '+txt.slice(0,3000);
+  const src=/wikiloc/i.test(creator)?'Wikiloc':/komoot/i.test(creator)?'Komoot':/strava/i.test(creator)?'Strava':/trailforks/i.test(creator)?'Trailforks':/garmin/i.test(creator)?'Garmin':/ridewithgps/i.test(creator)?'Ride with GPS':/bikemap/i.test(creator)?'Bikemap':/outdooractive/i.test(creator)?'Outdooractive':'Archivo GPX';
+  const desc=dsEl?dsEl.textContent.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,600):'';
+  const r={id:'gpx-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),source:src,kind:'gpx',tags:desc?{description:desc}:{},segs,
+    name:(nmEl&&nmEl.textContent.trim())||file.replace(/\.gpx$/i,'')};
+  r.dist=routeLen(r);r.d=rdiff(r);
+  return r;
+}
+
+/* ---------- Mis rutas ---------- */
+function slim(r){return {id:r.id,osmId:r.osmId,tech:r.tech,name:r.name,source:r.source,kind:r.kind,tags:r.tags,segs:r.segs.map(s=>s.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),p[2]==null?null:+(+p[2]).toFixed(1)]))}}
+function hydrate(o){o.dist=routeLen(o);o.d=rdiff(o);return o}
+saved=saved.filter(o=>o&&Array.isArray(o.segs)&&o.segs.length).map(hydrate);
+function persist(){
+  const ok=LS.set('rmtb_saved_v1',saved.map(slim));
+  if(!ok)say($('#mstat'),'El navegador no ha dejado guardar más rutas (memoria llena). Borra alguna que no uses.','err');
+  return ok;
+}
+function toggleSave(r){
+  const i=saved.findIndex(x=>x.id===r.id);
+  if(i>=0)saved.splice(i,1);else saved.unshift(r);
+  persist();renderMis();renderDetail();
+}
+function renderMis(){
+  $('#nmis').textContent=saved.length?'('+saved.length+')':'';
+  $('#mlist').innerHTML=saved.length?saved.map((r,i)=>itemHTML(r,i,true)).join(''):'<li class="mut" style="padding:12px 0">Aún no tienes rutas guardadas. Guarda las que encuentres o importa tus GPX.</li>';
+  $('#showall').hidden=!saved.length;
+}
+async function importFiles(files){
+  const st=$('#mstat');let n=0,errs=[];
+  for(const f of files){
+    try{const r=parseGPX(await f.text(),f.name);saved.unshift(r);n++}catch(e){errs.push(f.name+': '+e.message)}
+  }
+  persist();renderMis();
+  say(st,(n?n+(n===1?' ruta importada.':' rutas importadas.'):'')+(errs.length?' No se pudo leer: '+errs.join('; '):''),errs.length?(n?'warn':'err'):'ok');
+  if(n===1)select(saved[0]);else if(n>1)showAllSaved();
+}
+function showAllSaved(){
+  if(!saved.length)return;
+  layerSel.clearLayers();
+  saved.forEach(r=>L.polyline(r.segs.map(s=>s.map(p=>[p[0],p[1]])),{color:lvlColor(r.d.lvl),weight:4}).bindTooltip(esc(r.name),{sticky:true}).on('click',()=>select(r)).addTo(layerSel));
+  map.fitBounds(layerSel.getBounds(),{padding:[30,30]});
+}
+
+/* ---------- Otras webs ---------- */
+let revTimer=null;
+async function ensurePlace(){
+  if(placeName)return;
+  try{const c=map.getCenter();const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=es&lat=${c.lat}&lon=${c.lng}`);const j=await r.json();const a=j.address||{};
+    placeName=a.city||a.town||a.village||a.municipality||a.county||a.state||'';renderLinks()}catch(e){}
+}
+function renderLinks(){
+  const c=map.getCenter(),b=map.getBounds(),z=Math.round(map.getZoom()),lat=c.lat.toFixed(5),lng=c.lng.toFixed(5),zz=Math.min(z,15);
+  const P=placeName;
+  const g=(site,kw)=>'https://www.google.com/search?q='+encodeURIComponent(('site:'+site+' '+kw+' '+P).trim());
+  const W=[
+    {n:'Wikiloc',d:'La más grande en España. Filtra por BTT en el mapa.',u:`https://es.wikiloc.com/wikiloc/map.do?sw=${b.getSouth().toFixed(4)}%2C${b.getWest().toFixed(4)}&ne=${b.getNorth().toFixed(4)}%2C${b.getEast().toFixed(4)}&act=1&page=1`,g:g('wikiloc.com','rutas btt')},
+    {n:'Komoot',d:'Rutas de usuarios y colecciones bien valoradas, con superficie del terreno.',g:g('komoot.com','mtb')},
+    {n:'Trailforks',d:'Senderos de enduro y bike parks, con estado de los caminos.',u:`https://www.trailforks.com/map/?lat=${lat}&lon=${lng}&z=${zz}`,g:g('trailforks.com','')},
+    {n:'Strava · mapa de calor',d:'Muestra por dónde se rueda de verdad en MTB, aunque no haya ruta publicada.',u:`https://www.strava.com/maps/global-heatmap?sport=MountainBikeRide&style=dark#${zz}/${lat}/${lng}`},
+    {n:'Waymarked Trails',d:'Rutas MTB señalizadas de OpenStreetMap, con su ficha.',u:`https://mtb.waymarkedtrails.org/#?map=${z}/${lat}/${lng}`},
+    {n:'Bikemap',d:'Muchas rutas de Centroeuropa y cada vez más en España.',g:g('bikemap.net','mtb')},
+    {n:'Outdooractive',d:'Rutas oficiales de oficinas de turismo y centros BTT.',g:g('outdooractive.com','btt')},
+    {n:'Ride with GPS',d:'Rutas de clubes, algunas de gravel y MTB.',g:g('ridewithgps.com','mtb')},
+    {n:'Búsqueda general',d:'Webs de centros BTT, federaciones y ayuntamientos con GPX.',g:'https://www.google.com/search?q='+encodeURIComponent(('rutas btt gpx '+P).trim())}
+  ];
+  $('#pname').textContent=P?' ('+P+')':'';
+  $('#links').innerHTML=W.map(w=>`<li><b>${esc(w.n)}</b><span class="mut">${esc(w.d)}</span><span class="btns">${w.u?`<a class="main" href="${esc(w.u)}" target="_blank" rel="noopener">Abrir en el mapa</a>`:''}${w.g?`<a href="${esc(w.g)}" target="_blank" rel="noopener">Buscar en Google${P?' · '+esc(P):''}</a>`:''}</span></li>`).join('');
+}
+
+/* ---------- Pestañas ---------- */
+function showTab(t){
+  const curEl=document.querySelector('.tab.on'),cur=curEl?curEl.id.slice(2):'buscar';
+  if(t==='detalle'&&cur!=='detalle')prevTab=cur;
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+  const navOn=t==='detalle'?prevTab:t;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===navOn));
+  if(t==='webs'){renderLinks();ensurePlace()}
+  if(window.innerWidth<=820&&t==='detalle')$('#side').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- Eventos ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
+$('#go').addEventListener('click',searchArea);
+$('#trails').addEventListener('click',loadTrails);
+$('#cleartr').addEventListener('click',()=>{layerTracks.clearLayers();$('#cleartr').hidden=true});
+$('#back').addEventListener('click',()=>{layerSel.clearLayers();if(hoverMk){map.removeLayer(hoverMk);hoverMk=null}current=null;profData=null;showTab(prevTab)});
+const fil=['dmin','dmax','umin','umax','fdiff','ftext','ford','incBike'];
+const fsaved=LS.get('rmtb_filters',{});
+const saveF=()=>{const o={};fil.forEach(k=>{const e=$('#'+k);o[k]=e.type==='checkbox'?e.checked:e.value});LS.set('rmtb_filters',o)};
+fil.forEach(id=>{const el=$('#'+id);if(fsaved[id]!=null){if(el.type==='checkbox')el.checked=fsaved[id];else el.value=fsaved[id]}
+  const h=()=>{saveF();if(id==='incBike'){if(results.length)searchArea()}else{renderList();if(results.length)bgElevation()}};
+  el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',h)});
+$('#freset').addEventListener('click',()=>{['dmin','dmax','umin','umax','ftext'].forEach(k=>$('#'+k).value='');$('#fdiff').value='all';$('#ford').value='near';saveF();renderList()});
+$('#list').addEventListener('click',e=>{const it=e.target.closest('.item');if(it)select(shown[+it.dataset.i])});
+$('#list').addEventListener('keydown',e=>{if(e.key==='Enter'){const it=e.target.closest('.item');if(it)select(shown[+it.dataset.i])}});
+$('#list').addEventListener('mouseover',e=>{const it=e.target.closest('.item');layerRes.eachLayer(l=>l.setStyle({weight:4,opacity:.85}));if(it){const r=shown[+it.dataset.i];if(r&&r._pl){r._pl.setStyle({weight:7,opacity:1});r._pl.bringToFront()}}});
+$('#mlist').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]');
+  if(d){e.stopPropagation();if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='¿Seguro?';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='Borrar'}},3000);return}
+    const r=saved[+d.dataset.del];saved.splice(+d.dataset.del,1);persist();renderMis();if(current&&r&&current.id===r.id)renderDetail();return}
+  const it=e.target.closest('.item');if(it)select(saved[+it.dataset.i]);
+});
+$('#showall').addEventListener('click',showAllSaved);
+$('#dact').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!current)return;const r=current;
+  if(b.id==='dl'){
+    if(!hasEle(r)){b.textContent='Preparando altitudes…';try{await addElevation(r);r.d=rdiff(r)}catch(err){}}
+    download(fname(r.name),toGPX(r));b.textContent='Descargado ✓ — vuelve a pulsar para repetir';
+    if(current===r&&!$('#prof svg'))renderDetail();
+  }else if(b.id==='rev'){
+    r.segs=r.segs.slice().reverse().map(s=>s.slice().reverse());if(isSaved(r))persist();drawSel(r);renderDetail();
+  }else if(b.id==='sav')toggleSave(r);
+});
+const drop=$('#drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=[...(e.dataTransfer.files||[])];if(f.length)importFiles(f)});
+$('#file').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)importFiles(f)});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{if(!drop.contains(e.target)){e.preventDefault();const f=[...(e.dataTransfer.files||[])].filter(x=>/\.gpx$/i.test(x.name));if(f.length){showTab('mis');importFiles(f)}}});
+
+/* Buscador de lugares */
+let sugg=[];
+$('#sf').addEventListener('submit',async e=>{
+  e.preventDefault();const q=$('#q').value.trim();if(!q)return;
+  const ul=$('#sugg');ul.hidden=false;ul.innerHTML='<li class="mut" style="padding:10px">Buscando…</li>';
+  try{
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=es&q='+encodeURIComponent(q));
+    sugg=await r.json();
+    ul.innerHTML=sugg.length?sugg.map((s,i)=>`<li><button type="button" data-s="${i}">${esc(s.display_name)}</button></li>`).join(''):'<li class="mut" style="padding:10px">No se ha encontrado ese lugar.</li>';
+  }catch(err){ul.innerHTML='<li class="mut" style="padding:10px">No se pudo buscar el lugar.</li>'}
+});
+$('#sugg').addEventListener('click',e=>{
+  const b=e.target.closest('[data-s]');if(!b)return;const s=sugg[+b.dataset.s];$('#sugg').hidden=true;
+  const bb=s.boundingbox.map(Number);placeName=(s.name||s.display_name.split(',')[0]).trim();$('#q').value=placeName;
+  map.fitBounds([[bb[0],bb[2]],[bb[1],bb[3]]],{maxZoom:12});
+  if(map.getZoom()<10)map.setZoom(10);
+  showTab('buscar');setTimeout(searchArea,350);
+});
+document.addEventListener('click',e=>{if(!e.target.closest('#sf'))$('#sugg').hidden=true});
+let meMk=null;
+function placeMe(lat,lng,acc){
+  placeName='';map.setView([lat,lng],12);
+  if(meMk)map.removeLayer(meMk);
+  meMk=L.circleMarker([lat,lng],{radius:8,color:'#fff',weight:3,fillColor:'#2b6fd6',fillOpacity:1}).bindTooltip(acc?'Estás aquí (aprox. '+Math.round(acc)+' m)':'Tu zona aproximada').addTo(map);
+}
+async function ipLocate(){
+  for(const u of ['https://ipapi.co/json/','https://get.geojs.io/v1/ip/geo.json']){
+    try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();const la=parseFloat(j.latitude),lo=parseFloat(j.longitude);
+      if(!isNaN(la)&&!isNaN(lo))return {lat:la,lng:lo,city:j.city||''}}catch(e){}
+  }
+  return null;
+}
+$('#loc').addEventListener('click',()=>{
+  const st=$('#status');showTab('buscar');busy(st,'Buscando tu ubicación…');
+  const fallback=async code=>{
+    const why=code===1?'Chrome tiene bloqueado el permiso de ubicación para este archivo: pulsa el icono a la izquierda de la dirección y permite «Ubicación».'
+      :code===2?'El ordenador no da su ubicación: en Windows, activa Configuración → Privacidad y seguridad → Ubicación.'
+      :code===3?'La ubicación tardó demasiado.':'Este navegador no da la ubicación.';
+    const ip=await ipLocate();
+    if(ip){placeMe(ip.lat,ip.lng,null);say(st,'Te he situado de forma aproximada por tu conexión'+(ip.city?' ('+ip.city+')':'')+'. '+why,'warn')}
+    else say(st,'No se pudo obtener tu ubicación. '+why+' Mientras tanto, busca el lugar por su nombre.','err');
+  };
+  if(!navigator.geolocation||!window.isSecureContext&&location.protocol!=='file:'){fallback(0);return}
+  navigator.geolocation.getCurrentPosition(p=>{placeMe(p.coords.latitude,p.coords.longitude,p.coords.accuracy);say(st,'Ubicación encontrada. Pulsa «Buscar rutas MTB en esta zona».','ok')},
+    e=>fallback(e&&e.code),{timeout:12000,maximumAge:600000,enableHighAccuracy:false});
+});
+map.on('moveend',()=>{const c=map.getCenter();LS.set('rmtb_view',{lat:c.lat,lng:c.lng,z:map.getZoom()});
+  if($('#t-webs').classList.contains('on')){renderLinks();clearTimeout(revTimer);revTimer=setTimeout(()=>{placeName='';ensurePlace()},900)}});
+map.on('dragstart',()=>{placeName=''});
+
+renderMis();
+/* Diagnóstico de conexión */
+const showOffline=()=>{$('#offline').hidden=false};
+let tileErr=0;Object.values(base).forEach(l=>l.on('tileerror',()=>{if(++tileErr===8)showOffline()}));
+(async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+  try{const r=await fetch('https://api.open-meteo.com/v1/elevation?latitude=42.8&longitude=-1.6',{signal:c.signal});if(!r.ok)throw new Error()}catch(e){showOffline()}finally{clearTimeout(t)}})();
+}
+</script>
+</body>
+</html>
