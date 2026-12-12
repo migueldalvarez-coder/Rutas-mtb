@@ -63,12 +63,12 @@ a{color:var(--ac)}
 <style>
 #panel{position:fixed;z-index:800;left:14px;top:calc(78px + env(safe-area-inset-top));bottom:14px;width:440px;border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
 #handle{display:none}
-.tabs{display:flex;gap:4px;padding:10px 10px 0;overflow-x:auto;scrollbar-width:none;flex:none}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 8px 6px;flex:none;border-bottom:1px solid var(--ln)}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;background:transparent;color:var(--mu);font-weight:700;font-size:14px;padding:8px 10px;min-height:40px;border-radius:10px;white-space:nowrap}
-.tabs button.on{background:var(--card2);color:var(--tx)}
+.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;color:var(--mu);font-weight:700;font-size:12px;padding:7px 4px;min-height:52px;border-radius:12px;white-space:nowrap}
+.tabs button.on{background:rgba(200,245,60,.1);color:var(--ac)}
 .tabs b[hidden]{display:none}
-.tabs b{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:var(--ac);color:var(--acink);font-size:12px}
+.tabs b{position:absolute;top:4px;right:calc(50% - 22px);display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:var(--ac);color:var(--acink);font-size:12px}
 .views{flex:1;overflow:auto;overscroll-behavior:contain}
 .view{display:none;padding:14px 14px 28px}.view.on{display:block}
 @media(max-width:820px){
@@ -82,12 +82,10 @@ a{color:var(--ac)}
 <aside id="panel" class="glass">
   <button id="handle" type="button" aria-label="Ampliar o reducir panel"></button>
   <nav class="tabs">
-    <button data-t="explorar" class="on">Explorar</button>
-    <button data-t="comparar">Comparar<b id="ncmp" hidden></b></button>
-    <button data-t="mis">Mis rutas<b id="nmis" hidden></b></button>
-    <button data-t="garmin">Mis salidas</button>
-    <button data-t="webs">Webs</button>
-    <button data-t="ayuda">Ajustes</button>
+    <button data-t="explorar" class="on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Rutas</span></button>
+    <button data-t="mis"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Guardadas</span><b id="nmis" hidden></b></button>
+    <button data-t="garmin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9l-1-3H7M15 9l1-3h2"/></svg><span>Salidas</span></button>
+    <button data-t="ayuda"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
   </nav>
   <div class="views">
 
@@ -117,12 +115,16 @@ label input,label select{margin-top:5px;background:var(--card2)}
 .fbar button{min-height:34px;padding:4px 10px;font-size:13px}
 </style>
     <section id="v-explorar" class="view on">
-      <div class="homebar"><span>Salida desde: <b id="homeLbl">sin fijar</b></span><button id="homeMe" class="gh" type="button">Mi ubicación</button><button id="homeCenter" class="gh" type="button">Centro del mapa</button></div>
-      <button id="go" class="pri" type="button" style="width:100%">Buscar rutas en esta zona</button>
-      <button id="cat" class="catb" type="button"><b>Catálogo Pamplona</b><span>Todas las rutas circulares de más de 20 km a menos de 100 km · Gobierno de Navarra y OpenStreetMap</span></button>
-      <div class="row"><label class="ck"><input type="checkbox" id="incBike"> Incluir rutas ciclistas generales</label><label class="ck"><input type="checkbox" id="fver"> Solo GPX verificados</label></div>
-      <div class="row"><button id="trails" class="gh" type="button">Ver senderos con dificultad MTB</button><button id="cleartr" class="gh" type="button" hidden>Quitar senderos</button></div>
-      <p id="status" class="status">Mueve el mapa a tu zona y pulsa buscar. Verás todas las rutas numeradas en el mapa y en la lista; marca «Comparar» en las que te interesen.</p>
+      <div class="seg" id="xseg"><button data-x="cat" class="on" type="button">Catálogo</button><button data-x="zona" type="button">En el mapa</button><button data-x="wk" type="button">Wikiloc</button></div>
+      <div id="xcat"></div>
+      <div id="xzona" hidden>
+        <button id="go" class="pri" type="button" style="width:100%">Buscar rutas en la zona del mapa</button>
+        <div class="row"><label class="ck"><input type="checkbox" id="incBike"> Incluir rutas ciclistas generales</label></div>
+        <div class="row"><button id="trails" class="gh" type="button">Ver senderos MTB</button><button id="cleartr" class="gh" type="button" hidden>Quitar senderos</button><button id="gowebs" class="gh" type="button">Buscar en otras webs</button></div>
+      </div>
+      <button id="cat" type="button" hidden></button>
+      <div id="xres">
+      <p id="status" class="status"></p>
       <p id="eleprog"></p>
       <details id="filt"><summary>Filtros y orden</summary>
         <div class="grid2">
@@ -137,10 +139,13 @@ label input,label select{margin-top:5px;background:var(--card2)}
           <label>Ordenar<select id="ford"><option value="near">Más cercanas al centro</option><option value="home">Más cerca de casa</option><option value="short">Más cortas</option><option value="long">Más largas</option><option value="upasc">Menos desnivel</option><option value="path">Más sendero</option><option value="name">Por nombre</option></select></label>
         </div>
         <label>Texto<input id="ftext" type="search" placeholder="nombre, red, club…"></label>
+        <div class="row"><label class="ck"><input type="checkbox" id="fver"> Solo GPX verificados</label></div>
         <div class="fbar" style="margin-bottom:10px"><span></span><button id="freset" class="gh" type="button">Quitar filtros</button></div>
       </details>
       <div class="fbar"><span id="fcount"></span></div>
       <ul id="list" class="cards"></ul>
+      </div>
+      <div id="xwk" hidden></div>
     </section>
 
 <style>
@@ -220,6 +225,8 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 .scroll{overflow-x:auto}
 </style>
     <section id="v-comparar" class="view">
+      <button class="back" type="button" data-back>← Volver</button>
+      <h2 style="margin-bottom:12px">Comparar rutas</h2>
       <div id="cmpBox"></div>
     </section>
 
@@ -249,6 +256,8 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 .links a.m{background:var(--ac);color:var(--acink)}
 </style>
     <section id="v-webs" class="view">
+      <button class="back" type="button" data-back>← Volver</button>
+      <h2 style="margin-bottom:8px">Otras webs</h2>
       <p class="mu" style="margin-top:0;font-size:14px">Abren cada web en la zona del mapa<span id="pname"></span>. Descarga allí el GPX y tráelo con «Mis rutas → Importar GPX».</p>
       <ul id="links" class="links"></ul>
     </section>
@@ -362,7 +371,10 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
     </section>
 
     <section id="v-ayuda" class="view help">
-      <h3 style="margin-top:4px">Mapas de Google</h3>
+      <h3 style="margin-top:4px">Tu punto de salida</h3>
+      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Se usa para calcular cuánto tardas en coche hasta cada ruta.</p>
+      <div class="homebar"><span>Ahora: <b id="homeLbl">sin fijar</b></span><button id="homeMe" class="gh" type="button">Mi ubicación</button><button id="homeCenter" class="gh" type="button">Centro del mapa</button></div>
+      <h3>Mapas de Google</h3>
       <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Opcional: Google exige una cuenta con tarjeta. Sin ella tienes mapas gratuitos equivalentes en el botón de capas (Callejero, Satélite con nombres, Ortofoto IGN, Relieve). Si tienes clave, pégala para añadir los mapas de Google (relieve, mapa, satélite e híbrido) al selector de capas del mapa. Se guarda solo en este navegador.</p>
       <input id="gmkey" type="password" placeholder="Clave de Google Maps (AIza…)" autocomplete="off" spellcheck="false">
       <div class="row"><button id="gmsave" class="pri" type="button" style="flex:1">Activar mapas de Google</button><button id="gmdel" class="gh" type="button">Quitar</button></div>
@@ -391,7 +403,28 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
       <ul><li>Rutas y senderos: © colaboradores de OpenStreetMap. Wikiloc, Komoot, Trailforks o Strava no dejan leer sus rutas desde otras apps: por eso se abren en su web y se importa el GPX.</li></ul>
     </section>
   </div>
+  <button id="cmpbar" class="cmpbar" type="button" hidden>Comparar <b id="ncmp">0</b> rutas <span>→</span></button>
 </aside>
+<style>
+.cmpbar{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:var(--ac);color:var(--acink);font-weight:800;border-radius:999px;padding:12px 20px;box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 0 6px rgba(200,245,60,.12);white-space:nowrap}
+.cmpbar b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--acink);color:var(--ac);margin:0 4px;font-size:12px}
+.lead{margin:0 2px 8px;color:var(--mu);font-size:13.5px}
+#v3d{position:fixed;inset:0;z-index:2000;background:#000}
+#map3d{position:absolute;inset:0}
+.v3bar{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;z-index:5}
+.v3bar button{background:rgba(14,19,17,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12)}
+.v3bar .pri{background:var(--ac);color:var(--acink)}
+.v3info{position:absolute;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:5;background:rgba(14,19,17,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--mu)}
+.v3info b{color:var(--tx);font-size:16px;display:block}
+.wkl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.wkl li{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.wkl b{font-size:15px;line-height:1.25}.wkl small{color:var(--mu);font-size:12.5px}
+.wkl .btns{display:flex;gap:8px;flex-wrap:wrap}
+.wkl a{display:inline-flex;align-items:center;min-height:36px;padding:5px 12px;border-radius:10px;background:var(--card2);text-decoration:none;font-size:13px;font-weight:700;color:var(--tx)}
+.wkl a.m{background:var(--ac);color:var(--acink)}
+.wkl .new{color:var(--ac);font-weight:800}
+</style>
+<div id="v3d" hidden><div id="map3d"></div><div class="v3bar"><button id="x3d" type="button">✕ Cerrar</button><button id="fly3d" class="pri" type="button">▶ Recorrer la ruta</button><button id="b3d" type="button">Mapa topográfico</button></div><div id="i3d" class="v3info"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
@@ -633,7 +666,7 @@ async function loadCatalog(){
     if(res.status===404){say(st,'El catálogo todavía se está preparando. Prueba en unos minutos.','warn');return}
     const j=await res.json();bgRun++;
     results=(j.routes||[]).map(o=>{const r={id:o.id,osmId:o.osmId,name:o.name,source:o.source,kind:o.kind||'mtb',tags:o.tags||{},surf:o.surf,link:o.link,licence:o.licence,image:o.image,gpx:o.gpx,origin:o.origin,segs:o.segs,full:o.full,q:o.q,town:o.town,dem:o.dem,tech:o.tech,npts:o.npts};r.dist=routeLen(r);r.d=rdiff(r);return r}).filter(r=>r.segs&&r.segs.length);
-    showView('explorar');renderList();if(layerRes.getLayers().length)fit(layerRes.getBounds());
+    catResults=results;showView('explorar');renderList();if(layerRes.getLayers().length)fit(layerRes.getBounds());
     const src={};results.forEach(r=>{src[r.source]=(src[r.source]||0)+1});
     say(st,`${results.length} rutas circulares de más de ${j.min_km||20} km a menos de ${j.radius_km||100} km de Pamplona (${Object.entries(src).map(([k,v])=>v+' de '+k).join(', ')}). Actualizado ${new Date(j.updated).toLocaleDateString('es-ES')}.`,'ok');
     setTimeout(bgWork,60);
@@ -773,7 +806,7 @@ function renderDetail(){
       <button id="aCmp" type="button" class="${cmp.has(r.id)?'on':'gh'}">${cmp.has(r.id)?'En comparación':'Comparar'}</button>
       <button id="aWant" type="button" class="${sv&&sv.want?'on':'gh'}">${sv&&sv.want?'★ Quiero hacer':'☆ Quiero hacer'}</button>
       <button id="aSav" type="button" class="${sv?'on':'gh'}">${sv?'Guardada':'Guardar'}</button>
-      <button id="aRev" type="button" class="gh">Invertir sentido</button>
+      <button id="aRev" type="button" class="gh">Invertir sentido</button><button id="a3d" type="button" class="gh">Ver en 3D</button>
       <a href="https://www.google.com/maps/dir/?api=1&destination=${s[0].toFixed(5)},${s[1].toFixed(5)}" target="_blank" rel="noopener" style="grid-column:1/-1">Cómo llegar a la salida</a></div>
     <div class="sec">Previsión en la zona</div><div id="wx" class="wx">${current._wx||'<div class="wd" style="grid-column:1/-1">Cargando…</div>'}</div>
     <div class="meta">${rows.map(x=>`<div><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div>`;
@@ -826,7 +859,7 @@ function toggleCmp(r){
   renderCmp();return true;
 }
 function renderCmp(){
-  const n=cmp.size;$('#ncmp').hidden=!n;$('#ncmp').textContent=n;
+  const n=cmp.size;$('#ncmp').textContent=n;updCmpBar();
   const box=$('#cmpBox');
   if(!n){box.innerHTML='<p class="empty">Marca «Comparar» en las rutas que te interesen (hasta 6) y aquí las verás juntas: perfiles superpuestos y tabla con los datos clave.</p>';return}
   const L2=[...cmp.values()];
@@ -1140,7 +1173,7 @@ function renderRide(){
     <div class="kg">${K.map(k=>`<div class="k"><span>${k[0]}</span><b>${esc(k[1])}</b></div>`).join('')}</div>
     ${has.length?has.map(x=>`<div class="ch2"><div class="cht"><b>${x[1]}</b><span id="cv-${x[0]}"></span></div><div class="chart" data-k="${x[0]}"></div></div>`).join(''):'<p class="status">Esta salida no tiene gráficas: vuelve a sincronizar para traer las series de Garmin.</p>'}
     ${zones}${splits}${S.e&&S.d?climbsHTML(rd._cl||(rd._cl=findClimbs(S.d,S.e,S.t)),rd):''}${effortsHTML(S)}
-    <div class="acts"><button class="pri" id="rdl" type="button">Descargar GPX para repetirla</button><button id="rroute" class="gh" type="button">Abrir como ruta</button>${gid?`<a href="https://connect.garmin.com/modern/activity/${esc(gid)}" target="_blank" rel="noopener">Ver en Garmin</a>`:'<span></span>'}</div>`;
+    <div class="acts"><button class="pri" id="rdl" type="button">Descargar GPX para repetirla</button><button id="rroute" class="gh" type="button">Abrir como ruta</button><button id="r3d" class="gh" type="button">Ver en 3D</button>${gid?`<a href="https://connect.garmin.com/modern/activity/${esc(gid)}" target="_blank" rel="noopener">Ver en Garmin</a>`:'<span></span>'}</div>`;
   drawRideCharts();
 }
 function drawRideCharts(){
@@ -1313,16 +1346,99 @@ async function enableGoogle(key,quiet){
   }catch(e){say(st,'No se pudo activar Google Maps: '+e.message+'.','err')}
 }
 
+/* ================= Navegación simplificada ================= */
+let xmode='cat',catLoaded=false,wkData=null,catResults=null,zonaResults=[];
+function updCmpBar(v){const n=cmp.size,cur=v||($('.view.on')||{id:''}).id.slice(2);$('#cmpbar').hidden=!n||cur==='comparar'||cur==='salida'||cur==='garmin'||cur==='ayuda'}
+function setX(m){
+  xmode=m;$$('#xseg button').forEach(b=>b.classList.toggle('on',b.dataset.x===m));
+  $('#xcat').hidden=m!=='cat';$('#xzona').hidden=m!=='zona';$('#xres').hidden=m==='wk';$('#xwk').hidden=m!=='wk';
+  if(m!=='cat'&&results===catResults){}
+  if(m==='cat'){if(!catLoaded){catLoaded=true;loadCatalog()}else if(catResults&&results!==catResults){zonaResults=results;results=catResults;bgRun++;renderList();if(layerRes.getLayers().length)fit(layerRes.getBounds())}}
+  if(m==='zona'&&results===catResults){results=zonaResults;bgRun++;renderList()}
+  if(m==='zona'&&!results.some(r=>!r.full))say($('#status'),'Mueve el mapa a la zona que quieras y pulsa buscar. Salen las rutas MTB señalizadas de OpenStreetMap.','');
+  if(m==='wk')renderWk();
+}
+async function renderWk(){
+  const box=$('#xwk');
+  if(!wkData){box.innerHTML='<p class="status busy">Cargando…</p>';try{const r=await fetch('data/wikiloc.json?t='+Math.floor(Date.now()/36e5),{cache:'no-cache'});wkData=await r.json()}catch(e){box.innerHTML='<p class="status err">No se pudo cargar la sección de Wikiloc.</p>';return}}
+  const W=wkData,fav=saved.filter(r=>/wikiloc/i.test(r.source||''));
+  const imported=n=>fav.some(f=>f.name&&n&&f.name.toLowerCase().replace(/\W/g,'').includes(n.toLowerCase().replace(/\W/g,'').slice(0,18)));
+  const item=(w,isNew)=>`<li><b>${esc(w.name)}</b><small>${[w.km?w.km+' km':'',w.desnivel?'+'+w.desnivel+' m':'',w.dif||'',w.rating?'★ '+String(w.rating).replace('.',','):'',isNew&&w.found?'<span class="new">nueva · '+esc(new Date(w.found).toLocaleDateString('es-ES',{day:'numeric',month:'short'}))+'</span>':'',imported(w.name)?'✓ importada':''].filter(Boolean).join(' · ')}</small><span class="btns"><a class="m" href="${esc(w.download)}" target="_blank" rel="noopener">Descargar GPX</a><a href="${esc(w.url)}" target="_blank" rel="noopener">Ver en Wikiloc</a></span></li>`;
+  const nov=(W.novedades||[]).slice().sort((a,b)=>String(b.found).localeCompare(String(a.found)));
+  box.innerHTML=`<p class="lead">${esc(W.criterios||'')}</p>
+    <div class="sec">Novedades</div>${nov.length?`<ul class="wkl">${nov.map(w=>item(w,true)).join('')}</ul>`:`<p class="mu" style="font-size:13.5px;margin:4px 0">Sin rutas nuevas desde el ${esc(new Date(W.updated).toLocaleDateString('es-ES',{day:'numeric',month:'long'}))}. Se revisa cada semana.</p>`}
+    <div class="sec">Tus rutas de Wikiloc · ${fav.length}</div>
+    ${fav.length?`<ul class="cards" id="wkfav">${fav.map(r=>cardHTML(r,saved.indexOf(r),'mis')).join('')}</ul>`:'<p class="mu" style="font-size:13.5px;margin:4px 0 8px">Importa aquí los GPX que hayas descargado de Wikiloc (sueltos o en un ZIP). Quedan guardados en este dispositivo.</p>'}
+    <label class="drop" style="margin-top:8px"><input type="file" id="wkfile" accept=".gpx,.zip,application/gpx+xml" multiple hidden><b>Importar GPX de Wikiloc</b><span>Varios a la vez o un ZIP</span></label>
+    <div class="sec">Selección · ${(W.seleccion||[]).length} rutas</div><ul class="wkl">${(W.seleccion||[]).map(w=>item(w,false)).join('')}</ul>`;
+  const wf=$('#wkfile');if(wf)wf.addEventListener('change',async e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;await importAny(f);renderWk()});
+  const fv=$('#wkfav');if(fv)fv.addEventListener('click',e=>{const it=e.target.closest('.card');if(it&&!e.target.closest('[data-del]'))select(saved[+it.dataset.i])});
+}
+async function importAny(files){
+  const gpx=[];
+  for(const f of files){
+    if(/\.zip$/i.test(f.name)){try{const Z=await loadJSZip();const z=await Z.loadAsync(await f.arrayBuffer());for(const e of Object.values(z.files)){if(!e.dir&&/\.gpx$/i.test(e.name))gpx.push(new File([await e.async('blob')],e.name.split('/').pop()))}}catch(err){}}
+    else gpx.push(f);
+  }
+  if(gpx.length)await importFiles(gpx);
+}
+
+/* ================= Vista 3D ================= */
+let m3=null,fly=null,m3base='sat';
+function loadCss(href){return new Promise(res=>{const l=document.createElement('link');l.rel='stylesheet';l.href=href;l.onload=res;l.onerror=res;document.head.appendChild(l)})}
+async function open3d(pts,name,stats){
+  const box=$('#v3d');box.hidden=false;$('#i3d').innerHTML=`<b>${esc(name)}</b>${esc(stats||'')}<br><span id="p3d">Cargando relieve…</span>`;
+  try{if(!window.maplibregl){await loadCss('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css');await loadScript('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js')}}
+  catch(e){$('#p3d').textContent='No se pudo cargar el visor 3D.';return}
+  if(m3){m3.remove();m3=null}
+  const coords=pts.map(p=>[p[1],p[0]]);
+  const E='https://server.arcgisonline.com/ArcGIS/rest/services/';
+  m3=new maplibregl.Map({container:'map3d',attributionControl:{compact:true},maxPitch:85,
+    style:{version:8,sources:{
+      sat:{type:'raster',tiles:[E+'World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'© Esri, Maxar'},
+      topo:{type:'raster',tiles:[E+'World_Topo_Map/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'© Esri'},
+      dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Relieve: Mapzen/AWS Terrain Tiles'},
+      dem2:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14},
+      route:{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:coords}}},
+      ends:{type:'geojson',data:{type:'FeatureCollection',features:[{type:'Feature',properties:{c:'#3fd48a'},geometry:{type:'Point',coordinates:coords[0]}},{type:'Feature',properties:{c:'#ff5252'},geometry:{type:'Point',coordinates:coords.at(-1)}}]}},
+      me:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
+     layers:[{id:'sat',type:'raster',source:'sat'},{id:'topo',type:'raster',source:'topo',layout:{visibility:'none'}},
+      {id:'hs',type:'hillshade',source:'dem2',paint:{'hillshade-exaggeration':0.3,'hillshade-shadow-color':'#000'}},
+      {id:'rc',type:'line',source:'route',paint:{'line-color':'#0b0f0d','line-width':9,'line-opacity':.8},layout:{'line-join':'round','line-cap':'round'}},
+      {id:'rl',type:'line',source:'route',paint:{'line-color':'#c8f53c','line-width':4.5},layout:{'line-join':'round','line-cap':'round'}},
+      {id:'ends',type:'circle',source:'ends',paint:{'circle-radius':8,'circle-color':['get','c'],'circle-stroke-color':'#0b0f0d','circle-stroke-width':3}},
+      {id:'me',type:'circle',source:'me',paint:{'circle-radius':8,'circle-color':'#fff','circle-stroke-color':'#0b0f0d','circle-stroke-width':3}}],
+     terrain:{source:'dem',exaggeration:1.5}},
+    bounds:coords.reduce((b,c)=>b.extend(c),new maplibregl.LngLatBounds(coords[0],coords[0])),fitBoundsOptions:{padding:60},pitch:60,bearing:-20});
+  m3.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+  m3.on('load',()=>{const p=$('#p3d');if(p)p.textContent='Arrastra para girar · dos dedos para inclinar';m3.easeTo({pitch:62,bearing:-25,duration:1500})});
+  m3._pts=pts;
+}
+function close3d(){stopFly();if(m3){m3.remove();m3=null}$('#v3d').hidden=true}
+function brg(a,b){const t=Math.PI/180,y=Math.sin((b[1]-a[1])*t)*Math.cos(b[0]*t),x=Math.cos(a[0]*t)*Math.sin(b[0]*t)-Math.sin(a[0]*t)*Math.cos(b[0]*t)*Math.cos((b[1]-a[1])*t);return (Math.atan2(y,x)/t+360)%360}
+function stopFly(){if(fly){cancelAnimationFrame(fly);fly=null}const b=$('#fly3d');if(b)b.textContent='▶ Recorrer la ruta'}
+function fly3d(){
+  if(fly){stopFly();return}if(!m3)return;const P=m3._pts;const C=[0];for(let i=1;i<P.length;i++)C.push(C[i-1]+hav(P[i-1],P[i]));
+  const L2=C.at(-1)||1,dur=Math.min(90000,Math.max(25000,L2/1000*1500)),t0=performance.now();let b0=null,j=0;$('#fly3d').textContent='■ Parar';
+  const at=d=>{while(j<C.length-2&&C[j+1]<d)j++;while(j>0&&C[j]>d)j--;const f=C[j+1]>C[j]?(d-C[j])/(C[j+1]-C[j]):0;return [P[j][0]+(P[j+1][0]-P[j][0])*f,P[j][1]+(P[j+1][1]-P[j][1])*f]};
+  const step=now=>{const f=Math.min(1,(now-t0)/dur),d=f*L2,p=at(d),ah=at(Math.min(L2,d+350));const tb=brg(p,ah);b0=b0==null?tb:b0+((((tb-b0)%360)+540)%360-180)*0.06;
+    m3.jumpTo({center:[p[1],p[0]],bearing:b0,pitch:68,zoom:15.2});const src=m3.getSource('me');if(src)src.setData({type:'Point',coordinates:[p[1],p[0]]});
+    const pp=$('#p3d');if(pp)pp.textContent=km(d)+' de '+km(L2)+' km';
+    if(f<1)fly=requestAnimationFrame(step);else stopFly()};
+  fly=requestAnimationFrame(step);
+}
+
 /* ================= Panel / vistas ================= */
 let prevView='explorar';
 function showView(v){
   const cur=($('.view.on')||{id:'v-explorar'}).id.slice(2);
-  if((v==='detalle'||v==='salida')&&cur!=='detalle'&&cur!=='salida')prevView=cur;
+  const SUB=['detalle','salida','comparar','webs'];if(SUB.includes(v)&&!SUB.includes(cur))prevView=cur;
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  const nav=v==='detalle'?prevView:v==='salida'?'garmin':v;
+  const nav=v==='salida'?'garmin':v==='webs'?'explorar':SUB.includes(v)?prevView:v;
   $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===nav));
   if(v==='webs'){renderLinks();ensurePlace()}
   if(v==='comparar')renderCmp();
+  updCmpBar(v);
   if(typeof syncRidesLayer==='function')syncRidesLayer(v);
   if(v!=='salida'&&typeof stopReplay==='function')stopReplay();
   if(v==='garmin'&&gmode==='res'&&rides.length)renderDash();
@@ -1401,6 +1517,7 @@ $('#det').addEventListener('click',async e=>{
   if(b.classList.contains('climb')&&r._clp){const c=r._clp[+b.dataset.c],P=getSt(r).prof.slice(c.a,c.b+1).map(x=>[x[2][0],x[2][1]]);drawSel(r);L.polyline(P,{color:'#ffffff',weight:9,opacity:.95}).addTo(layerSel);fit(L.latLngBounds(P));if(!isDesk())setSheet('peek');return}
   if(b.id==='dl'){if(r.full&&!r._full){b.textContent='Cargando trazado completo…';await ensureFull(r)}if(!hasEle(r)){b.textContent='Preparando altitudes…';try{await addElevation(r)}catch(err){}}download(fname(r.name,'.gpx'),toGPX(r),'application/gpx+xml');b.textContent='Descargado ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Descargar GPX para Garmin'},2500)}
   else if(b.id==='aCmp'){toggleCmp(r);renderDetail();renderList()}
+  else if(b.id==='a3d'){if(r.full&&!r._full)await ensureFull(r);const st=getSt(r);open3d(r.segs.flat(),r.name,`${km(st.dist)} km${st.ele?' · +'+m0(st.up)+' m':''}`)}
   else if(b.id==='aSav'){if(isSaved(r))saved.splice(saved.findIndex(x=>x.id===r.id),1);else ensureSaved(r);persist();renderMis();renderDetail()}
   else if(b.id==='aWant'){const s=ensureSaved(r);s.want=!s.want;persist();renderMis();renderDetail()}
   else if(b.id==='aRev'){r.segs=r.segs.slice().reverse().map(s=>s.slice().reverse());r._st=null;if(isSaved(r))persist();drawSel(r);renderDetail()}
@@ -1455,6 +1572,7 @@ $('#sback').addEventListener('click',()=>{stopReplay();layerSel.clearLayers();if
 $('#sdet').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!curRide)return;
   if(b.dataset.cb){colorBy=b.dataset.cb;$$('#sdet [data-cb]').forEach(x=>x.classList.toggle('on',x===b));drawRideTrack();return}
   if(b.id==='rplay'){replay();return}
+  if(b.id==='r3d'){const s=rStats(curRide);open3d(curRide.pts,curRide.name,`${km(s.dist)} km${s.up!=null?' · +'+m0(s.up)+' m':''}`);return}
   if(b.classList.contains('climb')){const c=curRide._cl[+b.dataset.c];drawRideTrack();const P=curRide.pts.slice(c.a,c.b+1);L.polyline(P,{color:'#ffffff',weight:9,opacity:.95}).addTo(layerSel);fit(L.latLngBounds(P));if(!isDesk())setSheet('peek');return}
   const r=rideAsRoute(curRide);
   if(b.id==='rdl'){if(!hasEle(r)){b.textContent='Preparando altitudes…';try{await addElevation(r)}catch(err){}}download(fname(curRide.name,'.gpx'),toGPX(r),'application/gpx+xml');b.textContent='Descargado ✓'}
@@ -1467,7 +1585,14 @@ $('#gmsave').addEventListener('click',()=>{const k=$('#gmkey').value.trim();if(!
   const old=LS.get('rmtb_gmkey','');LS.set('rmtb_gmkey',k);if(gmOn&&old!==k){say($('#gmstat'),'Clave cambiada. Recarga la página para usarla.','ok');return}enableGoogle(k,false)});
 $('#gmdel').addEventListener('click',()=>{LS.set('rmtb_gmkey','');if(String(LS.get('rmtb_base2','')).startsWith('Google'))LS.set('rmtb_base2','Topográfico');$('#gmkey').value='';say($('#gmstat'),'Clave quitada. Recarga la página para volver a los mapas sin Google.','ok')});
 if(LS.get('rmtb_gmkey',''))enableGoogle(LS.get('rmtb_gmkey',''),true);
-renderMis();renderCmp();
+$('#xseg').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setX(b.dataset.x)});
+$$('[data-back]').forEach(b=>b.addEventListener('click',()=>{layerSel.clearLayers();showView(prevView||'explorar')}));
+$('#gowebs').addEventListener('click',()=>showView('webs'));
+$('#cmpbar').addEventListener('click',()=>showView('comparar'));
+$('#x3d').addEventListener('click',close3d);
+$('#fly3d').addEventListener('click',fly3d);
+$('#b3d').addEventListener('click',()=>{if(!m3)return;m3base=m3base==='sat'?'topo':'sat';m3.setLayoutProperty('sat','visibility',m3base==='sat'?'visible':'none');m3.setLayoutProperty('topo','visibility',m3base==='topo'?'visible':'none');$('#b3d').textContent=m3base==='sat'?'Mapa topográfico':'Satélite'});
+renderMis();renderCmp();setX('cat');
 /* Diagnóstico de conexión */
 let offClosed=false;const showOffline=()=>{if(!offClosed)$('#offline').hidden=false};
 $('#offline').addEventListener('click',()=>{offClosed=true;$('#offline').hidden=true});
