@@ -29,6 +29,7 @@ a{color:var(--ac)}
 .gh{background:transparent;border:1px solid var(--ln)}
 .mu{color:var(--mu)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hopts{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.hopts .gh{width:100%;text-align:left}
 </style>
 </head>
 <body>
@@ -150,8 +151,8 @@ label input,label select{margin-top:5px;background:var(--card2)}
         <div class="grid2">
           <label>Distancia mín. (km)<input id="dmin" type="number" min="0" step="1" inputmode="decimal"></label>
           <label>Distancia máx. (km)<input id="dmax" type="number" min="0" step="1" inputmode="decimal"></label>
-          <label>Desnivel mín. (m)<input id="umin" type="number" min="0" step="50" inputmode="numeric"></label>
-          <label>Desnivel máx. (m)<input id="umax" type="number" min="0" step="50" inputmode="numeric"></label>
+          <label>Desnivel acumulado mín. (m)<input id="umin" type="number" min="0" step="50" inputmode="numeric"></label>
+          <label>Desnivel acumulado máx. (m)<input id="umax" type="number" min="0" step="50" inputmode="numeric"></label>
           <label>Dificultad<select id="fdiff"><option value="all">Todas</option><option value="1">Fácil</option><option value="2">Media</option><option value="3">Difícil</option><option value="none">Sin dato</option></select></label>
           <label>Tipo<select id="ftype"><option value="all">Todas</option><option value="loop">Circulares</option><option value="line">Lineales</option></select></label>
           <label>Máx. en coche (min)<input id="cmax" type="number" min="0" step="5" inputmode="numeric"></label>
@@ -174,7 +175,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
           <label>Tipo<select id="gLoop"><option value="loop">Circular</option><option value="line">Hasta otro punto</option></select></label>
           <label>Terreno<select id="gTer"><option value="sendero">Más sendero</option><option value="mixto" selected>Mixto</option><option value="pista">Más pista</option></select></label>
           <label>Distancia: <b id="gKmv">40</b> km<input id="gKm" type="range" min="10" max="120" step="5" value="40"></label>
-          <label>Desnivel +: <b id="gUpv">800</b> m<input id="gUp" type="range" min="0" max="3000" step="100" value="800"></label>
+          <label>Desnivel acumulado: <b id="gUpv">800</b> m<input id="gUp" type="range" min="0" max="3000" step="100" value="800"></label>
           <label>Pendiente máxima<select id="gSmax"><option value="0">Sin límite</option><option value="12">12 %</option><option value="15" selected>15 %</option><option value="20">20 %</option><option value="25">25 %</option></select></label>
           <label>Subidas<select id="gCl"><option value="any">Me da igual</option><option value="una">Una subida principal</option><option value="varias">Varias subidas</option></select></label>
         </div>
@@ -188,6 +189,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
 <style>
 .gf{display:flex;justify-content:space-between;gap:8px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px}.gf span{color:var(--mu)}
 input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--ac);height:32px}
+.gbadge{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(255,210,63,.16);color:#ffd23f;white-space:nowrap}.gbadge.y{background:rgba(63,212,138,.18);color:#9be8bf}
 .gfit{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}.gfit em{font-style:normal;padding:2px 7px;border-radius:7px;background:var(--card2)}.gfit em.y{background:rgba(63,212,138,.18);color:#9be8bf}.gfit em.n{background:rgba(255,210,63,.16);color:#ffd23f}
 </style>
     </section>
@@ -431,7 +433,9 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
       <input id="uname" type="text" placeholder="Para saludarte en el inicio" autocomplete="given-name">
       <h3>Tu punto de salida</h3>
       <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Se usa para calcular cuánto tardas en coche hasta cada ruta.</p>
-      <div class="homebar"><span>Ahora: <b id="homeLbl">sin fijar</b></span><button id="homeMe" class="gh" type="button">Mi ubicación</button><button id="homeCenter" class="gh" type="button">Centro del mapa</button></div>
+      <div class="row"><input id="homeAddr" type="text" placeholder="Tu dirección (calle, número y localidad)" autocomplete="street-address" style="flex:1"><button id="homeFind" class="pri" type="button">Buscar</button></div><ul id="homeOpts" class="hopts" hidden></ul>
+      <div class="homebar"><span>Ahora: <b id="homeLbl">sin fijar</b></span><button id="homeMe" class="gh" type="button">Mi ubicación</button><button id="homeCenter" class="gh" type="button">Centro del mapa</button><button id="homePick" class="gh" type="button">Tocar en el mapa</button></div>
+      <p class="mu" style="font-size:12px;margin:6px 0 0">Tu dirección solo se guarda en este dispositivo (y cifrada si activas la sincronización). No se publica en la web.</p>
       <h3>Sincronizar entre dispositivos</h3>
       <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Mantiene iguales tus rutas guardadas, «Quiero hacer», tu casa y tu ritmo en el móvil y el ordenador. Se guardan cifrados con la contraseña de tus salidas, en tu repositorio de GitHub. Necesitas un token de GitHub con permiso de escritura en «Contents» del repositorio Rutas-mtb (<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crearlo</a>).</p>
       <input id="ghtok" type="password" placeholder="Token de GitHub (github_pat_…)" autocomplete="off" spellcheck="false">
@@ -453,7 +457,8 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
       </ol>
       <h3>Cómo se calcula cada dato</h3>
       <ul>
-        <li><b>Desnivel, altitud y pendiente máx.:</b> modelo de terreno de Open-Meteo. La pendiente es la mayor en 100 m seguidos.</li>
+        <li><b>Desnivel:</b> siempre es el acumulado de subida (la suma de todas las subidas, no la diferencia entre el punto más alto y el más bajo).</li>
+        <li><b>Altitud y pendiente máx.:</b> modelo de terreno de Open-Meteo. La pendiente es la mayor en 100 m seguidos.</li>
         <li><b>Tiempo:</b> según «Tu ritmo» (por defecto, 16 km/h en llano y una hora por cada 800 m de subida).</li>
         <li><b>Sendero / pista / asfalto:</b> tipo de camino de cada tramo en OpenStreetMap.</li>
         <li><b>En coche:</b> trayecto desde tu punto de salida hasta el inicio de la ruta, calculado con OSRM.</li>
@@ -1505,12 +1510,15 @@ let genOrigin=null,genMk=null,genPick=false,genDest=null,genDestMk=null,genRun=0
 const GT={sendero:{p:'mtb',lab:'Más sendero'},mixto:{p:'mtb',lab:'Mixto'},pista:{p:'trekking',lab:'Más pista'}};let mtbOk=true;
 function destPt(p,brgDeg,dist){const R=6371000,d=dist/R,b=brgDeg*Math.PI/180,la=p[0]*Math.PI/180,lo=p[1]*Math.PI/180;const la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b));const lo2=lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));return [la2*180/Math.PI,lo2*180/Math.PI]}
 function setGenOrigin(p,label){genOrigin=p;if(genMk)map.removeLayer(genMk);genMk=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="pin" style="--c:#c8f53c">S</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map);$('#gOrig').textContent=label||(p[0].toFixed(4)+', '+p[1].toFixed(4))}
-async function brouter(pts,profile){
+async function brouter(pts,profile,q){
   if(profile==='mtb'&&!mtbOk)profile='trekking';
-  try{return await brouter1(pts,profile)}catch(e){if(profile==='mtb'&&/profile|404|400/i.test(e.message)){mtbOk=false;return brouter1(pts,'trekking')}throw e}
+  try{return await brouter1(pts,profile,q)}catch(e){
+    if(/not mapped|no track|datafile|429/i.test(e.message))throw e;
+    if(q&&Object.keys(q).length){try{return await brouter1(pts,profile,null)}catch(e2){e=e2}}
+    if(profile==='mtb'&&/profile|404|400/i.test(e.message)){mtbOk=false;return brouter1(pts,'trekking',null)}throw e}
 }
-async function brouter1(pts,profile){
-  const u='https://brouter.de/brouter?lonlats='+pts.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join('|')+'&profile='+profile+'&alternativeidx=0&format=geojson';
+async function brouter1(pts,profile,q){
+  const u='https://brouter.de/brouter?lonlats='+pts.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join('|')+'&profile='+profile+Object.entries(q||{}).map(([k,v])=>'&profile:'+k+'='+v).join('')+'&alternativeidx=0&format=geojson';
   const r=await fetch(u);if(!r.ok)throw new Error('BRouter '+r.status+': '+(await r.text()).slice(0,120));const j=await r.json();const f=j.features[0];
   const c=f.geometry.coordinates.map(x=>[x[1],x[0],x[2]!=null?x[2]:null]);const P=f.properties||{};
   const sf={path:0,track:0,road:0,unk:0};const M=P.messages||[];
@@ -1526,54 +1534,115 @@ function overlapFrac(pts){
   let rep=0;S.forEach((s,i)=>{const a=Math.floor(s.p[0]/0.0003),b=Math.floor(s.p[1]/0.0004);let hit=false;for(let x=-1;x<=1&&!hit;x++)for(let y=-1;y<=1&&!hit;y++){(g.get((a+x)+','+(b+y))||[]).forEach(j=>{if(Math.abs(S[j].d-s.d)>400&&hav(S[j].p,s.p)<25)hit=true})}if(hit)rep++});
   return S.length?rep/S.length:0;
 }
+/* --- Motor del generador: relieve → esqueletos → rutas reales → calibrado → afinado --- */
+const GP={sendero:{p:'mtb',q:{MTB_factor:2}},mixto:{p:'mtb',q:{MTB_factor:1}},pista:{p:'trekking',q:{}}};
+const med=a=>{const s=a.filter(x=>isFinite(x)).sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:NaN};
+async function terrainScan(o0,Rmax){
+  const B=24,RF=[.3,.5,.7,.9,1.1],pts=[o0];for(let i=0;i<B;i++)for(const f of RF)pts.push(destPt(o0,i*360/B,Rmax*f));
+  let ele=null;try{ele=[];for(let i=0;i<pts.length;i+=100){const c=pts.slice(i,i+100);const r=await fetch('https://api.open-meteo.com/v1/elevation?latitude='+c.map(p=>p[0].toFixed(5)).join(',')+'&longitude='+c.map(p=>p[1].toFixed(5)).join(','));if(!r.ok)throw 0;ele.push(...(await r.json()).elevation)}}catch(e){ele=null}
+  return {pts,ele:ele||pts.map(()=>0),hasE:!!ele,B,RF,at:(b,r)=>1+(((b%B)+B)%B)*RF.length+r};
+}
+function skeletons(T){const out=[],n=T.RF.length;
+  for(let b=0;b<T.B;b++)for(const sp of [2,3,4]){
+    for(let r1=0;r1<n;r1++)for(let r2=0;r2<n;r2++){out.push([T.at(b,r1),T.at(b+sp,r2)]);for(let r3=0;r3<n;r3++)out.push([T.at(b,r1),T.at(b+sp,r2),T.at(b+2*sp,r3)])}}
+  return out}
+function skEval(T,ix,o,M){
+  const P=[T.pts[0],...ix.map(i=>T.pts[i]),T.pts[0]],E=[T.ele[0],...ix.map(i=>T.ele[i]),T.ele[0]];
+  let L=0,G=0,pk=0;for(let i=1;i<P.length;i++){L+=hav(P[i-1],P[i]);const d=E[i]-E[i-1];if(d>0)G+=d}
+  for(let i=1;i<E.length-1;i++)if(E[i]-Math.min(E[i-1],E[i+1])>40&&E[i]>=E[i-1]&&E[i]>=E[i+1])pk++;
+  const dist=L*M.f,up=M.a*G+M.b*dist/1000;
+  let s=Math.abs(dist/1000-o.km)/o.km*3;if(o.up)s+=Math.abs(up-o.up)/Math.max(200,o.up)*2;
+  if(T.hasE&&o.cl==='una'&&pk!==1)s+=.5;if(T.hasE&&o.cl==='varias'&&pk<2)s+=.5;
+  const cx=P.slice(1,-1).reduce((a,p)=>[a[0]+p[0],a[1]+p[1]],[0,0]).map(v=>v/(P.length-2));
+  return {ix,P,G,L,s,dir:brgD(T.pts[0],cx),key:ix.join('-')}}
+function pickDiverse(list,k,used){const out=[];for(const c of list){if(used.has(c.key))continue;if(out.every(x=>Math.abs(((x.dir-c.dir+540)%360)-180)>=40)){out.push(c);used.add(c.key)}if(out.length===k)break}return out}
+function genChecks(c,o){
+  const st=c.st,C=(c.cl||[]).filter(x=>x.gain>=60),tot=C.reduce((a,x)=>a+x.gain,0),big=C.length?Math.max(...C.map(x=>x.gain)):0;
+  const K=[{k:'d',w:2,ok:Math.abs(st.dist/1000-o.km)/o.km<=0.08,t:'distancia '+Math.round(st.dist/1000)+'/'+o.km+' km'}];
+  if(o.up)K.push({k:'u',w:2,ok:Math.abs(st.up-o.up)<=Math.max(100,o.up*0.15),t:'desnivel '+m0(st.up)+'/'+o.up+' m'});
+  if(o.smax)K.push({k:'s',w:1,ok:st.slope*100<=o.smax+1,t:'pendiente máx. '+Math.round(st.slope*100)+'/'+o.smax+'%'});
+  if(o.cl!=='any')K.push({k:'c',w:1,ok:o.cl==='una'?(C.length>0&&big/tot>=0.55):C.length>=2,t:o.cl==='una'?(C.length?'subida principal '+Math.round(big/tot*100)+'% del desnivel':'sin subida clara'):C.length+' subidas'});
+  K.push({k:'v',w:4,ok:c.via.priv+c.via.steps+c.via.hard<=50,t:c.via.priv+c.via.steps+c.via.hard<=50?'viable en bici':m0(c.via.priv+c.via.steps+c.via.hard)+' m dudosos'});
+  if(o.noasf&&c.surf)K.push({k:'a',w:1,ok:c.surf.road<=0.3,t:Math.round(c.surf.road*100)+'% asfalto'});
+  K.push({k:'m',w:2,ok:c.via.main<300,t:c.via.main<300?'sin carreteras principales':m0(c.via.main)+' m por carretera principal'});
+  K.push({k:'r',w:1,ok:c.rep<0.2,t:Math.round(c.rep*100)+'% repetido'});
+  return K}
 function genScore(c,o){
   const st=c.st;let sc=Math.abs(st.dist/1000-o.km)/o.km*3;
   if(o.up)sc+=Math.abs(st.up-o.up)/Math.max(200,o.up)*2;
   if(o.smax&&st.slope*100>o.smax)sc+=(st.slope*100-o.smax)/5;
   if(c.surf){if(o.ter==='sendero')sc+=(1-c.surf.path)*1.2;else if(o.ter==='pista')sc+=(1-c.surf.track-c.surf.path*0.5)*1;sc+=c.surf.road*(o.noasf?3:0.8)}
-  sc+=Math.max(0,c.rep-0.1)*4;
-  sc+=(c.via.priv+c.via.steps+c.via.hard)/100+c.via.main/500;
-  if(o.cl!=='any'){const C=c.cl;const big=C.length?Math.max(...C.map(x=>x.gain)):0,tot=C.reduce((a,x)=>a+x.gain,0);if(o.cl==='una')sc+=tot?(1-big/tot)*1.5:1.5;else sc+=C.length>=3?0:(3-C.length)*0.5}
-  return sc;
-}
+  sc+=Math.max(0,c.rep-0.1)*4+(c.via.priv+c.via.steps+c.via.hard)/100+c.via.main/500;
+  c.checks=genChecks(c,o);c.fail=c.checks.reduce((a,x)=>a+(x.ok?0:x.w),0);
+  return c.fail*10+sc}
+function evalDir(c,o){
+  const mk=pts=>{const st=getSt({segs:[pts]});return {pts,st,cl:st.ele?findClimbs(st.prof.map(x=>x[0]),st.prof.map(x=>x[1]),null):[]}};
+  const A=mk(c.pts),B=o.loop?mk(c.pts.slice().reverse()):null;
+  const pen=x=>(o.smax?Math.max(0,x.st.slope*100-o.smax):0)+(o.cl==='una'?(x.cl.length?1-Math.max(...x.cl.map(y=>y.gain))/x.cl.reduce((a,y)=>a+y.gain,0):1):0)*5;
+  const W=B&&pen(B)+0.5<pen(A)?B:A;c.pts=W.pts;c.st=W.st;c.cl=W.cl;c.rev=W===B}
 async function generate(){
   const st=$('#gstat2');const o={km:+$('#gKm').value,up:+$('#gUp').value||0,ter:$('#gTer').value,noasf:$('#gNoAsf').checked,smax:+$('#gSmax').value||0,cl:$('#gCl').value,loop:$('#gLoop').value==='loop'};
   if(!genOrigin){say(st,'Elige primero el punto de salida.','warn');return}
   if(!o.loop&&!genDest){say(st,'Toca en el mapa el punto de llegada (botón «Elegir llegada»).','warn');return}
-  const run=++genRun,prof=GT[o.ter].p;$('#gGo').disabled=true;$('#gres').innerHTML='';
-  const tries=[];
-  if(o.loop){const R3=o.km*1000/(3*1.3),R4=o.km*1000/(4*1.3);
-    for(let b=0;b<360;b+=45)tries.push([genOrigin,destPt(genOrigin,b-30,R3),destPt(genOrigin,b+30,R3),genOrigin]);
-    for(let b=22;b<360;b+=90)tries.push([genOrigin,destPt(genOrigin,b-60,R4),destPt(genOrigin,b,R4*1.15),destPt(genOrigin,b+60,R4),genOrigin]);}
-  else{const d=hav(genOrigin,genDest),extra=Math.max(0,o.km*1000/1.25-d);const mid=[(genOrigin[0]+genDest[0])/2,(genOrigin[1]+genDest[1])/2],b0=brgD(genOrigin,genDest);
-    tries.push([genOrigin,genDest]);for(const s of [-1,1])for(const f of [0.35,0.6])tries.push([genOrigin,destPt(mid,b0+90*s,extra*f),genDest]);}
-  const cands=[];let n=0;
-  const work=async t=>{try{const c=await brouter(t,prof);c.wp=t;const r={segs:[c.pts]};c.st=getSt(r);c.cl=c.st.ele?findClimbs(c.st.prof.map(x=>x[0]),c.st.prof.map(x=>x[1]),null):[];c.rep=overlapFrac(c.pts);c.score=genScore(c,o);cands.push(c)}catch(e){c_err=e}n++;if(run===genRun)busy(st,`Probando recorridos por caminos reales: ${n} de ${tries.length}…`)};
-  let c_err=null;busy(st,`Probando recorridos por caminos reales: 0 de ${tries.length}…`);
-  for(let i=0;i<tries.length;i+=3){await Promise.all(tries.slice(i,i+3).map(work));if(run!==genRun)return}
-  // afinado: reescala los dos mejores para clavar la distancia
-  cands.sort((a,b)=>a.score-b.score);
-  if(o.loop){const top=cands.slice(0,2);const ref=[];for(const c of top){const k=o.km*1000/c.st.dist;if(Math.abs(k-1)>0.08){const w=c.wp.map((p,i)=>i===0||i===c.wp.length-1?p:destPt(genOrigin,brgD(genOrigin,p),hav(genOrigin,p)*k));ref.push(w)}}
-    tries.push(...ref);await Promise.all(ref.map(work));cands.sort((a,b)=>a.score-b.score)}
+  const run=++genRun,G0=GP[o.ter];$('#gGo').disabled=true;$('#gres').innerHTML='';
+  const base={...G0.q};if(o.noasf&&G0.p==='mtb')base.smallpaved_factor=-1;
+  const cands=[];let n=0,N=0,c_err=null,phase='';
+  const work=async(wp,q,sk)=>{try{const c=await brouter(wp,G0.p,q);c.wp=wp;c.q=q;c.sk=sk;evalDir(c,o);c.rep=overlapFrac(c.pts);c.score=genScore(c,o);cands.push(c)}catch(e){c_err=e}n++;if(run===genRun)busy(st,`${phase}: ${n} de ${N}…`)};
+  const batch=async jobs=>{N+=jobs.length;for(let i=0;i<jobs.length;i+=3){await Promise.all(jobs.slice(i,i+3).map(j=>work(...j)));if(run!==genRun)return false}return true};
+  const M={f:1.3,a:1.4,b:6};
+  if(o.loop){
+    busy(st,'Analizando el relieve alrededor de la salida…');
+    const T=await terrainScan(genOrigin,o.km*1000/(2*M.f)*0.85);if(run!==genRun)return;
+    const S=skeletons(T),used=new Set();
+    const rank=()=>S.map(ix=>skEval(T,ix,o,M)).sort((a,b)=>a.s-b.s);
+    phase='Probando recorridos por caminos reales';
+    if(!await batch(pickDiverse(rank(),9,used).map(k=>[k.P,base,k])))return;
+    // calibra con lo que de verdad sale por caminos
+    const R=cands.filter(c=>c.sk);if(R.length>=3){
+      M.f=Math.min(2.2,Math.max(1.05,med(R.map(c=>c.st.dist/c.sk.L))));
+      const r=med(R.map(c=>c.st.up/(M.a*c.sk.G+M.b*c.st.dist/1000)));if(isFinite(r)&&r>0){M.a*=r;M.b*=r}}
+    const lowUp=o.up&&med(cands.map(c=>c.st.up/o.up))<0.8,hiUp=o.up&&med(cands.map(c=>c.st.up/o.up))>1.25;
+    const q2={...base};if(lowUp)q2.hills=5;else if(hiUp)q2.hills=4;
+    phase='Ajustando al relieve real';
+    if(!await batch(pickDiverse(rank(),6,used).map(k=>[k.P,q2,k])))return;
+  }else{
+    const d=hav(genOrigin,genDest),extra=Math.max(0,o.km*1000/1.25-d);const mid=[(genOrigin[0]+genDest[0])/2,(genOrigin[1]+genDest[1])/2],b0=brgD(genOrigin,genDest);
+    const J=[[[genOrigin,genDest],base,null]];for(const s of [-1,1])for(const f of [0.35,0.6])J.push([[genOrigin,destPt(mid,b0+90*s,extra*f),genDest],base,null]);
+    phase='Probando recorridos por caminos reales';if(!await batch(J))return;
+  }
+  // afinado de las 3 mejores: distancia exacta y desnivel
+  cands.sort((a,b)=>a.score-b.score);const ref=[];
+  for(const c of cands.slice(0,3)){
+    const k=o.km*1000/c.st.dist;
+    if(Math.abs(k-1)>0.05){const kk=Math.pow(k,0.9);const sc=o.loop?c.wp.map((p,i)=>i===0||i===c.wp.length-1?p:destPt(genOrigin,brgD(genOrigin,p),hav(genOrigin,p)*kk))
+      :c.wp.length===3?[c.wp[0],destPt([(c.wp[0][0]+c.wp[2][0])/2,(c.wp[0][1]+c.wp[2][1])/2],brgD([(c.wp[0][0]+c.wp[2][0])/2,(c.wp[0][1]+c.wp[2][1])/2],c.wp[1]),hav([(c.wp[0][0]+c.wp[2][0])/2,(c.wp[0][1]+c.wp[2][1])/2],c.wp[1])*kk*kk),c.wp[2]]:null;
+      if(sc)ref.push([sc,c.q,c.sk])}
+    if(o.up&&!c.checks.find(x=>x.k==='u').ok){const q={...c.q};q.hills=c.st.up<o.up?5:4;if(q.hills!==c.q.hills)ref.push([c.wp,q,c.sk])}
+  }
+  phase='Afinando las mejores';if(ref.length&&!await batch(ref))return;
   $('#gGo').disabled=false;
   if(!cands.length){say(st,'No se pudo calcular ninguna ruta'+(c_err?' ('+c_err.message+')':'')+'. Prueba otro punto de salida u otra distancia.','err');return}
-  const viable=cands.filter(c=>c.via.priv+c.via.steps+c.via.hard<=50&&c.rep<0.35);const pool=viable.length?viable:cands;
-  const best=[];for(const c of pool){if(best.every(b=>overlapPts(b.pts,c.pts)<0.6))best.push(c);if(best.length===3)break}
-  genResults=best.map((c,i)=>{const r={id:'gen-'+Date.now().toString(36)+i,name:`Ruta generada ${i+1} · ${km(c.st.dist)} km · +${m0(c.st.up)} m`,source:'Generador · BRouter y OpenStreetMap',kind:'gen',tags:{},surf:c.surf,segs:[c.pts],dem:'SRTM (BRouter)',
-    q:{ok:true,checks:{continuo:true,circular:!o.loop||hav(c.pts[0],c.pts.at(-1))<300,longitud:true},tramos:1,hueco_max:0,cierre:Math.round(hav(c.pts[0],c.pts.at(-1))),dif_oficial:null,reparados:0},npts:c.pts.length,gen:{o,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.via.priv+c.via.steps+c.via.hard<=50&&c.rep<0.35}};
+  cands.sort((a,b)=>a.score-b.score);
+  const best=[];for(const c of cands){if(best.every(b=>overlapPts(b.pts,c.pts)<0.6))best.push(c);if(best.length===3)break}
+  genResults=best.map((c,i)=>{const okAll=c.checks.every(x=>x.ok);const r={id:'gen-'+Date.now().toString(36)+i,name:`Ruta generada ${i+1} · ${km(c.st.dist)} km · +${m0(c.st.up)} m`,source:'Generador · BRouter y OpenStreetMap',kind:'gen',tags:{},surf:c.surf,segs:[c.pts],dem:'SRTM (BRouter)',
+    q:{ok:true,checks:{continuo:true,circular:!o.loop||hav(c.pts[0],c.pts.at(-1))<300,longitud:true},tramos:1,hueco_max:0,cierre:Math.round(hav(c.pts[0],c.pts.at(-1))),dif_oficial:null,reparados:0},npts:c.pts.length,
+    gen:{o,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.checks.find(x=>x.k==='v').ok,checks:c.checks,okAll,rev:c.rev}};
     r.dist=routeLen(r);r.d=rdiff(r);return r});
-  renderGen();say(st,`${genResults.length} propuestas listas. Toca una para ver el perfil, verla en 3D o descargar el GPX.`,'ok');
+  renderGen();
+  const b=best[0],bad=b.checks.filter(x=>!x.ok);
+  if(!bad.length)say(st,`${genResults.length} propuestas. La primera cumple todo lo que pediste. Toca una para ver el perfil, verla en 3D o descargar el GPX.`,'ok');
+  else{const u=bad.find(x=>x.k==='u'),d=bad.find(x=>x.k==='d');
+    say(st,'Desde esta salida no sale ninguna que lo cumpla todo. '+(u?`Lo más cercano al desnivel son ${m0(b.st.up)} m: `+(b.st.up<o.up?'sube la distancia o sal desde un punto más montañoso. ':'baja la distancia o elige «Más pista». '):'')+(d&&!u?'La distancia es la más ajustada que permiten los caminos. ':'')+'Abajo ves qué cumple cada una.','warn')}
   layerSel.clearLayers();genResults.forEach((r,i)=>L.polyline(r.segs[0].map(p=>[p[0],p[1]]),{color:PAL[i],weight:5,opacity:.9}).bindTooltip(esc(r.name),{sticky:true}).on('click',()=>select(r)).addTo(layerSel));fit(layerSel.getBounds());
 }
 let genResults=[];
 function brgD(a,b){const t=Math.PI/180,y=Math.sin((b[1]-a[1])*t)*Math.cos(b[0]*t),x=Math.cos(a[0]*t)*Math.sin(b[0]*t)-Math.sin(a[0]*t)*Math.cos(b[0]*t)*Math.cos((b[1]-a[1])*t);return (Math.atan2(y,x)/t+360)%360}
 function overlapPts(A,B){let h=0,n=0;for(let i=0;i<A.length;i+=Math.max(1,Math.floor(A.length/60))){n++;const p=A[i];if(B.some((q,j)=>j%3===0&&hav(p,q)<60))h++}return n?h/n:0}
 function renderGen(){
-  const o=genResults[0]&&genResults[0].gen.o;
-  $('#gres').innerHTML=genResults.map((r,i)=>{const st=getSt(r),g=r.gen,ok=(v,t)=>`<em class="${v?'y':'n'}">${t}</em>`;
-    return `<li class="card" data-g="${i}" tabindex="0"><div class="ch"><span class="num" style="--c:${PAL[i]}">${i+1}</span><div class="tt"><b>${esc(r.name)}</b><small>${esc(r.source)}</small></div><span></span></div>${spark(r,PAL[i])}
+  $('#gres').innerHTML=genResults.map((r,i)=>{const st=getSt(r),g=r.gen,ok=(v,t)=>`<em class="${v?'y':'n'}">${t}</em>`,nOk=g.checks.filter(x=>x.ok).length;
+    return `<li class="card" data-g="${i}" tabindex="0"><div class="ch"><span class="num" style="--c:${PAL[i]}">${i+1}</span><div class="tt"><b>${esc(r.name)}</b><small>${esc(r.source)}</small></div><span class="gbadge ${g.okAll?'y':''}">${g.okAll?'Cumple todo':'Cumple '+nOk+' de '+g.checks.length}</span></div>${spark(r,PAL[i])}
       <div class="kpis"><span><b>${km(st.dist)}</b> km</span><span><b>+${m0(st.up)}</b> m</span><span><b>${hm(tEst(st))}</b></span><span><b>${Math.round(st.slope*100)}%</b> máx</span><span class="dif" style="--d:${LVC[r.d.lvl||0]}">${r.d.lvl?LV[r.d.lvl]:''}</span></div>
-      ${surfBar(r.surf)}<div class="sl gfit">${ok(Math.abs(st.dist/1000-o.km)/o.km<0.1,'distancia '+Math.round(st.dist/1000)+'/'+o.km+' km')}${o.up?ok(Math.abs(st.up-o.up)/Math.max(200,o.up)<0.2,'desnivel '+m0(st.up)+'/'+o.up+' m'):''}${o.smax?ok(st.slope*100<=o.smax,'pendiente máx. '+Math.round(st.slope*100)+'%'):''}${ok(g.viable,g.viable?'viable en bici':'revisar tramos')}${ok(g.via.priv<1,g.via.priv<1?'sin tramos privados':m0(g.via.priv)+' m con acceso restringido')}${ok(g.via.main<200,g.via.main<200?'sin carreteras principales':m0(g.via.main)+' m por carretera principal')}${ok(g.rep<0.15,Math.round(g.rep*100)+'% repetido')}${surfTxt(r.surf)?'<em>'+esc(surfTxt(r.surf))+'</em>':''}${'<em>'+g.cl+' subidas</em>'}</div></li>`}).join('');
+      ${surfBar(r.surf)}<div class="sl gfit">${g.checks.map(x=>ok(x.ok,x.t)).join('')}${surfTxt(r.surf)?'<em>'+esc(surfTxt(r.surf))+'</em>':''}${g.rev?'<em>sentido elegido para suavizar las rampas</em>':''}</div></li>`}).join('');
 }
 
 /* ================= Forma y fatiga ================= */
@@ -1915,6 +1984,14 @@ $('#cleartr').addEventListener('click',()=>{layerTracks.clearLayers();$('#cleart
 $('#back').addEventListener('click',()=>{poiLayer.clearLayers();layerSel.clearLayers();if(hoverMk){map.removeLayer(hoverMk);hoverMk=null}current=null;profSt=null;showView(prevView)});
 $('#loc').addEventListener('click',()=>locate((la,lo,acc)=>placeMe(la,lo,acc)));
 $('#homeMe').addEventListener('click',()=>locate((la,lo,acc,city)=>{placeMe(la,lo,acc);setHome(la,lo,city||null)}));
+async function findHome(){const q=$('#homeAddr').value.trim(),o=$('#homeOpts');if(!q)return;o.hidden=false;o.innerHTML='<li class="mu">Buscando…</li>';
+  const tries=[q,q.replace(/\b\d+\s*[a-z]?\b/i,'').replace(/\s+,/g,',').trim(),q.replace(/^(calle|c\/|avenida|avda\.?|plaza|paseo)\s+/i,''),q.split(',')[0].replace(/^(calle|c\/|avenida|avda\.?|plaza|paseo)\s+/i,'').replace(/\s*\d+\s*[a-z]?$/i,'')+', Navarra'];let R=[];
+  for(const t of [...new Set(tries)]){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=es&limit=5&accept-language=es&q='+encodeURIComponent(t));R=await r.json();if(R.length)break}catch(e){}}
+  if(!R.length){o.innerHTML='<li class="mu">No la encuentro. Usa «Tocar en el mapa» y marca tu portal.</li>';return}
+  o.innerHTML=R.map((x,i)=>`<li><button class="gh" type="button" data-h="${i}">${esc(x.display_name.split(',').slice(0,4).join(','))}</button></li>`).join('');
+  o.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=R[+b.dataset.h],a=x.address||{};setHome(+x.lat,+x.lon,'Casa · '+(a.village||a.town||a.city||a.suburb||a.municipality||''));o.hidden=true;map.setView([+x.lat,+x.lon],15);syncSoon&&syncSoon()}}
+$('#homeFind').addEventListener('click',findHome);$('#homeAddr').addEventListener('keydown',e=>{if(e.key==='Enter')findHome()});
+$('#homePick').addEventListener('click',()=>pickOnMap(p=>{setHome(p[0],p[1],null);syncSoon&&syncSoon()}));
 $('#homeCenter').addEventListener('click',()=>{const c=map.getCenter();setHome(c.lat,c.lng,null)});
 const fil=['dmin','dmax','umin','umax','cmax','fdone','fdiff','ftype','ftext','ford','incBike','fver'];
 const fsv=LS.get('rmtb_filters2',{});if(fsv.fver==null)fsv.fver=true;
@@ -2031,7 +2108,7 @@ if(LS.get('rmtb_gmkey',''))enableGoogle(LS.get('rmtb_gmkey',''),true);
 $('#gKm').addEventListener('input',()=>$('#gKmv').textContent=$('#gKm').value);
 $('#gUp').addEventListener('input',()=>$('#gUpv').textContent=$('#gUp').value);
 $('#gLoop').addEventListener('change',()=>{$('#gDestRow').hidden=$('#gLoop').value==='loop'});
-$('#gHome').addEventListener('click',()=>{if(home)setGenOrigin([home.lat,home.lng],home.name||'Mi casa');else say($('#gstat2'),'Aún no has fijado tu casa: hazlo en Ajustes o usa otra opción.','warn')});
+$('#gHome').addEventListener('click',()=>{if(home)setGenOrigin([home.lat,home.lng],home.name||'Mi casa');else{say($('#gstat2'),'Aún no has fijado tu casa: escribe tu dirección en Ajustes.','warn');$('[data-t=ayuda]').click();setTimeout(()=>$('#homeAddr').focus(),300)}});
 $('#gCenter').addEventListener('click',()=>{const c=map.getCenter();setGenOrigin([c.lat,c.lng])});
 const pickOnMap=cb=>{say($('#gstat2'),'Toca en el mapa el punto que quieras.','');if(!isDesk())setSheet('peek');map.once('click',e=>{cb([e.latlng.lat,e.latlng.lng]);if(!isDesk())setSheet('half')})};
 $('#gPick').addEventListener('click',()=>pickOnMap(p=>{setGenOrigin(p);say($('#gstat2'),'Salida elegida.','ok')}));
