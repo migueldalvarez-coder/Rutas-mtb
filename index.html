@@ -1301,7 +1301,7 @@ function drawRides(fitIt){
   if(!map.hasLayer(layerRides))layerRides.addTo(map);
   if(fitIt&&layerRides.getLayers().length)fit(layerRides.getBounds());
 }
-function syncRidesLayer(v){const show=v==='garmin'||v==='salida'||ridesShown;if(show){if(!map.hasLayer(layerRides))drawRides(false)}else if(map.hasLayer(layerRides))map.removeLayer(layerRides)}
+function syncRidesLayer(v){const show=['garmin','salida','segmento','rcmp'].includes(v)||(ridesShown&&v==='explorar');if(show){if(!map.hasLayer(layerRides))drawRides(false)}else if(map.hasLayer(layerRides))map.removeLayer(layerRides)}
 let curRide=null;
 const SER=[['e','Altitud','m','#c8f53c',0],['v','Velocidad','km/h','#4d9bff',1],['hr','Frecuencia cardiaca','ppm','#ff5252',0],['p','Potencia','W','#c77dff',1],['c','Cadencia','rpm','#ffd23f',1]];
 function smooth(a,w){if(!w)return a;const o=[];for(let i=0;i<a.length;i++){let s=0,n=0;for(let j=i-2;j<=i+2;j++){const v=a[j];if(v!=null&&!isNaN(v)){s+=v;n++}}o.push(a[i]==null?null:n?s/n:null)}return o}
@@ -2180,8 +2180,8 @@ window.addEventListener('online',netBadge);window.addEventListener('offline',net
 /* ================= Panel / vistas ================= */
 let prevView='explorar';
 function mapFor(v){const tog=(l,on)=>{if(!l)return;if(on&&!map.hasLayer(l))l.addTo(map);if(!on&&map.hasLayer(l))map.removeLayer(l)};
-  const cr=v==='crear'||(v==='detalle'&&prevView==='crear');
-  tog(layerRes,!cr);tog(layerPins,!cr);tog(layerTracks,!cr);tog(genMk,v==='crear');tog(genDestMk,v==='crear');tog(typeof nogoLayer!=='undefined'?nogoLayer:null,v==='crear');
+  const cr=v==='crear'||(v==='detalle'&&prevView==='crear'),gv=['garmin','salida','segmento','rcmp'].includes(v);
+  tog(layerRes,!cr&&!gv);tog(layerPins,!cr&&!gv);tog(layerTracks,!cr&&!gv);if(v==='garmin')layerSel.clearLayers();tog(genMk,v==='crear');tog(genDestMk,v==='crear');tog(typeof nogoLayer!=='undefined'?nogoLayer:null,v==='crear');
   if(v==='explorar'){layerSel.clearLayers();if(layerRes.getLayers().length)fit(layerRes.getBounds())}}
 function showView(v){
   const cur=($('.view.on')||{id:'v-explorar'}).id.slice(2);
