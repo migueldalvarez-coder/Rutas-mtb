@@ -1590,7 +1590,7 @@ $('#loc').addEventListener('click',()=>locate((la,lo,acc)=>placeMe(la,lo,acc)));
 $('#homeMe').addEventListener('click',()=>locate((la,lo,acc,city)=>{placeMe(la,lo,acc);setHome(la,lo,city||null)}));
 $('#homeCenter').addEventListener('click',()=>{const c=map.getCenter();setHome(c.lat,c.lng,null)});
 const fil=['dmin','dmax','umin','umax','cmax','fdone','fdiff','ftype','ftext','ford','incBike','fver'];
-const fsv=LS.get('rmtb_filters2',{});
+const fsv=LS.get('rmtb_filters2',{});if(fsv.fver==null)fsv.fver=true;
 const saveF=()=>{const o={};fil.forEach(k=>{const e=$('#'+k);o[k]=e.type==='checkbox'?e.checked:e.value});LS.set('rmtb_filters2',o)};
 fil.forEach(id=>{const el=$('#'+id);if(fsv[id]!=null){if(el.type==='checkbox')el.checked=fsv[id];else el.value=fsv[id]}
   el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{saveF();if(id==='incBike'){if(results.length)searchArea()}else renderList()})});

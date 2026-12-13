@@ -397,6 +397,8 @@ def elevations(pts):
     out = []
     for p in pts:
         v = g.at(p[0], p[1]) if g else None
+        if v is not None and v <= 0:
+            v = None  # fuera de España el MDT del IGN devuelve 0
         if v is not None:
             DEM_SRC['ign'] += 1
         else:
@@ -412,7 +414,7 @@ def elevations(pts):
         if out[i] is None:
             a = max([k for k in idx if k < i], default=None); b = min([k for k in idx if k > i], default=None)
             out[i] = out[a] if b is None else out[b] if a is None else round(out[a] + (out[b] - out[a]) * (i - a) / (b - a), 1)
-    src = 'MDT IGN 25 m' if g else 'Copernicus DEM 30 m'
+    src = 'MDT IGN 25 m' if DEM_SRC['ign'] and g and any(g.at(p[0], p[1]) not in (None, 0) and (g.at(p[0], p[1]) or 0) > 0 for p in pts[:50]) else 'Copernicus DEM 30 m'
     return out, src
 
 
@@ -448,7 +450,14 @@ def surface_and_tech(pts):
     coords = ','.join(f'{p[0]:.5f},{p[1]:.5f}' for p in smp)
     q = f'[out:json][timeout:180];way[highway](around:15,{coords});out tags geom;'
     try:
-        d = json.loads(http('https://overpass-api.de/api/interpreter', ('data=' + urllib.parse.quote(q)).encode(), timeout=240, tries=2))
+        d = None
+        for ep in ('https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'):
+            try:
+                d = json.loads(http(ep, ('data=' + urllib.parse.quote(q)).encode(), timeout=240, tries=2)); break
+            except Exception:
+                time.sleep(5)
+        if d is None:
+            raise RuntimeError('Overpass no responde')
     except Exception as e:
         print('   sin superficie', e); return None, None
     ways = [(w.get('tags', {}), [(g['lat'], g['lon']) for g in w.get('geometry', []) if g]) for w in d.get('elements', []) if w.get('geometry')]
@@ -536,6 +545,14 @@ def main():
     for i, r in enumerate(uniq):
         print(f'[{i + 1}/{len(uniq)}] {r["name"]}')
         segs, fixed = repair(r['segs'])
+        big_gap = max((hav(segs[k - 1][-1], segs[k][0]) for k in range(1, len(segs))), default=0)
+        if big_gap > 2000:
+            print('   descartada: no es un circuito continuo (hueco de', round(big_gap), 'm)'); continue
+        cl = hav(segs[-1][-1], segs[0][0])
+        if 30 < cl <= 1500 and len(segs) == 1:
+            path = brouter(segs[-1][-1], segs[0][0]); time.sleep(1)
+            if path and seglen(path) < cl * 3 + 300:
+                segs[-1] = list(segs[-1]) + path[1:]; fixed += 1
         segs = [dp(s, 2.0) for s in segs]
         official = r['tags'].get('longitud_oficial') or r['tags'].get('distance')
         q = quality(segs, official)
