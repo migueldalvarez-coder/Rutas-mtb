@@ -674,10 +674,11 @@ function say(el,msg,cls){if(el===tmrEl)clearInterval(tmr);el.className='status '
 
 /* ================= Servicios ================= */
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
-async function overpass(q){
-  let last;
+async function overpass(q,ms,tot){
+  let last;const t0=Date.now();
   for(const url of OVERPASS){
-    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),110000);
+    if(tot&&Date.now()-t0>tot)break;
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||110000);
     try{const r=await fetch(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});clearTimeout(to);
       if(!r.ok){last=new Error('el servidor respondió '+r.status);continue}return await r.json()}catch(e){clearTimeout(to);last=e}
   }
@@ -1603,7 +1604,7 @@ async function brouter(pts,profile,q,ng){
 }
 async function brouter1(pts,profile,q,ng){
   const u='https://brouter.de/brouter?lonlats='+pts.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join('|')+'&profile='+profile+Object.entries(q||{}).map(([k,v])=>'&profile:'+k+'='+v).join('')+(ng&&ng.length?'&nogos='+ng.map(z=>z.lng.toFixed(6)+','+z.lat.toFixed(6)+','+z.r).join('|'):'')+'&alternativeidx=0&format=geojson';
-  const r=await fetch(u);if(!r.ok)throw new Error('BRouter '+r.status+': '+(await r.text()).slice(0,120));const j=await r.json();const f=j.features[0];
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);let r;try{r=await fetch(u,{signal:ctl.signal})}finally{clearTimeout(to)}if(!r.ok)throw new Error('BRouter '+r.status+': '+(await r.text()).slice(0,120));const j=await r.json();const f=j.features[0];
   const c=f.geometry.coordinates.map(x=>[x[1],x[0],x[2]!=null?x[2]:null]);const P=f.properties||{};
   const sf={path:0,track:0,road:0,unk:0};const M=P.messages||[];
   const via={priv:0,steps:0,main:0,hard:0,st:0};
@@ -1650,9 +1651,11 @@ async function repairLoop(c,o,G0){
 /* --- Rincones que merecen la pena: cimas, miradores, cascadas, ermitas, cuevas y zonas de sendero --- */
 const WOWT={peak:['Cima',.25],viewpoint:['Mirador',.25],waterfall:['Cascada',.3],cave:['Cueva',.15],chapel:['Ermita',.12],ruins:['Ruinas',.12],castle:['Castillo',.15],spring:['Fuente',.05],sendero:['Zona de senderos',.3],gorge:['Foz',.3]};
 async function wowScan(o0,R){
-  const r=Math.min(45000,Math.round(R*1.25)),a=`(around:${r},${o0[0].toFixed(5)},${o0[1].toFixed(5)})`;
-  const q=`[out:json][timeout:40];(node["natural"="peak"]["name"]${a};node["tourism"="viewpoint"]${a};node["waterway"="waterfall"]${a};node["natural"="cave_entrance"]["name"]${a};node["historic"~"ruins|castle"]["name"]${a};nwr["building"="chapel"]["name"]${a};nwr["amenity"="place_of_worship"]["name"~"[Ee]rmita|[Bb]asílica|[Ss]antuario"]${a};nwr["natural"="gorge"]${a};node["natural"="spring"]["name"]${a};way["highway"="path"]["mtb:scale"~"^[1-3]"]${a};way["highway"="path"]["bicycle"~"yes|designated"]["surface"!~"asphalt|paved|concrete"]${a};);out center tags 1500;`;
-  let J;try{J=await overpass(q)}catch(e){return []}
+  const r=Math.min(30000,Math.round(R*1.15)),key='rmtb_wow_'+o0[0].toFixed(2)+'_'+o0[1].toFixed(2)+'_'+Math.round(r/5000);
+  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*864e5)return c.W}catch(e){}
+  const a=`(around:${r},${o0[0].toFixed(5)},${o0[1].toFixed(5)})`;
+  const q=`[out:json][timeout:40];(node["natural"="peak"]["name"]${a};node["tourism"="viewpoint"]${a};node["waterway"="waterfall"]${a};node["natural"="cave_entrance"]["name"]${a};node["historic"~"ruins|castle"]["name"]${a};nwr["building"="chapel"]["name"]${a};nwr["amenity"="place_of_worship"]["name"~"[Ee]rmita|[Bb]asílica|[Ss]antuario"]${a};nwr["natural"="gorge"]${a};node["natural"="spring"]["name"]${a};way["highway"="path"]["mtb:scale"~"^[1-3]"]${a};);out center tags 1200;`;
+  let J;try{J=await overpass(q.replace('[timeout:40]','[timeout:15]'),14000,22000)}catch(e){return null}
   const H=[],ST=[];
   for(const e of J.elements||[]){const la=e.lat||e.center&&e.center.lat,lo=e.lon||e.center&&e.center.lon;if(la==null)continue;const t=e.tags||{};
     if(t.highway==='path'){ST.push([la,lo]);continue}
@@ -1662,7 +1665,7 @@ async function wowScan(o0,R){
   const g=new Map();ST.forEach(p=>{const k=Math.round(p[0]/0.0135)+','+Math.round(p[1]/0.018);if(!g.has(k))g.set(k,[]);g.get(k).push(p)});
   [...g.values()].filter(v=>v.length>=3).sort((a,b)=>b.length-a.length).slice(0,25).forEach(v=>{const c=v.reduce((s,p)=>[s[0]+p[0],s[1]+p[1]],[0,0]).map(x=>x/v.length);H.push({p:c,k:'sendero',n:'Zona de senderos',w:WOWT.sendero[1]*Math.min(2,v.length/6)})});
   // sin duplicados muy cercanos
-  const out=[];H.sort((a,b)=>b.w-a.w).forEach(h=>{if(out.every(x=>hav(x.p,h.p)>500))out.push(h)});return out.slice(0,80)}
+  const out=[];H.sort((a,b)=>b.w-a.w).forEach(h=>{if(out.every(x=>hav(x.p,h.p)>500))out.push(h)});const W=out.slice(0,80);try{localStorage.setItem(key,JSON.stringify({t:Date.now(),W}))}catch(e){}return W}
 function wowSnap(T,ix,W,R){return ix.map(i=>{const p=T.pts[i];let best=null,bd=Math.max(900,R*0.18);for(const h of W){const d=hav(p,h.p);if(d<bd&&h.k!=='spring'){bd=d;best=h}}return best})}
 function wowHits(pts,W){const S=sampleP(pts,120),hit=[];for(const h of W){const near=h.k==='sendero'?350:h.k==='peak'||h.k==='viewpoint'?250:150;if(S.some(s=>hav(s.p,h.p)<near))hit.push(h)}return hit}
 /* --- Motor del generador: relieve → esqueletos → rutas reales → calibrado → afinado --- */
@@ -1670,7 +1673,7 @@ const GP={sendero:{p:'mtb',q:{MTB_factor:2}},mixto:{p:'mtb',q:{MTB_factor:1}},pi
 const med=a=>{const s=a.filter(x=>isFinite(x)).sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:NaN};
 async function terrainScan(o0,Rmax){
   const B=24,RF=[.3,.5,.7,.9,1.1],pts=[o0];for(let i=0;i<B;i++)for(const f of RF)pts.push(destPt(o0,i*360/B,Rmax*f));
-  let ele=null;try{ele=[];for(let i=0;i<pts.length;i+=100){const c=pts.slice(i,i+100);const r=await fetch('https://api.open-meteo.com/v1/elevation?latitude='+c.map(p=>p[0].toFixed(5)).join(',')+'&longitude='+c.map(p=>p[1].toFixed(5)).join(','));if(!r.ok)throw 0;ele.push(...(await r.json()).elevation)}}catch(e){ele=null}
+  let ele=null;try{ele=[];for(let i=0;i<pts.length;i+=100){const c=pts.slice(i,i+100);const ctl=new AbortController();setTimeout(()=>ctl.abort(),12000);const r=await fetch('https://api.open-meteo.com/v1/elevation?latitude='+c.map(p=>p[0].toFixed(5)).join(',')+'&longitude='+c.map(p=>p[1].toFixed(5)).join(','),{signal:ctl.signal});if(!r.ok)throw 0;ele.push(...(await r.json()).elevation)}}catch(e){ele=null}
   return {pts,R:Rmax,ele:ele||pts.map(()=>0),hasE:!!ele,B,RF,at:(b,r)=>1+(((b%B)+B)%B)*RF.length+r};
 }
 function skeletons(T){const out=[],n=T.RF.length;
@@ -1753,7 +1756,7 @@ async function generate(opts){
   if(o.t){o.km=Math.max(8,Math.round((o.t-o.up/o.P.u)*o.P.v))}
   if(!genOrigin){say(st,'Elige primero el punto de salida.','warn');return}
   if(!o.loop&&!genDest){say(st,'Toca en el mapa el punto de llegada (botón «Elegir llegada»).','warn');return}
-  const run=++genRun,G0=GP[o.ter];$('#gGo').disabled=true;$('#gres').innerHTML='';
+  const run=++genRun,G0=GP[o.ter];$('#gGo').disabled=true;$('#gres').innerHTML='';learnLine();
   if(o.know!=='any'&&!rides.length)say(st,'Para «'+(o.know==='known'?'Los que ya conozco':'Descubrir nuevos')+'» primero carga tus salidas en la pestaña Salidas. Sigo sin esa preferencia.','warn'),o.know='any';
 
   const base={...G0.q};if(o.noasf&&G0.p==='mtb')base.smallpaved_factor=-1;
@@ -1761,8 +1764,9 @@ async function generate(opts){
   const prep=c=>{const sp=removeSpurs(c.pts);if(segLen(sp)>0.5*segLen(c.pts))c.pts=sp;evalDir(c,o);c.ov=overlapInfo(c.pts,o.loop?genOrigin:null);c.rep=c.ov.frac;c.score=genScore(c,o);return c};
   const work=async(wp,q,sk)=>{if(wp.some(p=>!isFinite(p[0])||!isFinite(p[1]))){n++;return}try{const c=await brouter(wp,G0.p,q,o.nogo);c.wp=wp;c.q=q;c.sk=sk;prep(c);
       if(c.ov.m>300&&wp.length>2){N++;try{const f=await repairLoop(c,o,G0);if(f){prep(f);if(f.score<c.score){cands.push(f)}}}catch(e){}n++}
-      cands.push(c)}catch(e){c_err=e}n++;if(run===genRun)busy(st,`${phase}: ${n} de ${N}…`)};
-  const batch=async jobs=>{N+=jobs.length;for(let i=0;i<jobs.length;i+=3){await Promise.all(jobs.slice(i,i+3).map(j=>work(...j)));if(run!==genRun)return false}return true};
+      cands.push(c)}catch(e){c_err=e}n++;if(run===genRun)busy(st,`${phase}: ${n} de ${N}… (${Math.round((Date.now()-T0)/1000)} s)`)};
+  const T0=Date.now(),late=s=>Date.now()-T0>s*1000;
+  const batch=async jobs=>{N+=jobs.length;for(let i=0;i<jobs.length;i+=4){await Promise.all(jobs.slice(i,i+4).map(j=>work(...j)));if(run!==genRun)return false}return true};
   const M={f:1.3,a:1.4,b:6};
   if(opts.similar&&opts.similar._c){
     const c0=opts.similar._c;o.W=(genLast&&genLast.W)||[];prep(c0);cands.push(c0);
@@ -1773,7 +1777,9 @@ async function generate(opts){
   }else if(o.loop){
     busy(st,'Analizando el relieve alrededor de la salida…');
     const R0=o.km*1000/(2*M.f)*0.85;
-    const [T,W]=await Promise.all([terrainScan(genOrigin,R0),o.wow!=='no'?wowScan(genOrigin,R0):Promise.resolve([])]);if(run!==genRun)return;o.W=W;genLast={W,origin:genOrigin};
+    busy(st,o.wow!=='no'?'Analizando el relieve y buscando rincones (máx. 20 s)…':'Analizando el relieve…');
+    let [T,W]=await Promise.all([terrainScan(genOrigin,R0),o.wow!=='no'?wowScan(genOrigin,R0):Promise.resolve([])]);if(run!==genRun)return;
+    if(W===null){W=[];wowMiss=true}o.W=W;genLast={W,origin:genOrigin};
     if(W.length)busy(st,`Encontrados ${W.filter(h=>h.k!=='sendero').length} rincones y ${W.filter(h=>h.k==='sendero').length} zonas de sendero alrededor…`);
     const S=skeletons(T),used=new Set();
     const rank=()=>S.map(ix=>skEval(T,ix,o,M)).sort((a,b)=>a.s-b.s);
@@ -1786,7 +1792,7 @@ async function generate(opts){
     const lowUp=o.up&&med(cands.map(c=>c.st.up/o.up))<0.8,hiUp=o.up&&med(cands.map(c=>c.st.up/o.up))>1.25;
     const q2={...base};if(lowUp)q2.hills=5;else if(hiUp)q2.hills=4;
     phase='Ajustando al relieve real';
-    if(!await batch(pickDiverse(rank(),6,used).map(k=>[k.P,q2,k])))return;
+    if(!late(40)&&!await batch(pickDiverse(rank(),6,used).map(k=>[k.P,q2,k])))return;
   }else{
     const d=hav(genOrigin,genDest),extra=Math.max(0,o.km*1000/1.25-d);const mid=[(genOrigin[0]+genDest[0])/2,(genOrigin[1]+genDest[1])/2],b0=brgD(genOrigin,genDest);
     const J=[[[genOrigin,genDest],base,null]];for(const s of [-1,1])for(const f of [0.35,0.6])J.push([[genOrigin,destPt(mid,b0+90*s,extra*f),genDest],base,null]);
@@ -1802,7 +1808,7 @@ async function generate(opts){
       if(sc)ref.push([sc,c.q,c.sk])}
     if(o.up&&!c.checks.find(x=>x.k==='u').ok){const q={...c.q};q.hills=c.st.up<o.up?5:4;if(q.hills!==c.q.hills)ref.push([c.wp,q,c.sk])}
   }
-  phase='Afinando las mejores';if(ref.length&&!await batch(ref))return;
+  phase='Afinando las mejores';if(ref.length&&!late(55)&&!await batch(ref.slice(0,4)))return;
   $('#gGo').disabled=false;
   if(!cands.length){say(st,'No se pudo calcular ninguna ruta'+(c_err?' ('+c_err.message+')':'')+'. Prueba otro punto de salida u otra distancia.','err');return}
   cands.sort((a,b)=>a.score-b.score);
@@ -1811,14 +1817,14 @@ async function generate(opts){
     q:{ok:true,checks:{continuo:true,circular:!o.loop||hav(c.pts[0],c.pts.at(-1))<300,longitud:true},tramos:1,hueco_max:0,cierre:Math.round(hav(c.pts[0],c.pts.at(-1))),dif_oficial:null,reparados:0},npts:c.pts.length,
     _c:c,gen:{o:{...o,W:undefined,learn:undefined},hl:(c.hl||[]).filter(h=>h.k!=='spring').map(h=>({k:h.k,n:h.n,p:h.p})),stKm:c.via.st/1000,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.checks.find(x=>x.k==='v').ok,checks:c.checks,okAll,rev:c.rev}};
     r.dist=routeLen(r);r.d=rdiff(r);return r});
-  renderGen();genWx();
+  renderGen();genWx();if(wowMiss){wowMiss=false;setTimeout(()=>{const p=$('#gLearn');if(p&&!p.textContent)p.textContent='OpenStreetMap iba lento y he creado las rutas sin buscar rincones. Vuelve a intentarlo en un rato.'},50)}
   const b=best[0],bad=b.checks.filter(x=>!x.ok);
   if(!bad.length)say(st,`${genResults.length} propuestas${o.t?' para '+hm(o.t)+' (unos '+o.km+' km a tu ritmo)':''}. ${opts.similar?' La primera es la que elegiste; desliza para ver las parecidas.':' La primera cumple todo lo que pediste. Desliza para ver las demás.'}`,'ok');
   else{const u=bad.find(x=>x.k==='u'),d=bad.find(x=>x.k==='d');
     say(st,'Desde esta salida no sale ninguna que lo cumpla todo. '+(u?`Lo más cercano al desnivel son ${m0(b.st.up)} m: `+(b.st.up<o.up?'sube la distancia o sal desde un punto más montañoso. ':'baja la distancia o elige «Más pista». '):'')+(d&&!u?'La distancia es la más ajustada que permiten los caminos. ':'')+'Abajo ves qué cumple cada una.','warn')}
   genFocus=null;drawGen();if(layerSel.getLayers().length)fit(layerSel.getBounds());if(!isDesk())setSheet('half');
 }
-let genResults=[],genLast=null,genWxTxt='';
+let genResults=[],genLast=null,genWxTxt='',wowMiss=false;
 function brgD(a,b){const t=Math.PI/180,y=Math.sin((b[1]-a[1])*t)*Math.cos(b[0]*t),x=Math.cos(a[0]*t)*Math.sin(b[0]*t)-Math.sin(a[0]*t)*Math.cos(b[0]*t)*Math.cos((b[1]-a[1])*t);return (Math.atan2(y,x)/t+360)%360}
 function overlapPts(A,B){let h=0,n=0;for(let i=0;i<A.length;i+=Math.max(1,Math.floor(A.length/60))){n++;const p=A[i];if(B.some((q,j)=>j%3===0&&hav(p,q)<60))h++}return n?h/n:0}
 const WOWI={peak:'⛰',viewpoint:'👁',waterfall:'💧',cave:'🕳',chapel:'⛪',ruins:'🏚',castle:'🏰',sendero:'🌲',gorge:'🏞'};
