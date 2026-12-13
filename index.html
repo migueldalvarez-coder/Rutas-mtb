@@ -46,6 +46,13 @@ a{color:var(--ac)}
 .onbskip{position:absolute;top:10px;right:10px;background:none;border:0;color:var(--mu);font-size:13px;min-height:32px}
 .adv{margin:8px 0}.adv summary{cursor:pointer;color:var(--mu);font-size:13.5px;padding:6px 0}
 [hidden]{display:none!important}
+.qh{font-size:21px;margin:2px 2px 10px}.qc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;align-items:center}.qc button{flex:none;min-height:40px;padding:6px 14px;border-radius:12px;background:var(--card);color:var(--tx);border:1px solid var(--ln);font-weight:600}.qc button.on{background:var(--ac);color:var(--acink);border-color:var(--ac)}.qc span{flex:none;color:var(--mu);font-size:13px;margin-right:2px}
+.qs button{border-style:dashed}.qgo{display:grid;grid-template-columns:1fr auto;gap:8px;margin:6px 0 4px}.qgo .pri{min-height:52px;font-size:17px}.qgo .gh{min-height:52px}
+.gcards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:6px -2px 0;list-style:none;scrollbar-width:none}.gcards .gcard{flex:0 0 88%;scroll-snap-align:start;margin:0}.gcards .gcard.sel{outline:2px solid var(--ac)}
+@media(min-width:900px){.gcards .gcard{flex-basis:80%}}
+.gact,.gact2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.gact2{grid-template-columns:1fr auto auto}.gact button,.gact2 button{min-height:40px;padding:6px 8px;font-size:14px}.fb.on{background:rgba(200,245,60,.18);border-color:var(--ac)}
+.gwx{font-size:12.5px;color:var(--mu);margin:4px 0 6px;min-height:1em}.gwx b{color:var(--tx)}
+.cmp,#cmpbar,#aCmp{display:none!important}
 </style>
 </head>
 <body>
@@ -74,6 +81,7 @@ a{color:var(--ac)}
 <div id="top">
   <div class="brand glass"><i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 20 9 6l5 8 3-4 6 10z" fill="#121a05"/></svg></i><span>Rutas MTB</span></div>
   <form id="sf" class="glass" autocomplete="off"><input id="q" type="search" placeholder="Busca un lugar: Urbasa, Guadarrama, Montseny…" aria-label="Buscar lugar"><button type="submit" class="pri">Ir</button><ul id="sugg" class="glass" hidden></ul></form>
+  <button id="meBtn" class="icb glass" type="button" aria-label="Ajustes y perfil" title="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eef2ee" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
   <button id="loc" class="icb glass" type="button" aria-label="Mi ubicación" title="Mi ubicación"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eef2ee" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </div>
 <div id="netb" class="netb" hidden>Sin conexión · usando lo guardado</div>
@@ -82,7 +90,7 @@ a{color:var(--ac)}
 <style>
 #panel{position:fixed;z-index:800;left:14px;top:calc(78px + env(safe-area-inset-top));bottom:14px;width:440px;border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
 #handle{display:none}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 8px 6px;flex:none;border-bottom:1px solid var(--ln)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px 8px 6px;flex:none;border-bottom:1px solid var(--ln)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;color:var(--mu);font-weight:700;font-size:12px;padding:7px 4px;min-height:52px;border-radius:12px;white-space:nowrap}
 .tabs button.on{background:rgba(200,245,60,.1);color:var(--ac)}
@@ -101,10 +109,9 @@ a{color:var(--ac)}
 <aside id="panel" class="glass">
   <button id="handle" type="button" aria-label="Ampliar o reducir panel"></button>
   <nav class="tabs">
-    <button data-t="inicio" class="on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
-    <button data-t="explorar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Rutas</span></button>
+    <button data-t="crear" class="on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/></svg><span>Crear</span></button>
+    <button data-t="explorar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Mis rutas</span></button>
     <button data-t="garmin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9l-1-3H7M15 9l1-3h2"/></svg><span>Salidas</span></button>
-    <button data-t="ayuda"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
   </nav>
   <div class="views">
 
@@ -149,13 +156,47 @@ label input,label select{margin-top:5px;background:var(--card2)}
 .wd em{font-style:normal;font-weight:800}
 .card.rec{border-color:rgba(200,245,60,.18)}
 </style>
-        <section id="v-inicio" class="view on"><div id="instbox" class="inst" hidden></div><div id="hbox"></div></section>
+            <section id="v-crear" class="view on">
+      <div id="instbox" class="inst" hidden></div>
+      <h2 class="qh">¿Cuánto quieres rodar?</h2>
+      <div class="qc" id="qT"><button type="button" data-q="1.5">1 h 30</button><button type="button" data-q="2">2 h</button><button type="button" data-q="3">3 h</button><button type="button" data-q="4">4 h</button><button type="button" data-q="5">5 h o más</button></div>
+      <div class="qc" id="qL"><button type="button" data-q="suave">Suave</button><button type="button" data-q="normal">Normal</button><button type="button" data-q="exigente">Exigente</button></div>
+      <div class="qc qo" id="qO"><span>Desde</span><button type="button" data-q="home">🏠 Casa</button><button type="button" data-q="here">📍 Aquí</button><button type="button" data-q="map">Tocar el mapa</button></div>
+      <div class="qc qs" id="qShort" hidden></div>
+      <div class="qgo"><button id="gGo" class="pri" type="button">Crear rutas</button><button id="qWow" class="gh" type="button">✨ Sorpréndeme</button></div>
+      <p id="gstat2" class="status"></p>
+      <ul id="gres" class="gcards"></ul>
+      <p id="gLearn" class="mu" style="font-size:12.5px;margin:4px 2px"></p>
+      <details id="qMore" class="adv"><summary>Más opciones</summary>
+        <div class="gf"><span>Salida</span><b id="gOrig">sin elegir</b></div>
+        <div class="row"><button id="gHome" class="gh" type="button">Mi casa</button><button id="gCenter" class="gh" type="button">Centro del mapa</button><button id="gPick" class="gh" type="button">Tocar en el mapa</button></div>
+        <div class="grid2">
+          <label>Tipo<select id="gLoop"><option value="loop">Circular</option><option value="line">Hasta otro punto</option></select></label>
+          <label>Terreno<select id="gTer"><option value="sendero" selected>Más sendero</option><option value="mixto">Mixto</option><option value="pista">Más pista</option></select></label>
+          <label>Objetivo<select id="gObj"><option value="km">Por distancia</option><option value="t">Por tiempo</option></select></label>
+          <label id="gKL">Distancia: <b id="gKmv">40</b> km<input id="gKm" type="range" min="10" max="120" step="5" value="40"></label>
+          <label id="gTL" hidden>Tiempo: <b id="gTv">3 h</b><input id="gT" type="range" min="1" max="8" step="0.25" value="3"></label>
+          <label>Desnivel acumulado: <b id="gUpv">800</b> m<input id="gUp" type="range" min="0" max="3000" step="100" value="800"></label>
+          <label>Pendiente máxima<select id="gSmax"><option value="0">Sin límite</option><option value="12">12 %</option><option value="15" selected>15 %</option><option value="20">20 %</option><option value="25">25 %</option></select></label>
+          <label>Subidas<select id="gCl"><option value="any">Me da igual</option><option value="una">Una subida principal</option><option value="varias">Varias subidas</option></select></label>
+          <label>Caminos<select id="gKnow"><option value="any">Me da igual</option><option value="known">Los que ya conozco</option><option value="new">Descubrir nuevos</option></select></label>
+          <label>Sorpresa<select id="gWow"><option value="alta" selected>Busca senderos y rincones</option><option value="media">Algo de sorpresa</option><option value="no">Lo más directo</option></select></label>
+        </div>
+        <p id="gTHint" class="mu" style="font-size:12px;margin:2px 0 0" hidden></p>
+        <div class="row" style="align-items:center"><button id="gNogo" class="gh" type="button">Marcar zona a evitar</button><select id="gNogoR" style="width:auto"><option value="300">300 m</option><option value="600" selected>600 m</option><option value="1200">1,2 km</option><option value="2500">2,5 km</option></select><button id="gNogoClr" class="gh" type="button" hidden>Borrar zonas</button></div>
+        <p id="gNogoL" class="mu" style="font-size:12px;margin:2px 0 0"></p>
+        <div class="row" id="gDestRow" hidden><button id="gDest" class="gh" type="button">Elegir llegada en el mapa</button><span class="mu" id="gDestL" style="font-size:13px"></span></div>
+        <div class="row"><label class="ck"><input type="checkbox" id="gNoAsf" checked> Evitar asfalto</label></div>
+      </details>
+        <p class="mu" style="font-size:12px;margin-top:10px">Rutas calculadas con BRouter sobre caminos de OpenStreetMap. Revisa el recorrido antes de salir: un camino puede estar cerrado o ser privado aunque figure en el mapa.</p>
+    </section>
+    <section id="v-inicio" class="view"><div id="hbox"></div></section>
     <section id="v-explorar" class="view">
-      <div class="seg" id="xseg"><button data-x="nav" class="on" type="button">Navarra</button><button data-x="wk" type="button">Wikiloc</button><button data-x="mine" type="button">Creadas</button></div>
+      <div class="seg" id="xseg"><button data-x="nav" class="on" type="button">Navarra</button><button data-x="wk" type="button">Wikiloc</button><button data-x="mine" type="button">Creadas</button><button data-x="sav" type="button">★ Guardadas</button></div>
       <div id="xcat"><p class="lead bl" id="xcatLead">Rutas BTT oficiales del Gobierno de Navarra: circulares, de más de 20 km y a menos de 100 km de Pamplona.</p><div class="row" id="incOsmRow"><label class="ck"><input type="checkbox" id="incOsm"> Añadir otras rutas señalizadas (OpenStreetMap)</label></div></div>
       <div id="xwk" hidden></div>
       <div id="xmine" hidden><p class="lead bl">Las rutas que creas o editas y los GPX que importes de otras webs.</p>
-        <button id="gOpen" class="pri" type="button" style="width:100%">+ Crear ruta nueva</button>
+        <button id="gOpen" class="pri" type="button" style="width:100%">✨ Crear una ruta nueva</button>
         <label class="drop" id="drop" style="margin-top:8px"><input type="file" id="file" accept=".gpx,.zip,application/gpx+xml" multiple hidden><b>Importar GPX</b><span>Uno o varios, o un ZIP. Los de Wikiloc se colocan solos en su apartado.</span></label></div>
       <div id="xres">
       <p id="status" class="status"></p>
@@ -179,32 +220,6 @@ label input,label select{margin-top:5px;background:var(--card2)}
       </details>
       <div class="fbar"><span id="fcount"></span></div>
       <ul id="list" class="cards"></ul>
-      </div>
-      <div id="xgen" hidden>
-        <p class="lead">Dime cómo quieres la ruta y la calculo por caminos reales. Te propongo las tres que mejor encajan.</p>
-        <div class="gf"><span>Salida</span><b id="gOrig">sin elegir</b></div>
-        <div class="row"><button id="gHome" class="gh" type="button">Mi casa</button><button id="gCenter" class="gh" type="button">Centro del mapa</button><button id="gPick" class="gh" type="button">Tocar en el mapa</button></div>
-        <div class="grid2">
-          <label>Tipo<select id="gLoop"><option value="loop">Circular</option><option value="line">Hasta otro punto</option></select></label>
-          <label>Terreno<select id="gTer"><option value="sendero" selected>Más sendero</option><option value="mixto">Mixto</option><option value="pista">Más pista</option></select></label>
-          <label>Objetivo<select id="gObj"><option value="km">Por distancia</option><option value="t">Por tiempo</option></select></label>
-          <label id="gKL">Distancia: <b id="gKmv">40</b> km<input id="gKm" type="range" min="10" max="120" step="5" value="40"></label>
-          <label id="gTL" hidden>Tiempo: <b id="gTv">3 h</b><input id="gT" type="range" min="1" max="8" step="0.25" value="3"></label>
-          <label>Desnivel acumulado: <b id="gUpv">800</b> m<input id="gUp" type="range" min="0" max="3000" step="100" value="800"></label>
-          <label>Pendiente máxima<select id="gSmax"><option value="0">Sin límite</option><option value="12">12 %</option><option value="15" selected>15 %</option><option value="20">20 %</option><option value="25">25 %</option></select></label>
-          <label>Subidas<select id="gCl"><option value="any">Me da igual</option><option value="una">Una subida principal</option><option value="varias">Varias subidas</option></select></label>
-          <label>Caminos<select id="gKnow"><option value="any">Me da igual</option><option value="known">Los que ya conozco</option><option value="new">Descubrir nuevos</option></select></label>
-          <label>Sorpresa<select id="gWow"><option value="alta" selected>Busca senderos y rincones</option><option value="media">Algo de sorpresa</option><option value="no">Lo más directo</option></select></label>
-        </div>
-        <p id="gTHint" class="mu" style="font-size:12px;margin:2px 0 0" hidden></p>
-        <div class="row" style="align-items:center"><button id="gNogo" class="gh" type="button">Marcar zona a evitar</button><select id="gNogoR" style="width:auto"><option value="300">300 m</option><option value="600" selected>600 m</option><option value="1200">1,2 km</option><option value="2500">2,5 km</option></select><button id="gNogoClr" class="gh" type="button" hidden>Borrar zonas</button></div>
-        <p id="gNogoL" class="mu" style="font-size:12px;margin:2px 0 0"></p>
-        <div class="row" id="gDestRow" hidden><button id="gDest" class="gh" type="button">Elegir llegada en el mapa</button><span class="mu" id="gDestL" style="font-size:13px"></span></div>
-        <div class="row"><label class="ck"><input type="checkbox" id="gNoAsf" checked> Evitar asfalto</label></div>
-        <button id="gGo" class="pri" type="button" style="width:100%">Generar rutas</button>
-        <p id="gstat2" class="status"></p>
-        <ul id="gres" class="cards"></ul>
-        <p class="mu" style="font-size:12px;margin-top:10px">Rutas calculadas con BRouter sobre caminos de OpenStreetMap. Revisa el recorrido antes de salir: un camino puede estar cerrado o ser privado aunque figure en el mapa.</p>
       </div>
 <style>
 .gf{display:flex;justify-content:space-between;gap:8px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px}.gf span{color:var(--mu)}
@@ -543,7 +558,7 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
   <div class="onbs" data-s="1"><div class="onbl">🚵</div><h2>Bienvenido a Rutas MTB</h2><p>Rutas de BTT cerca de ti, un generador de rutas circulares por senderos y GPX para tu Garmin. Configurarla lleva un minuto.</p><input id="onbName" type="text" placeholder="Tu nombre (opcional)" autocomplete="given-name"><button class="pri" type="button" data-onb="2">Empezar</button></div>
   <div class="onbs" data-s="2" hidden><div class="onbk">Paso 1 de 2</div><h2>¿Desde dónde sales?</h2><p>Tu casa o el sitio desde el que sueles salir. Se guarda solo en tu móvil.</p><button class="pri" type="button" id="onbGps" style="width:100%">📍 Usar mi ubicación</button><div class="row" style="margin-top:10px"><input id="onbAddr" type="text" placeholder="O escribe tu pueblo o dirección" style="flex:1"><button id="onbFind" class="gh" type="button">Buscar</button></div><ul id="onbOpts" class="hopts"></ul><p id="onbSt" class="status"></p></div>
   <div class="onbs" data-s="3" hidden><div class="onbk">Paso 2 de 2</div><h2>¿Cómo vas en bici?</h2><p>Para calcular cuánto te lleva cada ruta. Si luego importas tus salidas, la app usa tu ritmo real.</p><div class="onbp"><button type="button" data-pace="12,450"><b>Tranquilo</b><span>Salgo de vez en cuando</span></button><button type="button" data-pace="15,600"><b>Normal</b><span>Salgo a menudo</span></button><button type="button" data-pace="18,800"><b>Rápido</b><span>Entreno</span></button></div></div>
-  <div class="onbs" data-s="4" hidden><div class="onbl">✅</div><h2>Todo listo</h2><p id="onbSum"></p><ul class="onbt"><li><b>Rutas:</b> las rutas señalizadas de tu zona, tus GPX de Wikiloc y las que crees.</li><li><b>Crear ruta:</b> dices km y desnivel, y te propone rutas circulares por senderos.</li><li><b>Salidas:</b> importa tus actividades para ver tu forma y qué rutas has hecho.</li><li>En cada ruta, <b>Descargar GPX</b> para llevarla en tu Garmin.</li></ul><button class="pri" type="button" data-onb="end" style="width:100%">Ver rutas cerca de mí</button></div>
+  <div class="onbs" data-s="4" hidden><div class="onbl">✅</div><h2>Todo listo</h2><p id="onbSum"></p><ul class="onbt"><li><b>Crear:</b> eliges cuánto tiempo tienes y el nivel, y te propone rutas circulares por senderos y rincones de tu zona.</li><li><b>Mis rutas:</b> las rutas señalizadas de tu zona, tus GPX de Wikiloc y las que guardes.</li><li><b>Salidas:</b> importa tus actividades para ver tu forma y qué rutas has hecho.</li><li>En cada ruta, <b>Descargar GPX</b> para llevarla en tu Garmin.</li></ul><button class="pri" type="button" data-onb="end" style="width:100%">Crear mi primera ruta</button></div>
   <button class="onbskip" type="button" data-onb="skip">Ahora no</button>
 </div></div>
 <script>
@@ -574,19 +589,12 @@ const map=L.map('map',{preferCanvas:true,maxZoom:20,zoomControl:false,attributio
 L.control.zoom({position:'topright'}).addTo(map);
 L.control.attribution({position:isDesk()?'bottomright':'topright',prefix:'<a href="https://leafletjs.com">Leaflet</a>'}).addTo(map);
 const base={
- 'Topográfico':L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:17,subdomains:'abc',attribution:'© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)'}),
- 'Oscuro':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,className:'dk',attribution:'© OpenStreetMap'}),
- 'Ciclismo (CyclOSM)':L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{maxZoom:20,subdomains:'abc',attribution:'© OpenStreetMap · CyclOSM'}),
- 'IGN España':L.tileLayer('https://www.ign.es/wmts/mapa-raster?layer=MTN&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fjpeg&TileMatrix={z}&TileCol={x}&TileRow={y}',{maxZoom:20,attribution:'© Instituto Geográfico Nacional'}),
- 'Satélite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'© Esri, Maxar'}),
- 'Satélite con nombres':L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'© Esri, Maxar'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,opacity:.8}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]),
- 'Ortofoto IGN (España)':L.tileLayer('https://www.ign.es/wmts/pnoa-ma?layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fjpeg&TileMatrix={z}&TileCol={x}&TileRow={y}',{maxZoom:20,attribution:'PNOA © Instituto Geográfico Nacional'}),
- 'Callejero':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'}),
-  'Relieve oscuro':L.layerGroup([L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,className:'dk',attribution:'© OpenStreetMap'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:16,opacity:.28,attribution:'Relieve © Esri'})]),
- 'Relieve (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'© Esri'})
+ 'Relieve':L.layerGroup([L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,className:'dk',attribution:'© OpenStreetMap'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:16,opacity:.28,attribution:'Relieve © Esri'})]),
+ 'Satélite':L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'© Esri, Maxar'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,opacity:.8}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]),
+ 'Topográfico':L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:17,subdomains:'abc',attribution:'© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)'})
 };
 const over={'Sombreado de relieve':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:16,opacity:.55,className:'hs',attribution:'Relieve © Esri'}),'Rutas MTB señalizadas':L.tileLayer('https://tile.waymarkedtrails.org/mtb/{z}/{x}/{y}.png',{maxZoom:18,opacity:.85,attribution:'Waymarked Trails'})};
-const bName=LS.get('rmtb_base2','Relieve oscuro');
+let bName=LS.get('rmtb_base2','Relieve');if(!base[bName])bName=bName==='Relieve oscuro'?'Relieve':/Sat|Orto/.test(bName)?'Satélite':/Topo|IGN|Cicl/.test(bName)?'Topográfico':'Relieve';
 (base[bName]&&!bName.startsWith('Google')?base[bName]:base['Topográfico']).addTo(map);
 const layerCtl=L.control.layers(base,over,{position:'topright'}).addTo(map);
 L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
@@ -786,7 +794,7 @@ function homeChanged(was){if(nearMode()!==was||nearMode()){catLoaded=false;catRe
 /* ---- Asistente de bienvenida ---- */
 function onbStep(n){$$('#onb .onbs').forEach(x=>x.hidden=x.dataset.s!==String(n));$('#onb .onbskip').hidden=n===4}
 function onbOpen(){$('#onb').hidden=false;$('#onbName').value=LS.get('rmtb_name','')||'';onbStep(1)}
-function onbClose(done){$('#onb').hidden=true;LS.set('rmtb_onb',1);if(done&&home){map.setView([home.lat,home.lng],11);catLoaded=false;catResults=null;updZone();$('[data-t=explorar]').click();setX('nav')}}
+function onbClose(done){$('#onb').hidden=true;LS.set('rmtb_onb',1);if(done&&home){map.setView([home.lat,home.lng],11);catLoaded=false;catResults=null;updZone();catLoaded=true;loadCatalog();genOrigin=null;showView('crear')}}
 async function onbGeo(q){const o=$('#onbOpts');o.innerHTML='<li class="mu">Buscando…</li>';let R=[];
   try{R=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=es&q='+encodeURIComponent(q))).json()}catch(e){}
   if(!R.length){o.innerHTML='<li class="mu">No lo encuentro. Prueba solo con el nombre del pueblo o la ciudad.</li>';return}
@@ -807,7 +815,7 @@ async function loadCatalog(){
     if(res.status===404){say(st,'El catálogo todavía se está preparando. Prueba en unos minutos.','warn');return}
     const j=await res.json();bgRun++;
     results=(j.routes||[]).map(o=>{const r={id:o.id,osmId:o.osmId,name:o.name,source:o.source,kind:o.kind||'mtb',tags:o.tags||{},surf:o.surf,link:o.link,licence:o.licence,image:o.image,gpx:o.gpx,origin:o.origin,segs:o.segs,full:o.full,q:o.q,town:o.town,dem:o.dem,tech:o.tech,npts:o.npts};r.dist=routeLen(r);r.d=rdiff(r);return r}).filter(r=>r.segs&&r.segs.length);
-    catResults=results;if(!$('#v-inicio').classList.contains('on'))showView('explorar');if(xmode==='nav')refreshBlock();else results=blockSet(xmode);if($('#v-inicio').classList.contains('on'))recommend();if(layerRes.getLayers().length)fit(layerRes.getBounds());
+    catResults=results;if(xmode==='nav')refreshBlock();else results=blockSet(xmode);if($('#v-inicio').classList.contains('on'))recommend();if(layerRes.getLayers().length)fit(layerRes.getBounds());
     const src={};results.forEach(r=>{src[r.source]=(src[r.source]||0)+1});
     say(st,`${results.length} rutas circulares de más de ${j.min_km||20} km a menos de ${j.radius_km||100} km de Pamplona (${Object.entries(src).map(([k,v])=>v+' de '+k).join(', ')}). Actualizado ${new Date(j.updated).toLocaleDateString('es-ES')}.`,'ok');
     setTimeout(bgWork,60);
@@ -961,7 +969,8 @@ function renderDetail(){
       <button id="aCmp" type="button" class="${cmp.has(r.id)?'on':'gh'}">${cmp.has(r.id)?'En comparación':'Comparar'}</button>
       <button id="aWant" type="button" class="${sv&&sv.want?'on':'gh'}">${sv&&sv.want?'★ Quiero hacer':'☆ Quiero hacer'}</button>
       <button id="aSav" type="button" class="${sv?'on':'gh'}">${sv?'Guardada':'Guardar'}</button>
-      <button id="aRev" type="button" class="gh">Invertir sentido</button><button id="a3d" type="button" class="gh">Ver en 3D</button><button id="aEdit" type="button" class="gh">Editar trazado</button><button id="aShare" type="button" class="gh">Compartir imagen</button>
+      <button id="a3d" type="button" class="gh">Ver en 3D</button><button id="aShare" type="button" class="gh">Compartir imagen</button>
+      <details class="adv more" style="grid-column:1/-1"><summary>Más</summary><div class="acts" style="margin-top:6px"><button id="aRev" type="button" class="gh">Invertir sentido</button><button id="aEdit" type="button" class="gh">Editar trazado</button></div></details>
       <a href="https://www.google.com/maps/dir/?api=1&destination=${s[0].toFixed(5)},${s[1].toFixed(5)}" target="_blank" rel="noopener" style="grid-column:1/-1">Cómo llegar a la salida</a></div>
     <div class="sec">Puntos útiles</div><div id="poibox"></div>
     <div class="sec">Previsión y estado del terreno</div><div id="wx" class="wx">${current._wx||'<div class="wd" style="grid-column:1/-1">Cargando…</div>'}</div>
@@ -1485,19 +1494,16 @@ function setGmode(m){gmode=m;$$('#gseg button').forEach(b=>b.classList.toggle('o
 let catNear=false,xmode='nav',genOpen=false,catLoaded=false,wkData=null,catResults=null,zonaResults=[];
 function updCmpBar(v){const n=cmp.size,cur=v||($('.view.on')||{id:''}).id.slice(2);$('#cmpbar').hidden=!n||cur==='comparar'||cur==='salida'||cur==='garmin'||cur==='ayuda'||cur==='inicio'}
 const isWk=r=>/wikiloc/i.test(r.source||'');
-const isCatR=r=>!!r.full||/IDENA|Gobierno de Navarra|OpenStreetMap/.test(r.source||'');
-function blockSet(m){if(m==='nav'&&catNear)return catResults||[];if(m==='nav')return (catResults||[]).filter(r=>$('#incOsm').checked||/IDENA|Navarra/.test(r.source||''));if(m==='wk')return saved.filter(isWk);return saved.filter(r=>!isWk(r)&&!isCatR(r))}
+const isCatR=r=>r.kind!=='gen'&&!/^Generador|Editada/.test(r.source||'')&&(!!r.full||/IDENA|Gobierno de Navarra|OpenStreetMap/.test(r.source||''));
+function blockSet(m){if(m==='nav'&&catNear)return catResults||[];if(m==='nav')return (catResults||[]).filter(r=>$('#incOsm').checked||/IDENA|Navarra/.test(r.source||''));if(m==='wk')return saved.filter(isWk);if(m==='sav')return saved.filter(r=>isCatR(r)||r.want);return saved.filter(r=>!isWk(r)&&!isCatR(r))}
 function refreshBlock(fit0){if(xmode==='nav'&&!catResults)return;results=blockSet(xmode);bgRun++;renderList();
-  const e=$('#list .empty');if(!results.length)$('#list').innerHTML='<li class="empty">'+(xmode==='wk'?'Aún no has importado rutas de Wikiloc. Pulsa «Importar GPX de Wikiloc» y elige los archivos que descargaste.':'Aún no tienes rutas creadas ni importadas.')+'</li>';
+  const e=$('#list .empty');if(!results.length)$('#list').innerHTML='<li class="empty">'+(xmode==='wk'?'Aún no has importado rutas de Wikiloc. Pulsa «Importar GPX de Wikiloc» y elige los archivos que descargaste.':xmode==='sav'?'Aún no has guardado ninguna. En la ficha de una ruta pulsa «Guardar» o «Quiero hacer».':'Aún no tienes rutas creadas ni importadas. Las que guardes desde «Crear» aparecen aquí.')+'</li>';
   if(fit0&&layerRes.getLayers().length)fit(layerRes.getBounds());if(results.length)setTimeout(bgWork,60)}
 function setX(m){
-  if(m==='cat'||m==='zona')m='nav';if(m==='gen'){m='mine';genOpen=true}
+  if(m==='cat'||m==='zona')m='nav';if(m==='gen'){showView('crear');return}
   xmode=m;$$('#xseg button').forEach(b=>b.classList.toggle('on',b.dataset.x===m));
-  $('#xcat').hidden=m!=='nav';$('#xwk').hidden=m!=='wk';$('#xmine').hidden=m!=='mine';const g=m==='mine'&&genOpen;$('#xgen').hidden=!g;$('#xres').hidden=g;
-  $('#gOpen').textContent=g?'Cerrar el creador':'+ Crear ruta nueva';$('#drop').hidden=g;
-  if(g&&!genOrigin&&home)setGenOrigin([home.lat,home.lng],home.name||'Mi casa');
-  if(!g)layerSel.clearLayers();
-  say($('#status'),'','');
+  $('#xcat').hidden=m!=='nav';$('#xwk').hidden=m!=='wk';$('#xmine').hidden=m!=='mine';$('#xres').hidden=false;
+  layerSel.clearLayers();say($('#status'),'','');
   if(m==='wk')renderWk();
   if(m==='nav'&&!catLoaded){catLoaded=true;loadCatalog();return}
   refreshBlock(true);
@@ -1671,6 +1677,7 @@ function skEval(T,ix,o,M){
   let s=Math.abs(dist/1000-o.km)/o.km*3;if(o.up)s+=Math.abs(up-o.up)/Math.max(200,o.up)*2;
   if(T.hasE&&o.cl==='una'&&pk!==1)s+=.5;if(T.hasE&&o.cl==='varias'&&pk<2)s+=.5;
   if(snap){const u=new Set();snap.forEach(h=>{if(h&&!u.has(h)){u.add(h);s-=h.w*(o.wow==='alta'?1:.5)}})}
+  if(o.surprise)s+=Math.random()*0.45;
   const cx=P.slice(1,-1).reduce((a,p)=>[a[0]+p[0],a[1]+p[1]],[0,0]).map(v=>v/(P.length-2));
   return {ix,P,G,L,s,dir:brgD(T.pts[0],cx),key:P.slice(1,-1).map(p=>p[0].toFixed(3)+p[1].toFixed(3)).join('-')}}
 function pickDiverse(list,k,used){const out=[];for(const c of list){if(used.has(c.key))continue;if(out.every(x=>Math.abs(((x.dir-c.dir+540)%360)-180)>=40)){out.push(c);used.add(c.key)}if(out.length===k)break}return out}
@@ -1710,6 +1717,7 @@ function genScore(c,o){
   sc+=c.ov.m/150+(c.via.priv+c.via.steps+c.via.hard)/100+c.via.main/500;
   c.hl=o.W&&o.W.length?wowHits(c.pts,o.W):[];c.stF=c.via.st/Math.max(1,st.dist);
   if(o.wow!=='no'){const k=o.wow==='alta'?1:.5;sc-=Math.min(1.5,c.hl.reduce((a,h)=>a+h.w,0))*k+c.stF*1.6*k}
+  if(o.learn&&o.learn.n){const Lw=o.learn;sc-=(Lw.st||0)*c.stF*1.2+(Lw.wow||0)*Math.min(1,c.hl.length/3)+(Lw.track||0)*(c.surf?c.surf.track:0)}
   if(o.t)sc+=Math.abs(tE(st,o)-o.t)/o.t*3-Math.abs(st.dist/1000-o.km)/o.km*3;
   c.kn=o.know!=='any'?knownFrac(c.pts):null;if(c.kn!=null)sc+=(o.know==='known'?1-c.kn:c.kn)*1.5;
   c.ws=windEval(c.pts,o.wind);if(c.ws!=null&&o.wind.spd>=12)sc+=(0.5-c.ws)*Math.min(2,o.wind.spd/15);
@@ -1729,8 +1737,9 @@ let nogo=LS.get('rmtb_nogo',[]),nogoLayer=null;
 function drawNogo(){if(!nogoLayer)nogoLayer=L.layerGroup().addTo(map);nogoLayer.clearLayers();nogo.forEach((z,i)=>L.circle([z.lat,z.lng],{radius:z.r,color:'#ff5252',weight:2,dashArray:'6 5',fillColor:'#ff5252',fillOpacity:.12}).bindTooltip('Zona a evitar · toca para quitarla').on('click',e=>{L.DomEvent.stop(e);nogo.splice(i,1);saveNogo()}).addTo(nogoLayer));
   $('#gNogoL').textContent=nogo.length?nogo.length+(nogo.length>1?' zonas':' zona')+' a evitar (en rojo en el mapa; tócala para quitarla).':'';$('#gNogoClr').hidden=!nogo.length}
 function saveNogo(){LS.set('rmtb_nogo',nogo);LS.set('rmtb_nogo_at',Date.now());drawNogo();if(typeof syncSoon==='function')syncSoon()}
-async function generate(){
-  const st=$('#gstat2');const o={km:+$('#gKm').value,up:+$('#gUp').value||0,ter:$('#gTer').value,noasf:$('#gNoAsf').checked,smax:+$('#gSmax').value||0,cl:$('#gCl').value,loop:$('#gLoop').value==='loop',know:$('#gKnow').value,nogo:nogo.slice(),t:$('#gObj').value==='t'?+$('#gT').value:0,wind:null,P:ridePace()||pace,wow:$('#gWow').value};
+async function generate(opts){
+  opts=opts&&opts.type?{}:(opts||{});
+  const st=$('#gstat2');const o={km:+$('#gKm').value,up:+$('#gUp').value||0,ter:$('#gTer').value,noasf:$('#gNoAsf').checked,smax:+$('#gSmax').value||0,cl:$('#gCl').value,loop:$('#gLoop').value==='loop',know:$('#gKnow').value,nogo:nogo.slice(),t:$('#gObj').value==='t'?+$('#gT').value:0,wind:null,P:ridePace()||pace,wow:$('#gWow').value,surprise:!!opts.surprise,learn:LS.get('rmtb_glearn',null)};
   if(o.t){o.km=Math.max(8,Math.round((o.t-o.up/o.P.u)*o.P.v))}
   if(!genOrigin){say(st,'Elige primero el punto de salida.','warn');return}
   if(!o.loop&&!genDest){say(st,'Toca en el mapa el punto de llegada (botón «Elegir llegada»).','warn');return}
@@ -1745,10 +1754,16 @@ async function generate(){
       cands.push(c)}catch(e){c_err=e}n++;if(run===genRun)busy(st,`${phase}: ${n} de ${N}…`)};
   const batch=async jobs=>{N+=jobs.length;for(let i=0;i<jobs.length;i+=3){await Promise.all(jobs.slice(i,i+3).map(j=>work(...j)));if(run!==genRun)return false}return true};
   const M={f:1.3,a:1.4,b:6};
-  if(o.loop){
+  if(opts.similar&&opts.similar._c){
+    const c0=opts.similar._c;o.W=(genLast&&genLast.W)||[];prep(c0);cands.push(c0);
+    const inner=c0.wp.slice(1,-1),J=[];
+    for(let v=0;v<6;v++){const rot=(v%2?1:-1)*(6+Math.random()*14),sc=0.88+Math.random()*0.24;
+      const wp=c0.wp.length>2&&o.loop?[c0.wp[0],...inner.map(p=>destPt(genOrigin,brgD(genOrigin,p)+rot,hav(genOrigin,p)*sc)),c0.wp.at(-1)]:null;if(wp)J.push([wp,c0.q,c0.sk])}
+    phase='Buscando variantes parecidas';if(!await batch(J))return;
+  }else if(o.loop){
     busy(st,'Analizando el relieve alrededor de la salida…');
     const R0=o.km*1000/(2*M.f)*0.85;
-    const [T,W]=await Promise.all([terrainScan(genOrigin,R0),o.wow!=='no'?wowScan(genOrigin,R0):Promise.resolve([])]);if(run!==genRun)return;o.W=W;
+    const [T,W]=await Promise.all([terrainScan(genOrigin,R0),o.wow!=='no'?wowScan(genOrigin,R0):Promise.resolve([])]);if(run!==genRun)return;o.W=W;genLast={W,origin:genOrigin};
     if(W.length)busy(st,`Encontrados ${W.filter(h=>h.k!=='sendero').length} rincones y ${W.filter(h=>h.k==='sendero').length} zonas de sendero alrededor…`);
     const S=skeletons(T),used=new Set();
     const rank=()=>S.map(ix=>skEval(T,ix,o,M)).sort((a,b)=>a.s-b.s);
@@ -1769,7 +1784,7 @@ async function generate(){
   }
   // afinado de las 3 mejores: distancia exacta y desnivel
   cands.sort((a,b)=>a.score-b.score);const ref=[];
-  for(const c of cands.slice(0,3)){
+  for(const c of opts.similar?[]:cands.slice(0,3)){
     if(!(c.st.dist>2000))continue;
     const tk=o.t?Math.max(8,(o.t-c.st.up/o.P.u)*o.P.v):o.km;const k=tk*1000/c.st.dist;
     if(Math.abs(k-1)>(o.t?0.07:0.05)){const kk=Math.pow(k,0.9);const sc=o.loop?c.wp.map((p,i)=>i===0||i===c.wp.length-1?p:destPt(genOrigin,brgD(genOrigin,p),hav(genOrigin,p)*kk))
@@ -1781,19 +1796,19 @@ async function generate(){
   $('#gGo').disabled=false;
   if(!cands.length){say(st,'No se pudo calcular ninguna ruta'+(c_err?' ('+c_err.message+')':'')+'. Prueba otro punto de salida u otra distancia.','err');return}
   cands.sort((a,b)=>a.score-b.score);
-  const best=[];for(const c of cands){if(best.every(b=>overlapPts(b.pts,c.pts)<0.6))best.push(c);if(best.length===3)break}
+  const best=opts.similar?[opts.similar._c]:[];for(const c of cands){if(best.includes(c))continue;if(best.every(b=>overlapPts(b.pts,c.pts)<(opts.similar?0.85:0.6)))best.push(c);if(best.length===3)break}
   genResults=best.map((c,i)=>{const okAll=c.checks.every(x=>x.ok);const r={id:'gen-'+Date.now().toString(36)+i,name:`Ruta generada ${i+1} · ${km(c.st.dist)} km · +${m0(c.st.up)} m`,source:'Generador · BRouter y OpenStreetMap',kind:'gen',tags:{},surf:c.surf,segs:[c.pts],dem:'SRTM (BRouter)',
     q:{ok:true,checks:{continuo:true,circular:!o.loop||hav(c.pts[0],c.pts.at(-1))<300,longitud:true},tramos:1,hueco_max:0,cierre:Math.round(hav(c.pts[0],c.pts.at(-1))),dif_oficial:null,reparados:0},npts:c.pts.length,
-    gen:{o:{...o,W:undefined},hl:(c.hl||[]).filter(h=>h.k!=='spring').map(h=>({k:h.k,n:h.n,p:h.p})),stKm:c.via.st/1000,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.checks.find(x=>x.k==='v').ok,checks:c.checks,okAll,rev:c.rev}};
+    _c:c,gen:{o:{...o,W:undefined,learn:undefined},hl:(c.hl||[]).filter(h=>h.k!=='spring').map(h=>({k:h.k,n:h.n,p:h.p})),stKm:c.via.st/1000,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.checks.find(x=>x.k==='v').ok,checks:c.checks,okAll,rev:c.rev}};
     r.dist=routeLen(r);r.d=rdiff(r);return r});
-  renderGen();
+  renderGen();genWx();
   const b=best[0],bad=b.checks.filter(x=>!x.ok);
-  if(!bad.length)say(st,`${genResults.length} propuestas${o.t?' para '+hm(o.t)+' (unos '+o.km+' km a tu ritmo)':''}. La primera cumple todo lo que pediste. Toca una para ver el perfil, verla en 3D o descargar el GPX.`,'ok');
+  if(!bad.length)say(st,`${genResults.length} propuestas${o.t?' para '+hm(o.t)+' (unos '+o.km+' km a tu ritmo)':''}. ${opts.similar?' La primera es la que elegiste; desliza para ver las parecidas.':' La primera cumple todo lo que pediste. Desliza para ver las demás.'}`,'ok');
   else{const u=bad.find(x=>x.k==='u'),d=bad.find(x=>x.k==='d');
     say(st,'Desde esta salida no sale ninguna que lo cumpla todo. '+(u?`Lo más cercano al desnivel son ${m0(b.st.up)} m: `+(b.st.up<o.up?'sube la distancia o sal desde un punto más montañoso. ':'baja la distancia o elige «Más pista». '):'')+(d&&!u?'La distancia es la más ajustada que permiten los caminos. ':'')+'Abajo ves qué cumple cada una.','warn')}
-  layerSel.clearLayers();genResults.forEach((r,i)=>L.polyline(r.segs[0].map(p=>[p[0],p[1]]),{color:PAL[i],weight:5,opacity:.9}).bindTooltip(esc(r.name),{sticky:true}).on('click',()=>select(r)).addTo(layerSel));drawWow();fit(layerSel.getBounds());
+  layerSel.clearLayers();genResults.forEach((r,i)=>{const l=L.polyline(r.segs[0].map(p=>[p[0],p[1]]),{color:PAL[i],weight:5,opacity:.9});l._gi=i;l.on('click',()=>{hlGen(i);scrollGen(i)}).addTo(layerSel)});drawWow();hlGen(0);fit(layerSel.getBounds());if(!isDesk())setSheet('half');
 }
-let genResults=[];
+let genResults=[],genLast=null,genWxTxt='';
 function brgD(a,b){const t=Math.PI/180,y=Math.sin((b[1]-a[1])*t)*Math.cos(b[0]*t),x=Math.cos(a[0]*t)*Math.sin(b[0]*t)-Math.sin(a[0]*t)*Math.cos(b[0]*t)*Math.cos((b[1]-a[1])*t);return (Math.atan2(y,x)/t+360)%360}
 function overlapPts(A,B){let h=0,n=0;for(let i=0;i<A.length;i+=Math.max(1,Math.floor(A.length/60))){n++;const p=A[i];if(B.some((q,j)=>j%3===0&&hav(p,q)<60))h++}return n?h/n:0}
 const WOWI={peak:'⛰',viewpoint:'👁',waterfall:'💧',cave:'🕳',chapel:'⛪',ruins:'🏚',castle:'🏰',sendero:'🌲',gorge:'🏞'};
@@ -1802,11 +1817,49 @@ function wowLine(g){const H=(g.hl||[]).filter(h=>h.k!=='sendero'),z=(g.hl||[]).f
   H.slice(0,5).forEach(h=>parts.push(WOWI[h.k]+' '+esc(h.n)));if(H.length>5)parts.push('y '+(H.length-5)+' rincones más');
   return parts.length?`<p class="wow">Te vas a encontrar: ${parts.join(' · ')}</p>`:''}
 function drawWow(){if(!genResults.length)return;genResults.forEach((r,i)=>(r.gen.hl||[]).filter(h=>h.k!=='sendero').forEach(h=>L.marker(h.p,{icon:L.divIcon({className:'',html:`<div class="wowpin" style="--c:${PAL[i]}">${WOWI[h.k]}</div>`,iconSize:[24,24],iconAnchor:[12,12]})}).bindTooltip(esc(h.n)).addTo(layerSel)))}
+function hlGen(i){i=Math.max(0,Math.min(genResults.length-1,i));layerSel.eachLayer(l=>{if(l._gi!=null&&l.setStyle){const on=l._gi===i;l.setStyle({weight:on?7:4,opacity:on?1:.35});if(on)l.bringToFront()}});$$('#gres .gcard').forEach((c,k)=>c.classList.toggle('sel',k===i))}
+function scrollGen(i){const g=$('#gres'),c=g.children[i];if(c)g.scrollTo({left:c.offsetLeft-g.offsetLeft,behavior:'instant'})}
+function learnFb(r,v,i){const c=r._c;if(!c)return;const L=LS.get('rmtb_glearn',{st:0,wow:0,track:0,n:0});const prev=r._fb||0;if(prev===v)return;
+  const f={st:(c.stF||0)-0.35,wow:Math.min(1,(c.hl||[]).length/3)-0.35,track:(c.surf?c.surf.track:0.4)-0.4},k=0.3*(v-prev)/(prev?2:1);
+  for(const x in f)L[x]=Math.max(-1.5,Math.min(1.5,(L[x]||0)+k*f[x]*2));L.n=(L.n||0)+(prev?0:1);LS.set('rmtb_glearn',L);r._fb=v;renderGen();hlGen(i);scrollGen(i);learnLine()}
+function learnLine(){const L=LS.get('rmtb_glearn',null),el=$('#gLearn');if(!el)return;if(!L||!L.n){el.textContent='';return}
+  const t=[];if(L.st>0.15)t.push('más sendero');if(L.st<-0.15)t.push('menos sendero');if(L.wow>0.15)t.push('más rincones');if(L.wow<-0.15)t.push('menos rodeos');if(L.track>0.15)t.push('más pista');if(L.track<-0.15)t.push('menos pista');
+  el.innerHTML=`Aprendiendo de tus ${L.n} valoraciones${t.length?': prioriza '+t.join(', '):''}. <a href="#" id="glReset">Olvidar</a>`;$('#glReset').onclick=e=>{e.preventDefault();LS.set('rmtb_glearn',null);learnLine()}}
+async function genWx(){const o=genOrigin;if(!o)return;try{const j=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o[0].toFixed(3)}&longitude=${o[1].toFixed(3)}&daily=sunset,precipitation_sum&past_days=3&forecast_days=1&timezone=auto`)).json();
+  const pr=j.daily.precipitation_sum.slice(0,3).reduce((a,b)=>a+(b||0),0),sun=new Date(j.daily.sunset.at(-1));genWxTxt={mud:pr<3?'☀️ Terreno seco':pr<12?'💧 Terreno húmedo':'🟤 Habrá barro ('+Math.round(pr)+' mm en 3 días)',sun};
+  $$('#gres [data-wx]').forEach(p=>{const r=genResults[+p.dataset.wx];if(r)p.innerHTML=gwxLine(r)})}catch(e){}}
+function gwxLine(r){if(!genWxTxt)return'';const t=tEst(getSt(r)),lim=new Date(genWxTxt.sun.getTime()-t*3600e3-15*60e3),now=new Date();
+  const hh=lim.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});return genWxTxt.mud+' · '+(lim>now?'Hoy, sal antes de las <b>'+hh+'</b> para volver de día':'Hoy ya no da tiempo con luz')}
+/* ---- Crear: elección rápida ---- */
+let qT=LS.get('rmtb_qt',3),qL=LS.get('rmtb_ql','normal'),qO='home';
+const QL={suave:{r:12,smax:15,cl:'any',ter:'mixto'},normal:{r:20,smax:20,cl:'any',ter:'sendero'},exigente:{r:30,smax:0,cl:'varias',ter:'sendero'}};
+function setF(id,v){const e=$('#'+id);if(!e)return;e.value=v;e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))}
+function applyQuick(){const P=ridePace()||pace,L=QL[qL];const kmv=qT/(1/P.v+L.r/P.u);const up=Math.round(L.r*kmv/50)*50;
+  setF('gObj','t');setF('gT',qT);setF('gUp',up);setF('gKm',Math.max(10,Math.min(120,Math.round(kmv/5)*5)));setF('gSmax',L.smax);setF('gCl',L.cl);setF('gTer',L.ter);
+  $$('#qT [data-q]').forEach(b=>b.classList.toggle('on',+b.dataset.q===+qT));$$('#qL [data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===qL));LS.set('rmtb_qt',qT);LS.set('rmtb_ql',qL)}
+function qOrigin(){$$('#qO [data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===qO));$('#qO [data-q=home]').hidden=!home}
+function initCrear(){if(!genOrigin){if(home){setGenOrigin([home.lat,home.lng],home.name||'Casa');qO='home'}else qO='';}qOrigin();applyQuick();shortcuts();learnLine();
+  if(genResults.length){layerSel.clearLayers();genResults.forEach((r,i)=>{const l=L.polyline(r.segs[0].map(p=>[p[0],p[1]]),{color:PAL[i],weight:5,opacity:.9});l._gi=i;l.on('click',()=>{hlGen(i);scrollGen(i)}).addTo(layerSel)});drawWow();hlGen(0)}}
+function shortcuts(){const box=$('#qShort');const X=rides.map(r=>({d:dOf(r),s:rStats(r)})).filter(x=>x.d&&x.s.moving>2400&&x.s.dist>8000).slice(-80);if(X.length<5){box.hidden=true;return}
+  const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};const grp=[['Como entre semana',X.filter(x=>x.d.getDay()%6!==0)],['Como el finde',X.filter(x=>x.d.getDay()%6===0)]].filter(g=>g[1].length>=3);
+  if(!grp.length){box.hidden=true;return}
+  box.innerHTML='<span>Tus clásicas</span>'+grp.map(([n,a])=>{const t=Math.max(1,Math.round(med(a.map(x=>x.s.moving/3600))*4)/4),r=med(a.map(x=>(x.s.up||0)/(x.s.dist/1000))),l=r<15?'suave':r<25?'normal':'exigente';return `<button type="button" data-sc="${t},${l}">${n} · ${hm(t)}</button>`}).join('');box.hidden=false}
+$('#qT').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){qT=+b.dataset.q;applyQuick()}});
+$('#qL').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){qL=b.dataset.q;applyQuick()}});
+$('#qShort').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;const [t,l]=b.dataset.sc.split(',');qT=+t;qL=l;applyQuick();generate()});
+$('#qO').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const v=b.dataset.q;
+  if(v==='home'&&home){setGenOrigin([home.lat,home.lng],home.name||'Casa');qO='home';qOrigin()}
+  else if(v==='here'){if(!navigator.geolocation){say($('#gstat2'),'Tu navegador no da la ubicación.','warn');return}busy($('#gstat2'),'Buscando dónde estás…');navigator.geolocation.getCurrentPosition(p=>{setGenOrigin([p.coords.latitude,p.coords.longitude],'Tu ubicación');qO='here';qOrigin();say($('#gstat2'),'Saldrás desde donde estás ahora.','ok')},()=>say($('#gstat2'),'No he podido saber dónde estás.','warn'),{enableHighAccuracy:true,timeout:15000})}
+  else if(v==='map'){pickOnMap(p=>{setGenOrigin(p,null);qO='map';qOrigin()})}});
+$('#qWow').addEventListener('click',()=>{setF('gWow','alta');setF('gTer','sendero');if(rides.length)setF('gKnow','new');generate({surprise:true})});
 function renderGen(){
-  $('#gres').innerHTML=genResults.map((r,i)=>{const st=getSt(r),g=r.gen,ok=(v,t)=>`<em class="${v?'y':'n'}">${t}</em>`,nOk=g.checks.filter(x=>x.ok).length;
-    return `<li class="card" data-g="${i}" tabindex="0"><div class="ch"><span class="num" style="--c:${PAL[i]}">${i+1}</span><div class="tt"><b>${esc(r.name)}</b><small>${esc(r.source)}</small></div><span class="gbadge ${g.okAll?'y':''}">${g.okAll?'Cumple todo':'Cumple '+nOk+' de '+g.checks.length}</span></div>${spark(r,PAL[i])}
-      <div class="kpis"><span><b>${km(st.dist)}</b> km</span><span><b>+${m0(st.up)}</b> m</span><span><b>${hm(tEst(st))}</b></span><span><b>${Math.round(st.slope*100)}%</b> máx</span><span class="dif" style="--d:${LVC[r.d.lvl||0]}">${r.d.lvl?LV[r.d.lvl]:''}</span></div>
-      ${wowLine(g)}${surfBar(r.surf)}<div class="sl gfit">${g.checks.map(x=>ok(x.ok,x.t)).join('')}${surfTxt(r.surf)?'<em>'+esc(surfTxt(r.surf))+'</em>':''}${g.rev?'<em>sentido de la vuelta elegido por '+(g.o.wind&&g.o.wind.spd>=12?'rampas y viento':'rampas')+'</em>':''}</div></li>`}).join('');
+  const LV2=LV;$('#gres').innerHTML=genResults.map((r,i)=>{const st=getSt(r),g=r.gen,ok=(v,t)=>`<em class="${v?'y':'n'}">${t}</em>`,nOk=g.checks.filter(x=>x.ok).length,sv=isSaved(r),fb=r._fb||0;
+    return `<li class="card gcard" data-g="${i}"><div class="ch"><span class="num" style="--c:${PAL[i]}">${i+1}</span><div class="tt"><b>${km(st.dist)} km · +${m0(st.up)} m · ${hm(tEst(st))}</b><small>${r.d.lvl?LV2[r.d.lvl]+' · ':''}pendiente máx. ${Math.round(st.slope*100)} %</small></div><span class="gbadge ${g.okAll?'y':''}">${g.okAll?'Cumple todo':nOk+'/'+g.checks.length}</span></div>
+      ${spark(r,PAL[i])}${wowLine(g)}<p class="gwx" data-wx="${i}">${genWxTxt?gwxLine(r):''}</p>${surfBar(r.surf)}
+      <div class="gact"><button class="pri" type="button" data-act="gpx">GPX</button><button class="${sv?'on':'gh'}" type="button" data-act="sav">${sv?'Guardada ✓':'Guardar'}</button><button class="gh" type="button" data-act="3d">3D</button><button class="gh" type="button" data-act="ficha">Ficha</button></div>
+      <div class="gact2"><button class="gh" type="button" data-act="sim">↻ Otra parecida</button><button class="gh fb ${fb>0?'on':''}" type="button" data-act="up" aria-label="Me gusta">👍</button><button class="gh fb ${fb<0?'on':''}" type="button" data-act="down" aria-label="No me gusta">👎</button></div>
+      <details class="adv"><summary>Qué cumple</summary><div class="sl gfit">${g.checks.map(x=>ok(x.ok,x.t)).join('')}${surfTxt(r.surf)?'<em>'+esc(surfTxt(r.surf))+'</em>':''}${g.rev?'<em>sentido de la vuelta elegido por las rampas</em>':''}</div></details></li>`}).join('');
+  hlGen(0);
 }
 
 /* ================= Forma y fatiga ================= */
@@ -1873,7 +1926,7 @@ async function recommend(){
       if(hLvl==='suave')sc+=(lv>1?0.5:0)+Math.max(0,upk-20)/40;else if(hLvl==='exigente')sc+=(lv<3?0.35:0)+Math.max(0,25-upk)/40;else sc+=lv===2?0:0.2;
       if(fs&&fs.tsb<-25&&hLvl!=='suave')sc+=lv>=3?0.4:0;
       const d=doneOf(r);if(d)sc+=d.s==='done'?0.6:d.s==='part'?0.2:-0.1;sc+=drive/300;return {r,st,t,drive,sc,d}}).filter(Boolean).sort((a,b)=>a.sc-b.sc).slice(0,12);
-  if(!pre.length){box.innerHTML='<p class="empty">No hay rutas de tu zona que encajen con ese tiempo. Prueba otra duración o deja que te cree una a medida.</p><button class="pri" type="button" style="width:100%">Crear una ruta a mi medida</button>';box.querySelector('button').onclick=()=>{showView('explorar');setX('gen')};return}
+  if(!pre.length){box.innerHTML='<p class="empty">No hay rutas de tu zona que encajen con ese tiempo. Prueba otra duración o deja que te cree una a medida.</p><button class="pri" type="button" style="width:100%">Crear una ruta a mi medida</button>';box.querySelector('button').onclick=()=>showView('crear');return}
   try{const W=await wxMulti(pre.map(x=>centerOf(x.r)),5);if(seq!==recSeq)return;pre.forEach((x,i)=>{const w=dayWx(W[i],hDay);x.w=w;if(w.prob>60)x.sc+=0.6;else if(w.prob>35)x.sc+=0.25;const path=(x.r.surf&&x.r.surf.path)||0.4;if(w.mud>10)x.sc+=0.5*path;else if(w.mud>3)x.sc+=0.2*path;if(w.wind>45)x.sc+=0.3})}catch(e){}
   pre.sort((a,b)=>a.sc-b.sc);const top=pre.slice(0,3);
   box.innerHTML=`<ul class="cards">${top.map((x,i)=>{const r=x.r,w=x.w,m=w?mudOf(w.mud):null;
@@ -2112,7 +2165,7 @@ $('#onbAgain').addEventListener('click',onbOpen);
 $('#pacePre').addEventListener('click',e=>{const b=e.target.closest('[data-pace]');if(b)setPace(b.dataset.pace)});
 $$('#pacePre [data-pace]').forEach(b=>b.classList.toggle('on',b.dataset.pace===pace.v+','+pace.u));
 (()=>{const ir=new URLSearchParams(location.search).get('ir');if(!ir)return;history.replaceState(null,'',location.pathname);
-  setTimeout(()=>{if(ir==='crear'){showView('explorar');setX('gen')}else if(ir==='rutas'){showView('explorar');setX('nav')}else if(ir==='salidas')$('[data-t=garmin]').click()},300)})();
+  setTimeout(()=>{if(ir==='crear'){showView('crear')}else if(ir==='rutas'){showView('explorar');setX('nav')}else if(ir==='salidas')$('[data-t=garmin]').click()},300)})();
 function netBadge(){const b=$('#netb');if(b)b.hidden=navigator.onLine}
 window.addEventListener('online',netBadge);window.addEventListener('offline',netBadge);
 
@@ -2126,6 +2179,7 @@ function showView(v){
   $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===nav));
   if(v==='comparar')renderCmp();
   if(v==='inicio')renderHome();
+  if(v==='crear')initCrear();
   updCmpBar(v);
   if(typeof syncRidesLayer==='function')syncRidesLayer(v);
   if(v!=='salida'&&typeof stopReplay==='function')stopReplay();
@@ -2221,7 +2275,7 @@ const drop=$('#drop');
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>{const f=[...(e.dataTransfer.files||[])];if(f.length)importAny(f)});
 $('#file').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)importAny(f)});
-$('#gOpen').addEventListener('click',()=>{genOpen=!genOpen;setX('mine')});
+$('#gOpen').addEventListener('click',()=>showView('crear'));$('#meBtn').addEventListener('click',()=>showView('ayuda'));
 $('#incOsm').addEventListener('change',()=>{LS.set('rmtb_incosm',$('#incOsm').checked);refreshBlock(true)});$('#incOsm').checked=!!LS.get('rmtb_incosm',false);
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{if(!drop.contains(e.target)){e.preventDefault();const f=[...(e.dataTransfer.files||[])].filter(x=>/\.(gpx|zip)$/i.test(x.name));if(f.length){showView('explorar');importAny(f)}}});
@@ -2295,7 +2349,15 @@ const pickOnMap=cb=>{say($('#gstat2'),'Toca en el mapa el punto que quieras.',''
 $('#gPick').addEventListener('click',()=>pickOnMap(p=>{setGenOrigin(p);say($('#gstat2'),'Salida elegida.','ok')}));
 $('#gDest').addEventListener('click',()=>pickOnMap(p=>{genDest=p;if(genDestMk)map.removeLayer(genDestMk);genDestMk=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="pin" style="--c:#ff5252">L</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map);$('#gDestL').textContent='Llegada elegida';say($('#gstat2'),'Llegada elegida.','ok')}));
 $('#gGo').addEventListener('click',generate);
-$('#gres').addEventListener('click',e=>{const it=e.target.closest('[data-g]');if(it)select(genResults[+it.dataset.g])});
+$('#gres').addEventListener('click',async e=>{const it=e.target.closest('[data-g]');if(!it)return;const i=+it.dataset.g,r=genResults[i],b=e.target.closest('[data-act]');
+  if(!b){hlGen(i);return}const a=b.dataset.act;
+  if(a==='gpx'){download(fname(r.name,'.gpx'),toGPX(r),'application/gpx+xml');b.textContent='✓';setTimeout(()=>{if(b.isConnected)b.textContent='GPX'},2000)}
+  else if(a==='sav'){if(isSaved(r)){markDel(r.id);saved.splice(saved.findIndex(x=>x.id===r.id),1)}else{r.name=r.name.replace(/^Ruta generada \d+/,'Ruta creada '+new Date().toLocaleDateString('es-ES',{day:'numeric',month:'short'}));ensureSaved(r)}persist();renderMis();renderGen();hlGen(i);scrollGen(i)}
+  else if(a==='3d'){const st=getSt(r);open3d(r.segs[0],r.name,`${km(st.dist)} km · +${m0(st.up)} m`)}
+  else if(a==='ficha')select(r);
+  else if(a==='sim')generate({similar:r});
+  else if(a==='up'||a==='down')learnFb(r,a==='up'?1:-1,i)});
+$('#gres').addEventListener('scroll',()=>{clearTimeout(window.__gsc);window.__gsc=setTimeout(()=>{const g=$('#gres'),w=(g.firstElementChild||{}).offsetWidth||1;hlGen(Math.round(g.scrollLeft/(w+10)))},120)},{passive:true});
 $('#xseg').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setX(b.dataset.x)});
 $$('[data-back]').forEach(b=>b.addEventListener('click',()=>{layerSel.clearLayers();showView(prevView||'explorar')}));
 $('#cmpbar').addEventListener('click',()=>showView('comparar'));
@@ -2304,7 +2366,7 @@ $('#fly3d').addEventListener('click',fly3d);
 $('#b3d').addEventListener('click',()=>{if(!m3)return;m3base=m3base==='sat'?'topo':'sat';m3.setLayoutProperty('sat','visibility',m3base==='sat'?'visible':'none');m3.setLayoutProperty('topo','visibility',m3base==='topo'?'visible':'none');$('#b3d').textContent=m3base==='sat'?'Mapa topográfico':'Satélite'});
 $('#hbox').addEventListener('click',e=>{const c=e.target.closest('.chipsel button');if(c){const id=c.parentElement.id,v=c.dataset.v;if(id==='hDay')hDay=+v;else if(id==='hTime')hTime=+v;else hLvl=v;c.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===c));recommend();return}
   const r=e.target.closest('[data-rid]');if(r){const x=(catResults||[]).concat(saved).find(z=>z.id===r.dataset.rid);if(x)select(x)}});
-renderCmp();setX('nav');showView('inicio');
+renderCmp();setX('nav');showView('crear');
 /* Diagnóstico de conexión */
 let offClosed=false;const showOffline=()=>{if(!offClosed&&navigator.onLine)$('#offline').hidden=false};netBadge();
 $('#offline').addEventListener('click',()=>{offClosed=true;$('#offline').hidden=true});
