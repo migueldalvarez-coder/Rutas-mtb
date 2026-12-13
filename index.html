@@ -201,9 +201,8 @@ label input,label select{margin-top:5px;background:var(--card2)}
       <div class="seg" id="xseg"><button data-x="nav" class="on" type="button">Navarra</button><button data-x="wk" type="button">Wikiloc</button><button data-x="mine" type="button">Creadas</button><button data-x="sav" type="button">★ Guardadas</button></div>
       <div id="xcat"><p class="lead bl" id="xcatLead">Rutas BTT oficiales del Gobierno de Navarra: circulares, de más de 20 km y a menos de 100 km de Pamplona.</p><div class="row" id="incOsmRow"><label class="ck"><input type="checkbox" id="incOsm"> Añadir otras rutas señalizadas (OpenStreetMap)</label></div></div>
       <div id="xwk" hidden></div>
-      <div id="xmine" hidden><p class="lead bl">Las rutas que creas o editas y los GPX que importes de otras webs.</p>
-        <button id="gOpen" class="pri" type="button" style="width:100%">✨ Crear una ruta nueva</button>
-        <label class="drop" id="drop" style="margin-top:8px"><input type="file" id="file" accept=".gpx,.zip,application/gpx+xml" multiple hidden><b>Importar GPX</b><span>Uno o varios, o un ZIP. Los de Wikiloc se colocan solos en su apartado.</span></label></div>
+      <div id="xmine" hidden><p class="lead bl">Las rutas que guardas desde «Crear», las que editas y los GPX que importes de otras webs.</p>
+        <label class="drop" id="drop"><input type="file" id="file" accept=".gpx,.zip,application/gpx+xml" multiple hidden><b>Importar GPX</b><span>Uno o varios, o un ZIP. Los de Wikiloc se colocan solos en su apartado.</span></label></div>
       <div id="xres">
       <p id="status" class="status"></p>
       <p id="eleprog"></p>
@@ -2364,7 +2363,7 @@ const drop=$('#drop');
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>{const f=[...(e.dataTransfer.files||[])];if(f.length)importAny(f)});
 $('#file').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)importAny(f)});
-$('#gOpen').addEventListener('click',()=>showView('crear'));$('#meBtn').addEventListener('click',()=>showView('ayuda'));$('#vyBtn').addEventListener('click',volverYa);
+$('#meBtn').addEventListener('click',()=>showView('ayuda'));$('#vyBtn').addEventListener('click',volverYa);
 $('#incOsm').addEventListener('change',()=>{LS.set('rmtb_incosm',$('#incOsm').checked);refreshBlock(true)});$('#incOsm').checked=!!LS.get('rmtb_incosm',false);
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{if(!drop.contains(e.target)){e.preventDefault();const f=[...(e.dataTransfer.files||[])].filter(x=>/\.(gpx|zip)$/i.test(x.name));if(f.length){showView('explorar');importAny(f)}}});
