@@ -1520,6 +1520,34 @@ function overlapFrac(pts){
   let rep=0;S.forEach((s,i)=>{const a=Math.floor(s.p[0]/0.0003),b=Math.floor(s.p[1]/0.0004);let hit=false;for(let x=-1;x<=1&&!hit;x++)for(let y=-1;y<=1&&!hit;y++){(g.get((a+x)+','+(b+y))||[]).forEach(j=>{if(Math.abs(S[j].d-s.d)>400&&hav(S[j].p,s.p)<25)hit=true})}if(hit)rep++});
   return S.length?rep/S.length:0;
 }
+/* --- Circularidad: quitar ramales de ida y vuelta y medir tramos repetidos --- */
+function sampleP(pts,step){const S=[];let acc=0;for(let k=0;k<pts.length;k++){if(k)acc+=hav(pts[k-1],pts[k]);if(!S.length||acc-S[S.length-1].d>=step||k===pts.length-1)S.push({p:pts[k],d:acc,k})}return S}
+function idxByD(S,d){let lo=0,hi=S.length-1;while(lo<hi){const m=(lo+hi)>>1;if(S[m].d<d)lo=m+1;else hi=m}return lo}
+function removeSpurs(pts){let P=pts;
+  for(let g=0;g<12;g++){const S=sampleP(P,25);let cut=null;
+    for(let i=0;i<S.length&&!cut;i++)for(let j=i+3;j<S.length;j++){const arc=S[j].d-S[i].d;if(arc>10000)break;if(arc<80||hav(S[i].p,S[j].p)>25)continue;
+      let ok=0,n=0;for(let t=i+1;t<j;t++){n++;const u=idxByD(S,S[i].d+S[j].d-S[t].d);if(hav(S[t].p,S[u].p)<35)ok++}
+      if(n&&ok/n>=0.8){cut=[S[i].k,S[j].k];break}}
+    if(!cut)break;P=P.slice(0,cut[0]+1).concat(P.slice(cut[1]+1))}
+  return P}
+function overlapInfo(pts,o0){const S=sampleP(pts,40),g=new Map(),key=p=>Math.floor(p[0]/0.0003)+','+Math.floor(p[1]/0.0004);
+  S.forEach((s,i)=>{const k=key(s.p);if(!g.has(k))g.set(k,[]);g.get(k).push(i)});
+  let rep=0,first=-1;S.forEach((s,i)=>{if(o0&&hav(s.p,o0)<300)return;const a=Math.floor(s.p[0]/0.0003),b=Math.floor(s.p[1]/0.0004);let hit=false,earlier=false;
+    for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)(g.get((a+x)+','+(b+y))||[]).forEach(j=>{if(Math.abs(S[j].d-s.d)>400&&hav(S[j].p,s.p)<25){hit=true;if(j<i)earlier=true}});
+    if(hit)rep++;if(earlier&&first<0)first=s.k});
+  return {frac:S.length?rep/S.length:0,m:rep*40,first}}
+/* Si aún repite, recalcula el resto de la vuelta prohibiendo pasar por lo ya recorrido */
+async function repairLoop(c,o,G0){
+  const pts=c.pts,info=c.ov;if(info.first<0)return null;const wpo=c.rev?c.wp.slice().reverse():c.wp;
+  const wi=[];let from=0;for(const w of wpo){let best=from,bd=1e12;for(let k=from;k<pts.length;k++){const d=hav(pts[k],w);if(d<bd){bd=d;best=k}}wi.push(best);from=best}
+  let k=-1;for(let q=1;q<wpo.length-1;q++)if(wi[q]<info.first)k=q;if(k<1)return null;
+  const head=pts.slice(0,wi[k]+1),end=wpo[wpo.length-1];
+  const ng=sampleP(head,180).filter(x=>hav(x.p,end)>400&&hav(x.p,wpo[k])>200&&(!genOrigin||hav(x.p,genOrigin)>400)).slice(-90).map(x=>({lat:x.p[0],lng:x.p[1],r:30}));
+  const t=await brouter(wpo.slice(k),G0.p,c.q,o.nogo.concat(ng));
+  const hl=segLen(head),tl=segLen(t.pts),f=hl/Math.max(1,c.st.dist);
+  const via={};for(const x in c.via)via[x]=c.via[x]*f+(t.via[x]||0);
+  const surf=c.surf&&t.surf?Object.fromEntries(Object.keys(c.surf).map(x=>[x,(c.surf[x]*hl+(t.surf[x]||0)*tl)/(hl+tl)])):c.surf;
+  return {pts:head.concat(t.pts.slice(1)),via,surf,profile:c.profile,wp:c.wp,q:c.q,sk:c.sk,fixed:true}}
 /* --- Motor del generador: relieve → esqueletos → rutas reales → calibrado → afinado --- */
 const GP={sendero:{p:'mtb',q:{MTB_factor:2}},mixto:{p:'mtb',q:{MTB_factor:1}},pista:{p:'trekking',q:{}}};
 const med=a=>{const s=a.filter(x=>isFinite(x)).sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:NaN};
@@ -1552,7 +1580,7 @@ function genChecks(c,o){
   K.push({k:'v',w:4,ok:c.via.priv+c.via.steps+c.via.hard<=50,t:c.via.priv+c.via.steps+c.via.hard<=50?'viable en bici':m0(c.via.priv+c.via.steps+c.via.hard)+' m dudosos'});
   if(o.noasf&&c.surf)K.push({k:'a',w:1,ok:c.surf.road<=0.3,t:Math.round(c.surf.road*100)+'% asfalto'});
   K.push({k:'m',w:2,ok:c.via.main<300,t:c.via.main<300?'sin carreteras principales':m0(c.via.main)+' m por carretera principal'});
-  K.push({k:'r',w:1,ok:c.rep<0.2,t:Math.round(c.rep*100)+'% repetido'});
+  K.push({k:'r',w:4,ok:c.ov.m<=300,t:c.ov.m<=300?(o.loop?'100% circular, sin ida y vuelta':'sin tramos repetidos'):km(c.ov.m)+' km de ida y vuelta'});
   if(o.know!=='any'&&c.kn!=null)K.push({k:'k',w:1,ok:o.know==='known'?c.kn>=0.5:c.kn<=0.3,t:Math.round(c.kn*100)+'% por caminos que ya has hecho'});
   if(o.wind&&c.ws!=null)K.push({k:'w',w:1,ok:o.wind.spd<12||c.ws>=0.1,t:o.wind.spd<12?'viento flojo ('+Math.round(o.wind.spd)+' km/h)':(c.ws>=0.1?'ida contra el viento, vuelta a favor':'vuelta contra el viento')+' · '+windName(o.wind.dir)+' '+Math.round(o.wind.spd)+' km/h'});
   if(o.nogo.length){const n=nogoHits(c.pts,o.nogo);K.push({k:'z',w:3,ok:!n,t:n?'pasa por una zona a evitar':'evita tus zonas'})}
@@ -1576,7 +1604,7 @@ function genScore(c,o){
   if(o.up)sc+=Math.abs(st.up-o.up)/Math.max(200,o.up)*2;
   if(o.smax&&st.slope*100>o.smax)sc+=(st.slope*100-o.smax)/5;
   if(c.surf){if(o.ter==='sendero')sc+=(1-c.surf.path)*1.2;else if(o.ter==='pista')sc+=(1-c.surf.track-c.surf.path*0.5)*1;sc+=c.surf.road*(o.noasf?3:0.8)}
-  sc+=Math.max(0,c.rep-0.1)*4+(c.via.priv+c.via.steps+c.via.hard)/100+c.via.main/500;
+  sc+=c.ov.m/150+(c.via.priv+c.via.steps+c.via.hard)/100+c.via.main/500;
   if(o.t)sc+=Math.abs(tE(st,o)-o.t)/o.t*3-Math.abs(st.dist/1000-o.km)/o.km*3;
   c.kn=o.know!=='any'?knownFrac(c.pts):null;if(c.kn!=null)sc+=(o.know==='known'?1-c.kn:c.kn)*1.5;
   c.ws=windEval(c.pts,o.wind);if(c.ws!=null&&o.wind.spd>=12)sc+=(0.5-c.ws)*Math.min(2,o.wind.spd/15);
@@ -1606,7 +1634,10 @@ async function generate(){
   if($('#gWind').value!=='off'){busy(st,'Mirando el viento previsto…');o.wind=await windAt(genOrigin,+$('#gWind').value,$('#gHour').value);if(run!==genRun)return}
   const base={...G0.q};if(o.noasf&&G0.p==='mtb')base.smallpaved_factor=-1;
   const cands=[];let n=0,N=0,c_err=null,phase='';
-  const work=async(wp,q,sk)=>{try{const c=await brouter(wp,G0.p,q,o.nogo);c.wp=wp;c.q=q;c.sk=sk;evalDir(c,o);c.rep=overlapFrac(c.pts);c.score=genScore(c,o);cands.push(c)}catch(e){c_err=e}n++;if(run===genRun)busy(st,`${phase}: ${n} de ${N}…`)};
+  const prep=c=>{c.pts=removeSpurs(c.pts);evalDir(c,o);c.ov=overlapInfo(c.pts,o.loop?genOrigin:null);c.rep=c.ov.frac;c.score=genScore(c,o);return c};
+  const work=async(wp,q,sk)=>{try{const c=await brouter(wp,G0.p,q,o.nogo);c.wp=wp;c.q=q;c.sk=sk;prep(c);
+      if(c.ov.m>300&&wp.length>2){N++;try{const f=await repairLoop(c,o,G0);if(f){prep(f);if(f.score<c.score){cands.push(f)}}}catch(e){}n++}
+      cands.push(c)}catch(e){c_err=e}n++;if(run===genRun)busy(st,`${phase}: ${n} de ${N}…`)};
   const batch=async jobs=>{N+=jobs.length;for(let i=0;i<jobs.length;i+=3){await Promise.all(jobs.slice(i,i+3).map(j=>work(...j)));if(run!==genRun)return false}return true};
   const M={f:1.3,a:1.4,b:6};
   if(o.loop){
