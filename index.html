@@ -320,7 +320,8 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 .steps{padding-left:20px;margin:6px 0 12px;font-size:14px;color:#cfd8d2}.steps li{margin:5px 0}
 </style>
     <section id="v-garmin" class="view">
-      <div class="seg" id="gseg" hidden><button data-g="res" class="on" type="button">Resumen</button><button data-g="list" type="button">Salidas</button></div>
+      <div class="seg" id="gseg" hidden><button data-g="res" class="on" type="button">Resumen</button><button data-g="list" type="button">Salidas</button><button data-g="seg" type="button">Subidas</button><button data-g="form" type="button">Forma</button></div>
+      <div id="gsegs" hidden></div><div id="gform" hidden></div>
       <div id="gdash"></div>
       <div id="glist" hidden><div id="gsum"></div>
       <div id="rbox" hidden><input id="rq" type="search" placeholder="Buscar por nombre o fecha" style="margin-top:12px"><ul id="rlist" class="rlist"></ul><button id="rmore" class="gh" type="button" style="width:100%;margin-top:8px" hidden>Ver más</button></div>
@@ -406,6 +407,13 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 @keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .leaflet-tile.hs{mix-blend-mode:multiply}
 .leaflet-tile.dk{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.88) saturate(.55)}
+</style>
+    <section id="v-segmento" class="view"><button class="back" type="button" id="segback">← Subidas</button><div id="segdet"></div></section>
+<style>
+.segbars{display:flex;align-items:flex-end;gap:3px;height:44px;margin:8px 0 6px}.segbars i{flex:1;max-width:22px;border-radius:4px 4px 2px 2px;background:#55635b;position:relative}
+.segbars.big2{height:120px;background:var(--card);border-radius:14px;padding:10px 10px 22px}.segbars.big2 em{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9px;color:var(--mu);white-space:nowrap}
+.big3{display:grid;gap:4px;border-radius:18px;padding:16px}.big3 b{font-size:30px!important}.fsn{display:flex;gap:16px;margin-top:8px;font-size:12px;color:var(--mu)}.fsn b{display:block;font-size:20px!important;color:var(--tx)}
+#gseg{flex-wrap:nowrap}#gseg button{padding:6px 4px;font-size:13px}
 </style>
     <section id="v-salida" class="view">
       <button id="sback" class="back" type="button">← Mis salidas</button>
@@ -1156,7 +1164,7 @@ function rStats(rd){
 let ryear='all';
 function filteredRides(){const q=($('#rq').value||'').trim().toLowerCase();return rides.slice().sort((x,y)=>String(y.date||'').localeCompare(String(x.date||''))).filter(rd=>(ryear==='all'||String(rd.date||'').startsWith(ryear))&&(!q||(rd.name+' '+(rd.date||'')).toLowerCase().includes(q)))}
 function renderGsum(){
-  const n=rides.length;$('#grow').hidden=!n;$('#rbox').hidden=!n;$('#gseg').hidden=!n;if(!n){$('#gdash').hidden=true;$('#glist').hidden=false}else{$('#gdash').hidden=gmode!=='res';$('#glist').hidden=gmode!=='list';if(gmode==='res')renderDash()}if(!n)$('#gconn').open=true;
+  const n=rides.length;$('#grow').hidden=!n;$('#rbox').hidden=!n;$('#gseg').hidden=!n;if(!n){$('#gdash').hidden=true;$('#glist').hidden=false;$('#gsegs').hidden=true;$('#gform').hidden=true}else setGmode(gmode);if(!n)$("#gconn").open=true;
   if(!n){$('#gsum').innerHTML='<p class="empty" style="padding-top:0">Aún no hay salidas tuyas cargadas. Abre «Conexión con Garmin» más abajo y carga tus salidas.</p>';return}
   const yrs=[...new Set(rides.map(r=>String(r.date||'').slice(0,4)).filter(Boolean))].sort().reverse();
   const L2=filteredRides(),S=L2.map(rStats);
@@ -1369,7 +1377,7 @@ function renderDash(){
   const cal=box.querySelector('.cal');if(cal)cal.scrollLeft=cal.scrollWidth;
 }
 let gmode='res';
-function setGmode(m){gmode=m;$$('#gseg button').forEach(b=>b.classList.toggle('on',b.dataset.g===m));$('#gdash').hidden=m!=='res';$('#glist').hidden=m!=='list';if(m==='res')renderDash()}
+function setGmode(m){gmode=m;$$('#gseg button').forEach(b=>b.classList.toggle('on',b.dataset.g===m));$('#gdash').hidden=m!=='res';$('#glist').hidden=m!=='list';$('#gsegs').hidden=m!=='seg';$('#gform').hidden=m!=='form';if(m==='res')renderDash();if(m==='seg')renderSegs();if(m==='form')renderForm()}
 
 /* ================= Google Maps ================= */
 let gmOn=false;
@@ -1625,13 +1633,60 @@ async function recommend(){
       <div class="sl" style="margin-top:6px">${esc(why)}</div>${late?`<div class="sl">${esc(late)}</div>`:''}</li>`}).join('')}</ul>`;
 }
 
+/* ================= Subidas que repites (segmentos) ================= */
+let segCache=null;
+function buildSegments(){
+  if(segCache&&segCache.v===gridVer)return segCache.list;const efforts=[];
+  rides.forEach(rd=>{const S=rd.s;if(!S||!S.e||!S.d||!S.t)return;const C=rd._cl||(rd._cl=findClimbs(S.d,S.e,S.t));
+    C.forEach(c=>{if(!c.dt||c.dt<=0)return;efforts.push({rd,c,a:rd.pts[c.a],b:rd.pts[c.b],date:dOf(rd),hr:S.hr?avg(S.hr.slice(c.a,c.b+1)):null})})});
+  efforts.sort((x,y)=>(x.date||0)-(y.date||0));const segs=[];
+  for(const e of efforts){let s=segs.find(s=>hav(s.a,e.a)<250&&hav(s.b,e.b)<250&&Math.abs(s.len-e.c.len)<0.25*s.len);
+    if(!s){s={id:'seg'+segs.length,a:e.a,b:e.b,len:e.c.len,gain:e.c.gain,avg:e.c.avg,max:e.c.max,pts:e.rd.pts.slice(e.c.a,e.c.b+1),ef:[]};segs.push(s)}s.ef.push(e)}
+  segs.forEach(s=>{s.ef.sort((x,y)=>x.c.dt-y.c.dt);s.best=s.ef[0];s.last=s.ef.slice().sort((x,y)=>(y.date||0)-(x.date||0))[0];s.n=s.ef.length});
+  const list=segs.filter(s=>s.n>=2).sort((a,b)=>b.n-a.n||b.gain-a.gain);
+  segCache={v:gridVer,list,singles:segs.length-list.length};return list;
+}
+function renderSegs(){
+  const box=$('#gsegs');const L2=buildSegments();
+  if(!L2.length){box.innerHTML='<p class="empty">Todavía no hay subidas que hayas hecho dos veces o más. Aparecerán aquí según vayas repitiendo puertos y repechos.</p>';return}
+  box.innerHTML=`<p class="lead">Subidas que has hecho más de una vez, con tu mejor tiempo y cómo vas.</p><ul class="cards">${L2.map((s,i)=>{const t=s.ef.map(e=>e.c.dt),mxT=Math.max(...t),mnT=Math.min(...t);const lastVsBest=s.last.c.dt-s.best.c.dt;
+    const byDate=s.ef.slice().sort((x,y)=>(x.date||0)-(y.date||0));
+    return `<li class="card" data-seg="${i}" tabindex="0"><div class="ch"><span class="cat ${s.gain>=320?'c2':s.gain>=160?'c3':'c4'}">${s.gain>=320?'Cat 2':s.gain>=160?'Cat 3':'Cat 4'}</span><div class="tt"><b>${km(s.len)} km · +${m0(s.gain)} m · ${nf1.format(s.avg*100)} %</b><small>${esc(s.best.rd.name)}</small></div><span class="tag">${s.n}×</span></div>
+      <div class="segbars">${byDate.map(e=>`<i title="${e.date?e.date.toLocaleDateString('es-ES'):''}: ${hms(e.c.dt)}" style="height:${20+80*(mxT-e.c.dt)/Math.max(1,mxT-mnT)}%;${e===s.best?'background:var(--ac)':''}"></i>`).join('')}</div>
+      <div class="kpis"><span>Mejor <b>${hms(s.best.c.dt)}</b></span><span>Última <b>${hms(s.last.c.dt)}</b></span><span style="color:${lastVsBest<=0?'var(--ac)':lastVsBest<s.best.c.dt*0.05?'#ffd23f':'#ff8a80'}">${lastVsBest<=0?'¡Récord en la última!':'+'+hms(lastVsBest)+' sobre tu mejor'}</span></div></li>`}).join('')}</ul>`;
+}
+function openSeg(s){
+  curSeg=s;showView('segmento');layerSel.clearLayers();L.polyline(s.pts,{color:'#0b0f0d',weight:11,opacity:.8}).addTo(layerSel);L.polyline(s.pts,{color:'#c8f53c',weight:6}).addTo(layerSel);fit(L.latLngBounds(s.pts));
+  const E=s.ef.slice().sort((x,y)=>(x.date||0)-(y.date||0)),mxT=Math.max(...E.map(e=>e.c.dt));
+  $('#segdet').innerHTML=`<h2>Subida de ${km(s.len)} km</h2><div class="src">+${m0(s.gain)} m · ${nf1.format(s.avg*100)} % de media · ${Math.round(s.max*100)} % máx. · ${s.n} veces</div>
+    <div class="big"><div><span>Mejor tiempo</span><b>${hms(s.best.c.dt)}</b></div><div><span>Mejor VAM</span><b>${m0(Math.max(...E.map(e=>e.c.vam||0)))}<small> m/h</small></b></div><div><span>Última</span><b>${hms(s.last.c.dt)}</b></div></div>
+    <div class="sec">Evolución</div><div class="segbars big2">${E.map(e=>`<i title="${hms(e.c.dt)}" style="height:${Math.max(8,100*e.c.dt/mxT)}%;${e===s.best?'background:var(--ac)':''}"><em>${e.date?e.date.toLocaleDateString('es-ES',{month:'short',year:'2-digit'}):''}</em></i>`).join('')}</div>
+    <div class="sec">Todas las subidas</div><div class="scroll"><table class="ctable"><thead><tr><th>Fecha</th><th>Tiempo</th><th>VAM</th><th>km/h</th><th>FC</th></tr></thead><tbody>
+    ${s.ef.map(e=>`<tr data-ride="${esc(e.rd.id)}"><td>${e===s.best?'<b style="color:var(--ac)">★ </b>':''}${e.date?e.date.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}):'–'}</td><td>${hms(e.c.dt)}</td><td>${m0(e.c.vam)}</td><td>${nf1.format(e.c.len/e.c.dt*3.6)}</td><td>${e.hr?Math.round(e.hr):'–'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+let curSeg=null;
+function renderForm(){
+  const box=$('#gform');const F=fitness().days,fs=formState();if(!F.length){box.innerHTML='<p class="empty">Sin salidas suficientes.</p>';return}
+  const D=F.slice(-120),W=360,H=150,mx=Math.max(20,...D.map(d=>Math.max(d.ctl,d.atl))),mn=Math.min(-30,...D.map(d=>d.tsb));
+  const X=i=>i/(D.length-1)*W,Y=v=>H-8-(H-16)*(v-mn)/(mx-mn),z=Y(0);
+  const line=k=>D.map((d,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(d[k]).toFixed(1)).join('');
+  box.innerHTML=`<div class="fs big3" style="--c:${fs.col}"><span>Hoy</span><b>${fs.lab}</b><i>${fs.tip}</i>
+      <div class="fsn"><span>Forma <b>${Math.round(fs.ctl)}</b></span><span>Fatiga <b>${Math.round(fs.atl)}</b></span><span>Frescura <b style="color:${fs.col}">${fs.tsb>0?'+':''}${Math.round(fs.tsb)}</b></span></div></div>
+    <div class="sec">Últimos 4 meses</div><div class="cum"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:170px">
+      ${D.map((d,i)=>`<rect x="${X(i)-1}" width="2" y="${Math.min(z,Y(d.tsb))}" height="${Math.abs(Y(d.tsb)-z)}" fill="${d.tsb<-25?'#ff5252':d.tsb<-10?'#ffd23f':d.tsb>10?'#4d9bff':'#3fd48a'}" opacity=".55"/>`).join('')}
+      <line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="rgba(255,255,255,.15)"/>
+      <path d="${line('atl')}" fill="none" stroke="#ff7a45" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="${line('ctl')}" fill="none" stroke="#c8f53c" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
+      <div class="leg"><span><i style="background:#c8f53c"></i>Forma (6 semanas)</span><span><i style="background:#ff7a45"></i>Fatiga (7 días)</span><span><i style="background:#3fd48a"></i>Frescura</span></div></div>
+    <p class="mu" style="font-size:12.5px;margin-top:10px">La carga de cada salida sale del «training load» de Garmin o, si no lo hay, del tiempo y el pulso. Frescura = forma − fatiga: por debajo de −25 hay riesgo de sobrecarga; por encima de +10 estás descansado.</p>`;
+}
+
 /* ================= Panel / vistas ================= */
 let prevView='explorar';
 function showView(v){
   const cur=($('.view.on')||{id:'v-explorar'}).id.slice(2);
-  const SUB=['detalle','salida','comparar','webs'];if(SUB.includes(v)&&!SUB.includes(cur))prevView=cur;
+  const SUB=['detalle','salida','comparar','webs','segmento'];if(SUB.includes(v)&&!SUB.includes(cur))prevView=cur;
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  const nav=v==='salida'?'garmin':v==='webs'?'explorar':SUB.includes(v)?prevView:v;
+  const nav=v==='salida'||v==='segmento'?'garmin':v==='webs'?'explorar':SUB.includes(v)?prevView:v;
   $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===nav));
   if(v==='webs'){renderLinks();ensurePlace()}
   if(v==='comparar')renderCmp();
@@ -1764,6 +1819,9 @@ $('#rq').addEventListener('input',()=>{rShown=30;renderGsum();renderRides()});
 $('#rmore').addEventListener('click',()=>{rShown+=30;renderRides()});
 $('#rlist').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(!li)return;const rd=rides.find(x=>String(x.id)===li.dataset.id);if(rd)selectRide(rd)});
 $('#gsum').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;ryear=b.dataset.y;rShown=30;renderGsum();renderRides();drawRides(true)});
+$('#gsegs').addEventListener('click',e=>{const c=e.target.closest('[data-seg]');if(c)openSeg(buildSegments()[+c.dataset.seg])});
+$('#segdet').addEventListener('click',e=>{const tr=e.target.closest('tr[data-ride]');if(tr){const rd=rides.find(x=>String(x.id)===tr.dataset.ride);if(rd)selectRide(rd)}});
+$('#segback').addEventListener('click',()=>{layerSel.clearLayers();showView('garmin');setGmode('seg')});
 $('#gseg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)setGmode(b.dataset.g)});
 $('#gdash').addEventListener('click',e=>{const r=e.target.closest('.rec');if(r){const rd=rides.find(x=>String(x.id)===r.dataset.id);if(rd)selectRide(rd);return}const c=e.target.closest('[data-day]');if(c){const rd=rides.find(x=>dOf(x)&&dkey(dOf(x))===c.dataset.day);if(rd)selectRide(rd)}});
 $('#sback').addEventListener('click',()=>{stopReplay();layerSel.clearLayers();if(hoverMk){map.removeLayer(hoverMk);hoverMk=null}curRide=null;showView('garmin')});
