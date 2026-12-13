@@ -63,7 +63,7 @@ a{color:var(--ac)}
 <style>
 #panel{position:fixed;z-index:800;left:14px;top:calc(78px + env(safe-area-inset-top));bottom:14px;width:440px;border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
 #handle{display:none}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 8px 6px;flex:none;border-bottom:1px solid var(--ln)}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 8px 6px;flex:none;border-bottom:1px solid var(--ln)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;color:var(--mu);font-weight:700;font-size:12px;padding:7px 4px;min-height:52px;border-radius:12px;white-space:nowrap}
 .tabs button.on{background:rgba(200,245,60,.1);color:var(--ac)}
@@ -82,7 +82,8 @@ a{color:var(--ac)}
 <aside id="panel" class="glass">
   <button id="handle" type="button" aria-label="Ampliar o reducir panel"></button>
   <nav class="tabs">
-    <button data-t="explorar" class="on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Rutas</span></button>
+    <button data-t="inicio" class="on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
+    <button data-t="explorar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Rutas</span></button>
     <button data-t="mis"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Guardadas</span><b id="nmis" hidden></b></button>
     <button data-t="garmin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9l-1-3H7M15 9l1-3h2"/></svg><span>Salidas</span></button>
     <button data-t="ayuda"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
@@ -114,7 +115,24 @@ label input,label select{margin-top:5px;background:var(--card2)}
 .fbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 2px 4px;font-size:13px;color:var(--mu)}
 .fbar button{min-height:34px;padding:4px 10px;font-size:13px}
 </style>
-    <section id="v-explorar" class="view on">
+<style>
+.hello{margin:2px 2px 12px}.hello span{display:block;color:var(--mu);font-weight:600;font-size:14px}.hello b{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.wkcard{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+.wkcard>div{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:3px;align-content:start}
+.wkcard span{font-size:12px;color:var(--mu);font-weight:700}.wkcard b{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.1}.wkcard b small{font-size:14px;color:var(--mu)}
+.wkcard i{font-style:normal;font-size:12px;color:var(--mu)}
+.wkcard .bar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;margin:6px 0 2px}.wkcard .bar i{display:block;height:100%;background:var(--ac)}
+.fs{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,var(--card)),var(--card))!important}.fs b{color:var(--c);font-size:22px!important}
+.chipsel{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px}.chipsel::-webkit-scrollbar{display:none}
+.chipsel button{flex:none;min-height:38px;padding:6px 13px;font-size:13.5px;background:var(--card);color:var(--mu);border-radius:999px}
+#hDay button{text-transform:capitalize}
+.chipsel button.on{background:var(--ac);color:var(--acink)}
+.wi{display:block;font-size:22px;color:var(--tx);margin:2px 0}
+.wd em{font-style:normal;font-weight:800}
+.card.rec{border-color:rgba(200,245,60,.18)}
+</style>
+    <section id="v-inicio" class="view on"><div id="hbox"></div></section>
+    <section id="v-explorar" class="view">
       <div class="seg" id="xseg"><button data-x="cat" class="on" type="button">Catálogo</button><button data-x="zona" type="button">En el mapa</button><button data-x="gen" type="button">Crear</button><button data-x="wk" type="button">Wikiloc</button></div>
       <div id="xcat"></div>
       <div id="xzona" hidden>
@@ -395,7 +413,9 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
     </section>
 
     <section id="v-ayuda" class="view help">
-      <h3 style="margin-top:4px">Tu punto de salida</h3>
+      <h3 style="margin-top:4px">Tu nombre</h3>
+      <input id="uname" type="text" placeholder="Para saludarte en el inicio" autocomplete="given-name">
+      <h3>Tu punto de salida</h3>
       <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Se usa para calcular cuánto tardas en coche hasta cada ruta.</p>
       <div class="homebar"><span>Ahora: <b id="homeLbl">sin fijar</b></span><button id="homeMe" class="gh" type="button">Mi ubicación</button><button id="homeCenter" class="gh" type="button">Centro del mapa</button></div>
       <h3>Mapas de Google</h3>
@@ -690,7 +710,7 @@ async function loadCatalog(){
     if(res.status===404){say(st,'El catálogo todavía se está preparando. Prueba en unos minutos.','warn');return}
     const j=await res.json();bgRun++;
     results=(j.routes||[]).map(o=>{const r={id:o.id,osmId:o.osmId,name:o.name,source:o.source,kind:o.kind||'mtb',tags:o.tags||{},surf:o.surf,link:o.link,licence:o.licence,image:o.image,gpx:o.gpx,origin:o.origin,segs:o.segs,full:o.full,q:o.q,town:o.town,dem:o.dem,tech:o.tech,npts:o.npts};r.dist=routeLen(r);r.d=rdiff(r);return r}).filter(r=>r.segs&&r.segs.length);
-    catResults=results;showView('explorar');renderList();if(layerRes.getLayers().length)fit(layerRes.getBounds());
+    catResults=results;if(!$('#v-inicio').classList.contains('on'))showView('explorar');renderList();if($('#v-inicio').classList.contains('on'))recommend();if(layerRes.getLayers().length)fit(layerRes.getBounds());
     const src={};results.forEach(r=>{src[r.source]=(src[r.source]||0)+1});
     say(st,`${results.length} rutas circulares de más de ${j.min_km||20} km a menos de ${j.radius_km||100} km de Pamplona (${Object.entries(src).map(([k,v])=>v+' de '+k).join(', ')}). Actualizado ${new Date(j.updated).toLocaleDateString('es-ES')}.`,'ok');
     setTimeout(bgWork,60);
@@ -832,7 +852,7 @@ function renderDetail(){
       <button id="aSav" type="button" class="${sv?'on':'gh'}">${sv?'Guardada':'Guardar'}</button>
       <button id="aRev" type="button" class="gh">Invertir sentido</button><button id="a3d" type="button" class="gh">Ver en 3D</button>
       <a href="https://www.google.com/maps/dir/?api=1&destination=${s[0].toFixed(5)},${s[1].toFixed(5)}" target="_blank" rel="noopener" style="grid-column:1/-1">Cómo llegar a la salida</a></div>
-    <div class="sec">Previsión en la zona</div><div id="wx" class="wx">${current._wx||'<div class="wd" style="grid-column:1/-1">Cargando…</div>'}</div>
+    <div class="sec">Previsión y estado del terreno</div><div id="wx" class="wx">${current._wx||'<div class="wd" style="grid-column:1/-1">Cargando…</div>'}</div>
     <div class="meta">${rows.map(x=>`<div><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div>`;
   if(e)drawProfile(st);
 }
@@ -869,9 +889,9 @@ ro.observe($('#panel'));
 function wxTxt(c){return c===0?'Despejado':c<=2?'Poco nuboso':c===3?'Nublado':c<=48?'Niebla':c<=57?'Llovizna':c<=67?'Lluvia':c<=77?'Nieve':c<=82?'Chubascos':c<=86?'Nieve':'Tormenta'}
 async function weather(r){
   if(r._wx)return;
-  try{const c=centerOf(r);const res=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[0].toFixed(3)}&longitude=${c[1].toFixed(3)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=4`);
-    const j=await res.json(),d=j.daily;const days=['dom','lun','mar','mié','jue','vie','sáb'];
-    r._wx=d.time.map((t,i)=>{const dt=new Date(t+'T12:00');return `<div class="wd"><b>${i===0?'Hoy':days[dt.getDay()]+' '+dt.getDate()}</b><strong>${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</strong>${wxTxt(d.weather_code[i])}<br>Lluvia ${d.precipitation_probability_max[i]??'–'}% · ${Math.round(d.wind_speed_10m_max[i])} km/h</div>`}).join('');
+  try{const W=(await wxMulti([centerOf(r)],5))[0];const st=getSt(r);
+    r._wx=[0,1,2,3].map(i=>{const x=dayWx(W,i),m=mudOf(x.mud),ss=x.sunset?new Date(x.sunset):null,lim=ss&&st.ele?new Date(ss.getTime()-(tEst(st)*60+20)*60000):null;
+      return `<div class="wd"><b>${esc(dayLabel(i))}</b><span class="wi">${wxIcon(x.code)}</span><strong>${Math.round(x.tmax)}° / ${Math.round(x.tmin)}°</strong>Lluvia ${x.prob??'–'}% · ${Math.round(x.wind)} km/h<br><em style="color:${m[1]}">Terreno ${m[0].toLowerCase()}</em>${lim?`<br>Sal antes de ${lim.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}`:''}</div>`}).join('');
   }catch(e){r._wx='<div class="wd" style="grid-column:1/-1">Previsión no disponible</div>'}
   if(current===r){const w=$('#wx');if(w)w.innerHTML=r._wx}
 }
@@ -1070,7 +1090,7 @@ async function ridesFromBlob(name,buf,meta,out){
   out.push({id:meta?'g-'+meta.id:'f-'+name.replace(/[^\w.-]/g,'_')+'-'+pts.length,name:meta?meta.name:name.replace(/\.(fit|gpx)$/i,'').split('/').pop(),date:meta?meta.date:null,dist,pts:sp});
 }
 async function saveRides(list){for(const r of list){if(!rides.some(x=>x.id===r.id)){rides.push(r);try{await IDB.put(r)}catch(e){}}}rebuildGrid();afterRides()}
-function afterRides(){rides.forEach(rd=>{rd._bb=null;rd._cells=null;rd._rs=null;rd._cl=null});renderGsum();renderRides();renderList();if(current)renderDetail();if(ridesShown)drawRides()}
+function afterRides(){fitCache=null;if($('#v-inicio')&&$('#v-inicio').classList.contains('on'))setTimeout(renderHome,0);rides.forEach(rd=>{rd._bb=null;rd._cells=null;rd._rs=null;rd._cl=null});renderGsum();renderRides();renderList();if(current)renderDetail();if(ridesShown)drawRides()}
 const b64u=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function loadEnc(pw,quiet){
   const st=$('#gstat');if(!quiet)busy(st,'Cargando tus salidas de Garmin…');
@@ -1372,7 +1392,7 @@ async function enableGoogle(key,quiet){
 
 /* ================= Navegación simplificada ================= */
 let xmode='cat',catLoaded=false,wkData=null,catResults=null,zonaResults=[];
-function updCmpBar(v){const n=cmp.size,cur=v||($('.view.on')||{id:''}).id.slice(2);$('#cmpbar').hidden=!n||cur==='comparar'||cur==='salida'||cur==='garmin'||cur==='ayuda'}
+function updCmpBar(v){const n=cmp.size,cur=v||($('.view.on')||{id:''}).id.slice(2);$('#cmpbar').hidden=!n||cur==='comparar'||cur==='salida'||cur==='garmin'||cur==='ayuda'||cur==='inicio'}
 function setX(m){
   xmode=m;$$('#xseg button').forEach(b=>b.classList.toggle('on',b.dataset.x===m));
   $('#xcat').hidden=m!=='cat';$('#xzona').hidden=m!=='zona';$('#xres').hidden=m==='wk'||m==='gen';$('#xwk').hidden=m!=='wk';$('#xgen').hidden=m!=='gen';
@@ -1529,6 +1549,82 @@ function renderGen(){
       ${surfBar(r.surf)}<div class="sl gfit">${ok(Math.abs(st.dist/1000-o.km)/o.km<0.1,'distancia '+Math.round(st.dist/1000)+'/'+o.km+' km')}${o.up?ok(Math.abs(st.up-o.up)/Math.max(200,o.up)<0.2,'desnivel '+m0(st.up)+'/'+o.up+' m'):''}${o.smax?ok(st.slope*100<=o.smax,'pendiente máx. '+Math.round(st.slope*100)+'%'):''}${ok(g.viable,g.viable?'viable en bici':'revisar tramos')}${ok(g.via.priv<1,g.via.priv<1?'sin tramos privados':m0(g.via.priv)+' m con acceso restringido')}${ok(g.via.main<200,g.via.main<200?'sin carreteras principales':m0(g.via.main)+' m por carretera principal')}${ok(g.rep<0.15,Math.round(g.rep*100)+'% repetido')}${surfTxt(r.surf)?'<em>'+esc(surfTxt(r.surf))+'</em>':''}${'<em>'+g.cl+' subidas</em>'}</div></li>`}).join('');
 }
 
+/* ================= Forma y fatiga ================= */
+function rideLoad(rd){const m=rd.m||{};if(m.activityTrainingLoad)return m.activityTrainingLoad;const s=rStats(rd);const h=(s.moving||s.total||0)/3600;if(!h)return 0;
+  const IF=s.hrAvg?Math.min(1.15,s.hrAvg/(0.9*hrRef())):0.72;return h*100*IF*IF}
+let fitCache=null;
+function fitness(){
+  if(fitCache&&fitCache.v===gridVer)return fitCache;const byDay={};
+  rides.forEach(r=>{const d=dOf(r);if(!d)return;const k=dkey(d);byDay[k]=(byDay[k]||0)+rideLoad(r)});
+  const keys=Object.keys(byDay).sort();const out=[];if(!keys.length)return fitCache={v:gridVer,days:[]};
+  let ctl=0,atl=0;const d=new Date(keys[0]+'T12:00'),end=new Date();end.setHours(12,0,0,0);
+  for(;d<=end;d.setDate(d.getDate()+1)){const k=dkey(d),l=byDay[k]||0;const tsb=ctl-atl;ctl+=(l-ctl)/42;atl+=(l-atl)/7;out.push({k,l,ctl,atl,tsb})}
+  return fitCache={v:gridVer,days:out};
+}
+function formState(){const F=fitness().days;if(!F.length)return null;const t=F.at(-1);const tsb=t.ctl-t.atl;
+  const s=tsb>10?['Fresco','#4d9bff','Descansado: buen momento para una ruta exigente.']:tsb>=-10?['En forma','#3fd48a','Carga equilibrada.']:tsb>=-25?['Cargado','#ffd23f','Llevas carga: mejor una ruta normal o suave.']:['Sobrecarga','#ff5252','Mucha fatiga acumulada: toca descanso o una salida suave.'];
+  return {ctl:t.ctl,atl:t.atl,tsb,lab:s[0],col:s[1],tip:s[2]}}
+
+/* ================= Inicio ================= */
+let hDay=0,hTime=180,hLvl='normal',hWxHome=null;
+function greet(){const h=new Date().getHours();return h<6?'Buenas noches':h<14?'Buenos días':h<21?'Buenas tardes':'Buenas noches'}
+function dayLabel(i){const d=new Date();d.setDate(d.getDate()+i);return i===0?'Hoy':i===1?'Mañana':d.toLocaleDateString('es-ES',{weekday:'long'})}
+function wxIcon(c){return c===0?'☀︎':c<=2?'⛅︎':c===3?'☁︎':c<=48?'≋':c<=67||(c>=80&&c<=82)?'☂︎':c<=77||c===85||c===86?'❄︎':'⚡︎'}
+function mudOf(mm){return mm<2?['Seco','#3fd48a']:mm<10?['Húmedo','#ffd23f']:['Barro','#ff8a3d']}
+async function wxMulti(pts,days){
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(p=>p[0].toFixed(3)).join(',')}&longitude=${pts.map(p=>p[1].toFixed(3)).join(',')}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,sunset&past_days=3&forecast_days=${days||5}&timezone=Europe%2FMadrid`;
+  const r=await fetch(u);if(!r.ok)throw new Error('previsión '+r.status);const j=await r.json();return Array.isArray(j)?j:[j];
+}
+function dayWx(w,i){const d=w.daily,k=3+i;const past=d.precipitation_sum.slice(Math.max(0,k-3),k).reduce((a,b)=>a+(b||0),0);
+  return {code:d.weather_code[k],tmax:d.temperature_2m_max[k],tmin:d.temperature_2m_min[k],rain:d.precipitation_sum[k]||0,prob:d.precipitation_probability_max[k],wind:d.wind_speed_10m_max[k],sunset:d.sunset[k],past,mud:past+(d.precipitation_sum[k]||0)*0.5}}
+function renderHome(){
+  const box=$('#hbox');if(!box)return;const name=(LS.get('rmtb_name','')||'').trim();
+  const now=new Date(),w0=weekStart(now),wk=rides.filter(r=>{const d=dOf(r);return d&&d>=w0});
+  const S=wk.map(rStats),kmW=S.reduce((a,s)=>a+(s.dist||0),0)/1000,upW=S.reduce((a,s)=>a+(s.up||0),0),hW=S.reduce((a,s)=>a+(s.moving||s.total||0),0)/3600;
+  let avg=0;{const a=new Date(w0);a.setDate(a.getDate()-56);const L2=rides.filter(r=>{const d=dOf(r);return d&&d>=a&&d<w0});avg=L2.reduce((x,r)=>x+rStats(r).dist,0)/1000/8}
+  const fs=formState();
+  const chips=(id,arr,cur)=>`<div class="chipsel" id="${id}">${arr.map(([v,l])=>`<button type="button" data-v="${v}" class="${String(v)===String(cur)?'on':''}">${l}</button>`).join('')}</div>`;
+  box.innerHTML=`<div class="hello"><span>${greet()}${name?', '+esc(name):''}</span><b>¿Dónde rodamos?</b></div>
+    ${rides.length?`<div class="wkcard"><div><span>Esta semana</span><b>${nf0.format(kmW)}<small> km</small></b><i>${wk.length} salida${wk.length===1?'':'s'} · +${m0(upW)} m · ${nf1.format(hW)} h</i>
+      <div class="bar"><i style="width:${Math.min(100,avg?kmW/avg*100:0)}%"></i></div><i>Media semanal: ${nf0.format(avg)} km</i></div>
+      ${fs?`<div class="fs" style="--c:${fs.col}"><span>Tu forma</span><b>${fs.lab}</b><i>${fs.tip}</i></div>`:''}</div>`:''}
+    <div class="sec">Planear una salida</div>
+    ${chips('hDay',[0,1,2,3,4].map(i=>[i,dayLabel(i)]),hDay)}
+    ${chips('hTime',[[90,'1 h 30'],[120,'2 h'],[180,'3 h'],[240,'4 h'],[330,'5 h o más']],hTime)}
+    ${chips('hLvl',[['suave','Suave'],['normal','Normal'],['exigente','Exigente']],hLvl)}
+    <div id="hRec"><p class="status busy">Buscando las mejores rutas…</p></div>
+    <div class="sec">Tiempo en tu zona</div><div id="hWx" class="wx"></div>`;
+  recommend();homeWx();
+}
+async function homeWx(){
+  const p=home?[home.lat,home.lng]:[map.getCenter().lat,map.getCenter().lng];
+  try{if(!hWxHome)hWxHome=(await wxMulti([p],5))[0];const W=hWxHome;
+    $('#hWx').innerHTML=[0,1,2,3].map(i=>{const x=dayWx(W,i),m=mudOf(x.mud);return `<div class="wd"><b>${esc(dayLabel(i))}</b><span class="wi">${wxIcon(x.code)}</span><strong>${Math.round(x.tmax)}° / ${Math.round(x.tmin)}°</strong>Lluvia ${x.prob??'–'}%<br><em style="color:${m[1]}">${m[0]}</em></div>`}).join('')}
+  catch(e){$('#hWx').innerHTML='<div class="wd" style="grid-column:1/-1">Previsión no disponible</div>'}
+}
+let recSeq=0;
+async function recommend(){
+  const seq=++recSeq,box=$('#hRec');if(!box)return;
+  if(!catResults){box.innerHTML='<p class="status busy">Cargando el catálogo…</p>';return}
+  const pool=[...catResults,...saved.filter(r=>r.want&&!catResults.some(c=>c.id===r.id))].filter(r=>!r.q||r.q.ok);
+  const T=hTime,fs=formState();const H=home?[home.lat,home.lng]:null;
+  const pre=pool.map(r=>{const st=getSt(r);if(!st.ele)return null;const t=tEst(st)*60;const drive=r.drive?r.drive.min:(H?hav(H,startOf(r))/1000*1.35/55*60:30);
+      if(t>T*1.2||t<T*0.55)return null;let sc=Math.abs(t-T)/T;const upk=st.up/(st.dist/1000);const lv=r.d.lvl||2;
+      if(hLvl==='suave')sc+=(lv>1?0.5:0)+Math.max(0,upk-20)/40;else if(hLvl==='exigente')sc+=(lv<3?0.35:0)+Math.max(0,25-upk)/40;else sc+=lv===2?0:0.2;
+      if(fs&&fs.tsb<-25&&hLvl!=='suave')sc+=lv>=3?0.4:0;
+      const d=doneOf(r);if(d)sc+=d.s==='done'?0.6:d.s==='part'?0.2:-0.1;sc+=drive/300;return {r,st,t,drive,sc,d}}).filter(Boolean).sort((a,b)=>a.sc-b.sc).slice(0,12);
+  if(!pre.length){box.innerHTML='<p class="empty">No hay rutas del catálogo que encajen con ese tiempo. Prueba con otra duración o crea una a medida en Rutas → Crear.</p>';return}
+  try{const W=await wxMulti(pre.map(x=>centerOf(x.r)),5);if(seq!==recSeq)return;pre.forEach((x,i)=>{const w=dayWx(W[i],hDay);x.w=w;if(w.prob>60)x.sc+=0.6;else if(w.prob>35)x.sc+=0.25;const path=(x.r.surf&&x.r.surf.path)||0.4;if(w.mud>10)x.sc+=0.5*path;else if(w.mud>3)x.sc+=0.2*path;if(w.wind>45)x.sc+=0.3})}catch(e){}
+  pre.sort((a,b)=>a.sc-b.sc);const top=pre.slice(0,3);
+  box.innerHTML=`<ul class="cards">${top.map((x,i)=>{const r=x.r,w=x.w,m=w?mudOf(w.mud):null;
+    let late='';if(w&&w.sunset){const ss=new Date(w.sunset),lim=new Date(ss.getTime()-(x.t+x.drive+15)*60000);late=`Sal antes de las ${lim.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} (atardece ${ss.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})})`}
+    const why=[x.d&&x.d.s==='new'?'Nueva para ti':x.d&&x.d.s==='part'?'La has hecho en parte':x.d&&x.d.s==='done'?'Ya la conoces':'',
+      w?`${wxIcon(w.code)} ${Math.round(w.tmax)}° · lluvia ${w.prob??'–'}%`:'',m?`terreno ${m[0].toLowerCase()}`:'',`${Math.round(x.drive)} min en coche`].filter(Boolean).join(' · ');
+    return `<li class="card rec" data-rid="${esc(r.id)}" tabindex="0"><div class="ch"><span class="num" style="--c:${['#c8f53c','#4d9bff','#ffa53f'][i]}">${i+1}</span><div class="tt"><b>${esc(r.name)}</b><small>${esc(r.town?'Salida en '+r.town:r.source)}</small></div><span></span></div>${spark(r,['#c8f53c','#4d9bff','#ffa53f'][i])}
+      <div class="kpis"><span><b>${km(x.st.dist)}</b> km</span><span><b>+${m0(x.st.up)}</b> m</span><span><b>${hm(x.t/60)}</b></span><span class="dif" style="--d:${LVC[r.d.lvl||0]}">${r.d.lvl?LV[r.d.lvl]:''}</span>${qTag(r)}</div>
+      <div class="sl" style="margin-top:6px">${esc(why)}</div>${late?`<div class="sl">${esc(late)}</div>`:''}</li>`}).join('')}</ul>`;
+}
+
 /* ================= Panel / vistas ================= */
 let prevView='explorar';
 function showView(v){
@@ -1539,6 +1635,7 @@ function showView(v){
   $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===nav));
   if(v==='webs'){renderLinks();ensurePlace()}
   if(v==='comparar')renderCmp();
+  if(v==='inicio')renderHome();
   updCmpBar(v);
   if(typeof syncRidesLayer==='function')syncRidesLayer(v);
   if(v!=='salida'&&typeof stopReplay==='function')stopReplay();
@@ -1679,6 +1776,7 @@ $('#sdet').addEventListener('click',async e=>{const b=e.target.closest('button')
   if(b.id==='rdl'){if(!hasEle(r)){b.textContent='Preparando altitudes…';try{await addElevation(r)}catch(err){}}download(fname(curRide.name,'.gpx'),toGPX(r),'application/gpx+xml');b.textContent='Descargado ✓'}
   else if(b.id==='rroute')select(r)});
 const roR=new ResizeObserver(()=>{if(curRide&&$('#v-salida').classList.contains('on'))drawRideCharts()});roR.observe($('#panel'));
+$('#uname').value=LS.get('rmtb_name','')||'';$('#uname').addEventListener('input',()=>LS.set('rmtb_name',$('#uname').value.trim()));
 $('#pv').value=pace.v;$('#pu').value=pace.u;
 ['pv','pu'].forEach(id=>$('#'+id).addEventListener('input',()=>{const v=parseFloat($('#pv').value),u=parseFloat($('#pu').value);if(v>=5&&v<=40)pace.v=v;if(u>=200&&u<=2000)pace.u=u;LS.set('rmtb_pace',pace);renderList();renderMis();renderCmp();if(current)renderDetail()}));
 $('#gmkey').value=LS.get('rmtb_gmkey','')||'';
@@ -1703,7 +1801,9 @@ $('#cmpbar').addEventListener('click',()=>showView('comparar'));
 $('#x3d').addEventListener('click',close3d);
 $('#fly3d').addEventListener('click',fly3d);
 $('#b3d').addEventListener('click',()=>{if(!m3)return;m3base=m3base==='sat'?'topo':'sat';m3.setLayoutProperty('sat','visibility',m3base==='sat'?'visible':'none');m3.setLayoutProperty('topo','visibility',m3base==='topo'?'visible':'none');$('#b3d').textContent=m3base==='sat'?'Mapa topográfico':'Satélite'});
-renderMis();renderCmp();setX('cat');
+$('#hbox').addEventListener('click',e=>{const c=e.target.closest('.chipsel button');if(c){const id=c.parentElement.id,v=c.dataset.v;if(id==='hDay')hDay=+v;else if(id==='hTime')hTime=+v;else hLvl=v;c.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===c));recommend();return}
+  const r=e.target.closest('[data-rid]');if(r){const x=(catResults||[]).concat(saved).find(z=>z.id===r.dataset.rid);if(x)select(x)}});
+renderMis();renderCmp();setX('cat');showView('inicio');
 /* Diagnóstico de conexión */
 let offClosed=false;const showOffline=()=>{if(!offClosed)$('#offline').hidden=false};
 $('#offline').addEventListener('click',()=>{offClosed=true;$('#offline').hidden=true});
