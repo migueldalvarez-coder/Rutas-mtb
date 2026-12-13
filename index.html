@@ -34,6 +34,8 @@ a{color:var(--ac)}
 .hopts{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.hopts .gh{width:100%;text-align:left}
 .inst .ib,#instset .ib{position:relative;display:grid;gap:6px;background:linear-gradient(135deg,rgba(200,245,60,.14),rgba(200,245,60,.04));border:1px solid rgba(200,245,60,.35);border-radius:16px;padding:12px 40px 12px 14px;margin:0 0 12px;font-size:13.5px}#instset .ib{padding-right:14px}.ib b{font-size:15px}.ib .pri{justify-self:start}.ib .x{position:absolute;top:6px;right:6px;background:none;border:0;color:var(--mu);font-size:16px;min-height:32px;width:32px}
 .qrrow{display:flex;gap:14px;align-items:center;margin:6px 0}.qrrow img{border-radius:12px;background:#fff;flex:none}
+.wow{margin:6px 0 4px;font-size:13px;line-height:1.45;color:var(--tx)}.wow b{color:#c8f53c}
+.wowpin{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:#0b0f0d;border:2px solid var(--c);box-shadow:0 2px 6px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
@@ -174,7 +176,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
         <div class="row"><button id="gHome" class="gh" type="button">Mi casa</button><button id="gCenter" class="gh" type="button">Centro del mapa</button><button id="gPick" class="gh" type="button">Tocar en el mapa</button></div>
         <div class="grid2">
           <label>Tipo<select id="gLoop"><option value="loop">Circular</option><option value="line">Hasta otro punto</option></select></label>
-          <label>Terreno<select id="gTer"><option value="sendero">Más sendero</option><option value="mixto" selected>Mixto</option><option value="pista">Más pista</option></select></label>
+          <label>Terreno<select id="gTer"><option value="sendero" selected>Más sendero</option><option value="mixto">Mixto</option><option value="pista">Más pista</option></select></label>
           <label>Objetivo<select id="gObj"><option value="km">Por distancia</option><option value="t">Por tiempo</option></select></label>
           <label id="gKL">Distancia: <b id="gKmv">40</b> km<input id="gKm" type="range" min="10" max="120" step="5" value="40"></label>
           <label id="gTL" hidden>Tiempo: <b id="gTv">3 h</b><input id="gT" type="range" min="1" max="8" step="0.25" value="3"></label>
@@ -182,8 +184,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
           <label>Pendiente máxima<select id="gSmax"><option value="0">Sin límite</option><option value="12">12 %</option><option value="15" selected>15 %</option><option value="20">20 %</option><option value="25">25 %</option></select></label>
           <label>Subidas<select id="gCl"><option value="any">Me da igual</option><option value="una">Una subida principal</option><option value="varias">Varias subidas</option></select></label>
           <label>Caminos<select id="gKnow"><option value="any">Me da igual</option><option value="known">Los que ya conozco</option><option value="new">Descubrir nuevos</option></select></label>
-          <label>Viento<select id="gWind"><option value="off">No tenerlo en cuenta</option><option value="0" selected>Hoy</option><option value="1">Mañana</option><option value="2">Pasado mañana</option></select></label>
-          <label>Hora de salida<input id="gHour" type="time" value="10:00"></label>
+          <label>Sorpresa<select id="gWow"><option value="alta" selected>Busca senderos y rincones</option><option value="media">Algo de sorpresa</option><option value="no">Lo más directo</option></select></label>
         </div>
         <p id="gTHint" class="mu" style="font-size:12px;margin:2px 0 0" hidden></p>
         <div class="row" style="align-items:center"><button id="gNogo" class="gh" type="button">Marcar zona a evitar</button><select id="gNogoR" style="width:auto"><option value="300">300 m</option><option value="600" selected>600 m</option><option value="1200">1,2 km</option><option value="2500">2,5 km</option></select><button id="gNogoClr" class="gh" type="button" hidden>Borrar zonas</button></div>
@@ -1519,9 +1520,10 @@ async function brouter1(pts,profile,q,ng){
   const r=await fetch(u);if(!r.ok)throw new Error('BRouter '+r.status+': '+(await r.text()).slice(0,120));const j=await r.json();const f=j.features[0];
   const c=f.geometry.coordinates.map(x=>[x[1],x[0],x[2]!=null?x[2]:null]);const P=f.properties||{};
   const sf={path:0,track:0,road:0,unk:0};const M=P.messages||[];
-  const via={priv:0,steps:0,main:0,hard:0};
+  const via={priv:0,steps:0,main:0,hard:0,st:0};
   if(M.length>1){const H=M[0],iD=H.indexOf('Distance'),iW=H.indexOf('WayTags');for(let i=1;i<M.length;i++){const d=+M[i][iD]||0,t={};String(M[i][iW]||'').split(' ').forEach(kv=>{const k=kv.indexOf('=');if(k>0)t[kv.slice(0,k)]=kv.slice(k+1)});sf[surfClass(t)]+=d;
-    if(/^(private|no)$/.test(t.access||'')||/^(no|dismount)$/.test(t.bicycle||''))via.priv+=d;if(t.highway==='steps')via.steps+=d;if(/^(motorway|trunk|primary)/.test(t.highway||''))via.main+=d;if(/^[4-6]/.test(t['mtb:scale']||'')||/^(alpine|demanding_alpine|difficult_alpine)/.test(t.sac_scale||''))via.hard+=d}}
+    if(/^(private|no)$/.test(t.access||'')||/^(no|dismount)$/.test(t.bicycle||''))via.priv+=d;if(t.highway==='steps')via.steps+=d;if(/^(motorway|trunk|primary)/.test(t.highway||''))via.main+=d;if(/^[4-6]/.test(t['mtb:scale']||'')||/^(alpine|demanding_alpine|difficult_alpine)/.test(t.sac_scale||''))via.hard+=d;
+    if(/^(path|bridleway)$/.test(t.highway||'')&&!/^(asphalt|paved|concrete|paving_stones)$/.test(t.surface||'')&&!/^[4-6]/.test(t['mtb:scale']||'')||/^[1-3]/.test(t['mtb:scale']||'')||/^(narrow|single)/.test(t.width_class||''))via.st+=d}}
   const tot=sf.path+sf.track+sf.road+sf.unk;
   return {pts:c,via,profile,len:+P['track-length']||segLen(c),asc:+P['filtered ascend']||null,surf:tot?Object.fromEntries(Object.entries(sf).map(([k,v])=>[k,v/tot])):null};
 }
@@ -1538,7 +1540,7 @@ function removeSpurs(pts){let P=pts;
   for(let g=0;g<12;g++){const S=sampleP(P,25);let cut=null;
     for(let i=0;i<S.length&&!cut;i++)for(let j=i+3;j<S.length;j++){const arc=S[j].d-S[i].d;if(arc>10000)break;if(arc<80||hav(S[i].p,S[j].p)>25)continue;
       let ok=0,n=0;for(let t=i+1;t<j;t++){n++;const u=idxByD(S,S[i].d+S[j].d-S[t].d);if(hav(S[t].p,S[u].p)<35)ok++}
-      if(n&&ok/n>=0.8){cut=[S[i].k,S[j].k];break}}
+      if(n&&ok/n>=0.8&&arc<0.45*S[S.length-1].d){cut=[S[i].k,S[j].k];break}}
     if(!cut)break;P=P.slice(0,cut[0]+1).concat(P.slice(cut[1]+1))}
   return P}
 function overlapInfo(pts,o0){const S=sampleP(pts,40),g=new Map(),key=p=>Math.floor(p[0]/0.0003)+','+Math.floor(p[1]/0.0004);
@@ -1559,28 +1561,48 @@ async function repairLoop(c,o,G0){
   const via={};for(const x in c.via)via[x]=c.via[x]*f+(t.via[x]||0);
   const surf=c.surf&&t.surf?Object.fromEntries(Object.keys(c.surf).map(x=>[x,(c.surf[x]*hl+(t.surf[x]||0)*tl)/(hl+tl)])):c.surf;
   return {pts:head.concat(t.pts.slice(1)),via,surf,profile:c.profile,wp:c.wp,q:c.q,sk:c.sk,fixed:true}}
+/* --- Rincones que merecen la pena: cimas, miradores, cascadas, ermitas, cuevas y zonas de sendero --- */
+const WOWT={peak:['Cima',.25],viewpoint:['Mirador',.25],waterfall:['Cascada',.3],cave:['Cueva',.15],chapel:['Ermita',.12],ruins:['Ruinas',.12],castle:['Castillo',.15],spring:['Fuente',.05],sendero:['Zona de senderos',.3],gorge:['Foz',.3]};
+async function wowScan(o0,R){
+  const r=Math.min(45000,Math.round(R*1.25)),a=`(around:${r},${o0[0].toFixed(5)},${o0[1].toFixed(5)})`;
+  const q=`[out:json][timeout:40];(node["natural"="peak"]["name"]${a};node["tourism"="viewpoint"]${a};node["waterway"="waterfall"]${a};node["natural"="cave_entrance"]["name"]${a};node["historic"~"ruins|castle"]["name"]${a};nwr["building"="chapel"]["name"]${a};nwr["amenity"="place_of_worship"]["name"~"[Ee]rmita|[Bb]asílica|[Ss]antuario"]${a};nwr["natural"="gorge"]${a};node["natural"="spring"]["name"]${a};way["highway"="path"]["mtb:scale"~"^[1-3]"]${a};way["highway"="path"]["bicycle"~"yes|designated"]["surface"!~"asphalt|paved|concrete"]${a};);out center tags 1500;`;
+  let J;try{J=await overpass(q)}catch(e){return []}
+  const H=[],ST=[];
+  for(const e of J.elements||[]){const la=e.lat||e.center&&e.center.lat,lo=e.lon||e.center&&e.center.lon;if(la==null)continue;const t=e.tags||{};
+    if(t.highway==='path'){ST.push([la,lo]);continue}
+    const k=t.natural==='peak'?'peak':t.tourism==='viewpoint'?'viewpoint':t.waterway==='waterfall'?'waterfall':t.natural==='cave_entrance'?'cave':t.natural==='gorge'?'gorge':t.natural==='spring'?'spring':/ruins/.test(t.historic||'')?'ruins':t.historic==='castle'?'castle':'chapel';
+    H.push({p:[la,lo],k,n:t.name||WOWT[k][0],w:WOWT[k][1]*(k==='peak'&&+t.ele>800?1.3:1)})}
+  // agrupa los tramos de sendero en zonas (celdas de ~1,5 km) y se queda con las más densas
+  const g=new Map();ST.forEach(p=>{const k=Math.round(p[0]/0.0135)+','+Math.round(p[1]/0.018);if(!g.has(k))g.set(k,[]);g.get(k).push(p)});
+  [...g.values()].filter(v=>v.length>=3).sort((a,b)=>b.length-a.length).slice(0,25).forEach(v=>{const c=v.reduce((s,p)=>[s[0]+p[0],s[1]+p[1]],[0,0]).map(x=>x/v.length);H.push({p:c,k:'sendero',n:'Zona de senderos',w:WOWT.sendero[1]*Math.min(2,v.length/6)})});
+  // sin duplicados muy cercanos
+  const out=[];H.sort((a,b)=>b.w-a.w).forEach(h=>{if(out.every(x=>hav(x.p,h.p)>500))out.push(h)});return out.slice(0,80)}
+function wowSnap(T,ix,W,R){return ix.map(i=>{const p=T.pts[i];let best=null,bd=Math.max(900,R*0.18);for(const h of W){const d=hav(p,h.p);if(d<bd&&h.k!=='spring'){bd=d;best=h}}return best})}
+function wowHits(pts,W){const S=sampleP(pts,120),hit=[];for(const h of W){const near=h.k==='sendero'?350:h.k==='peak'||h.k==='viewpoint'?250:150;if(S.some(s=>hav(s.p,h.p)<near))hit.push(h)}return hit}
 /* --- Motor del generador: relieve → esqueletos → rutas reales → calibrado → afinado --- */
 const GP={sendero:{p:'mtb',q:{MTB_factor:2}},mixto:{p:'mtb',q:{MTB_factor:1}},pista:{p:'trekking',q:{}}};
 const med=a=>{const s=a.filter(x=>isFinite(x)).sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:NaN};
 async function terrainScan(o0,Rmax){
   const B=24,RF=[.3,.5,.7,.9,1.1],pts=[o0];for(let i=0;i<B;i++)for(const f of RF)pts.push(destPt(o0,i*360/B,Rmax*f));
   let ele=null;try{ele=[];for(let i=0;i<pts.length;i+=100){const c=pts.slice(i,i+100);const r=await fetch('https://api.open-meteo.com/v1/elevation?latitude='+c.map(p=>p[0].toFixed(5)).join(',')+'&longitude='+c.map(p=>p[1].toFixed(5)).join(','));if(!r.ok)throw 0;ele.push(...(await r.json()).elevation)}}catch(e){ele=null}
-  return {pts,ele:ele||pts.map(()=>0),hasE:!!ele,B,RF,at:(b,r)=>1+(((b%B)+B)%B)*RF.length+r};
+  return {pts,R:Rmax,ele:ele||pts.map(()=>0),hasE:!!ele,B,RF,at:(b,r)=>1+(((b%B)+B)%B)*RF.length+r};
 }
 function skeletons(T){const out=[],n=T.RF.length;
   for(let b=0;b<T.B;b++)for(const sp of [2,3,4]){
     for(let r1=0;r1<n;r1++)for(let r2=0;r2<n;r2++){out.push([T.at(b,r1),T.at(b+sp,r2)]);for(let r3=0;r3<n;r3++)out.push([T.at(b,r1),T.at(b+sp,r2),T.at(b+2*sp,r3)])}}
   return out}
 function skEval(T,ix,o,M){
+  const snap=o.W&&o.W.length&&o.wow!=='no'?wowSnap(T,ix,o.W,T.R):null;
   if(o.nogo.length&&ix.some(i=>o.nogo.some(z=>hav(T.pts[i],[z.lat,z.lng])<z.r+250)))return {ix,s:1e9,key:ix.join('-'),dir:0,P:[],G:0,L:1};
-  const P=[T.pts[0],...ix.map(i=>T.pts[i]),T.pts[0]],E=[T.ele[0],...ix.map(i=>T.ele[i]),T.ele[0]];
+  const P=[T.pts[0],...ix.map((i,q)=>snap&&snap[q]?snap[q].p:T.pts[i]),T.pts[0]],E=[T.ele[0],...ix.map(i=>T.ele[i]),T.ele[0]];
   let L=0,G=0,pk=0;for(let i=1;i<P.length;i++){L+=hav(P[i-1],P[i]);const d=E[i]-E[i-1];if(d>0)G+=d}
   for(let i=1;i<E.length-1;i++)if(E[i]-Math.min(E[i-1],E[i+1])>40&&E[i]>=E[i-1]&&E[i]>=E[i+1])pk++;
   const dist=L*M.f,up=M.a*G+M.b*dist/1000;
   let s=Math.abs(dist/1000-o.km)/o.km*3;if(o.up)s+=Math.abs(up-o.up)/Math.max(200,o.up)*2;
   if(T.hasE&&o.cl==='una'&&pk!==1)s+=.5;if(T.hasE&&o.cl==='varias'&&pk<2)s+=.5;
+  if(snap){const u=new Set();snap.forEach(h=>{if(h&&!u.has(h)){u.add(h);s-=h.w*(o.wow==='alta'?1:.5)}})}
   const cx=P.slice(1,-1).reduce((a,p)=>[a[0]+p[0],a[1]+p[1]],[0,0]).map(v=>v/(P.length-2));
-  return {ix,P,G,L,s,dir:brgD(T.pts[0],cx),key:ix.join('-')}}
+  return {ix,P,G,L,s,dir:brgD(T.pts[0],cx),key:P.slice(1,-1).map(p=>p[0].toFixed(3)+p[1].toFixed(3)).join('-')}}
 function pickDiverse(list,k,used){const out=[];for(const c of list){if(used.has(c.key))continue;if(out.every(x=>Math.abs(((x.dir-c.dir+540)%360)-180)>=40)){out.push(c);used.add(c.key)}if(out.length===k)break}return out}
 function genChecks(c,o){
   const st=c.st,C=(c.cl||[]).filter(x=>x.gain>=60),tot=C.reduce((a,x)=>a+x.gain,0),big=C.length?Math.max(...C.map(x=>x.gain)):0;
@@ -1616,6 +1638,8 @@ function genScore(c,o){
   if(o.smax&&st.slope*100>o.smax)sc+=(st.slope*100-o.smax)/5;
   if(c.surf){if(o.ter==='sendero')sc+=(1-c.surf.path)*1.2;else if(o.ter==='pista')sc+=(1-c.surf.track-c.surf.path*0.5)*1;sc+=c.surf.road*(o.noasf?3:0.8)}
   sc+=c.ov.m/150+(c.via.priv+c.via.steps+c.via.hard)/100+c.via.main/500;
+  c.hl=o.W&&o.W.length?wowHits(c.pts,o.W):[];c.stF=c.via.st/Math.max(1,st.dist);
+  if(o.wow!=='no'){const k=o.wow==='alta'?1:.5;sc-=Math.min(1.5,c.hl.reduce((a,h)=>a+h.w,0))*k+c.stF*1.6*k}
   if(o.t)sc+=Math.abs(tE(st,o)-o.t)/o.t*3-Math.abs(st.dist/1000-o.km)/o.km*3;
   c.kn=o.know!=='any'?knownFrac(c.pts):null;if(c.kn!=null)sc+=(o.know==='known'?1-c.kn:c.kn)*1.5;
   c.ws=windEval(c.pts,o.wind);if(c.ws!=null&&o.wind.spd>=12)sc+=(0.5-c.ws)*Math.min(2,o.wind.spd/15);
@@ -1636,24 +1660,26 @@ function drawNogo(){if(!nogoLayer)nogoLayer=L.layerGroup().addTo(map);nogoLayer.
   $('#gNogoL').textContent=nogo.length?nogo.length+(nogo.length>1?' zonas':' zona')+' a evitar (en rojo en el mapa; tócala para quitarla).':'';$('#gNogoClr').hidden=!nogo.length}
 function saveNogo(){LS.set('rmtb_nogo',nogo);LS.set('rmtb_nogo_at',Date.now());drawNogo();if(typeof syncSoon==='function')syncSoon()}
 async function generate(){
-  const st=$('#gstat2');const o={km:+$('#gKm').value,up:+$('#gUp').value||0,ter:$('#gTer').value,noasf:$('#gNoAsf').checked,smax:+$('#gSmax').value||0,cl:$('#gCl').value,loop:$('#gLoop').value==='loop',know:$('#gKnow').value,nogo:nogo.slice(),t:$('#gObj').value==='t'?+$('#gT').value:0,wind:null,P:ridePace()||pace};
+  const st=$('#gstat2');const o={km:+$('#gKm').value,up:+$('#gUp').value||0,ter:$('#gTer').value,noasf:$('#gNoAsf').checked,smax:+$('#gSmax').value||0,cl:$('#gCl').value,loop:$('#gLoop').value==='loop',know:$('#gKnow').value,nogo:nogo.slice(),t:$('#gObj').value==='t'?+$('#gT').value:0,wind:null,P:ridePace()||pace,wow:$('#gWow').value};
   if(o.t){o.km=Math.max(8,Math.round((o.t-o.up/o.P.u)*o.P.v))}
   if(!genOrigin){say(st,'Elige primero el punto de salida.','warn');return}
   if(!o.loop&&!genDest){say(st,'Toca en el mapa el punto de llegada (botón «Elegir llegada»).','warn');return}
   const run=++genRun,G0=GP[o.ter];$('#gGo').disabled=true;$('#gres').innerHTML='';
   if(o.know!=='any'&&!rides.length)say(st,'Para «'+(o.know==='known'?'Los que ya conozco':'Descubrir nuevos')+'» primero carga tus salidas en la pestaña Salidas. Sigo sin esa preferencia.','warn'),o.know='any';
-  if($('#gWind').value!=='off'){busy(st,'Mirando el viento previsto…');o.wind=await windAt(genOrigin,+$('#gWind').value,$('#gHour').value);if(run!==genRun)return}
+
   const base={...G0.q};if(o.noasf&&G0.p==='mtb')base.smallpaved_factor=-1;
   const cands=[];let n=0,N=0,c_err=null,phase='';
-  const prep=c=>{c.pts=removeSpurs(c.pts);evalDir(c,o);c.ov=overlapInfo(c.pts,o.loop?genOrigin:null);c.rep=c.ov.frac;c.score=genScore(c,o);return c};
-  const work=async(wp,q,sk)=>{try{const c=await brouter(wp,G0.p,q,o.nogo);c.wp=wp;c.q=q;c.sk=sk;prep(c);
+  const prep=c=>{const sp=removeSpurs(c.pts);if(segLen(sp)>0.5*segLen(c.pts))c.pts=sp;evalDir(c,o);c.ov=overlapInfo(c.pts,o.loop?genOrigin:null);c.rep=c.ov.frac;c.score=genScore(c,o);return c};
+  const work=async(wp,q,sk)=>{if(wp.some(p=>!isFinite(p[0])||!isFinite(p[1]))){n++;return}try{const c=await brouter(wp,G0.p,q,o.nogo);c.wp=wp;c.q=q;c.sk=sk;prep(c);
       if(c.ov.m>300&&wp.length>2){N++;try{const f=await repairLoop(c,o,G0);if(f){prep(f);if(f.score<c.score){cands.push(f)}}}catch(e){}n++}
       cands.push(c)}catch(e){c_err=e}n++;if(run===genRun)busy(st,`${phase}: ${n} de ${N}…`)};
   const batch=async jobs=>{N+=jobs.length;for(let i=0;i<jobs.length;i+=3){await Promise.all(jobs.slice(i,i+3).map(j=>work(...j)));if(run!==genRun)return false}return true};
   const M={f:1.3,a:1.4,b:6};
   if(o.loop){
     busy(st,'Analizando el relieve alrededor de la salida…');
-    const T=await terrainScan(genOrigin,o.km*1000/(2*M.f)*0.85);if(run!==genRun)return;
+    const R0=o.km*1000/(2*M.f)*0.85;
+    const [T,W]=await Promise.all([terrainScan(genOrigin,R0),o.wow!=='no'?wowScan(genOrigin,R0):Promise.resolve([])]);if(run!==genRun)return;o.W=W;
+    if(W.length)busy(st,`Encontrados ${W.filter(h=>h.k!=='sendero').length} rincones y ${W.filter(h=>h.k==='sendero').length} zonas de sendero alrededor…`);
     const S=skeletons(T),used=new Set();
     const rank=()=>S.map(ix=>skEval(T,ix,o,M)).sort((a,b)=>a.s-b.s);
     phase='Probando recorridos por caminos reales';
@@ -1674,6 +1700,7 @@ async function generate(){
   // afinado de las 3 mejores: distancia exacta y desnivel
   cands.sort((a,b)=>a.score-b.score);const ref=[];
   for(const c of cands.slice(0,3)){
+    if(!(c.st.dist>2000))continue;
     const tk=o.t?Math.max(8,(o.t-c.st.up/o.P.u)*o.P.v):o.km;const k=tk*1000/c.st.dist;
     if(Math.abs(k-1)>(o.t?0.07:0.05)){const kk=Math.pow(k,0.9);const sc=o.loop?c.wp.map((p,i)=>i===0||i===c.wp.length-1?p:destPt(genOrigin,brgD(genOrigin,p),hav(genOrigin,p)*kk))
       :c.wp.length===3?[c.wp[0],destPt([(c.wp[0][0]+c.wp[2][0])/2,(c.wp[0][1]+c.wp[2][1])/2],brgD([(c.wp[0][0]+c.wp[2][0])/2,(c.wp[0][1]+c.wp[2][1])/2],c.wp[1]),hav([(c.wp[0][0]+c.wp[2][0])/2,(c.wp[0][1]+c.wp[2][1])/2],c.wp[1])*kk*kk),c.wp[2]]:null;
@@ -1687,23 +1714,29 @@ async function generate(){
   const best=[];for(const c of cands){if(best.every(b=>overlapPts(b.pts,c.pts)<0.6))best.push(c);if(best.length===3)break}
   genResults=best.map((c,i)=>{const okAll=c.checks.every(x=>x.ok);const r={id:'gen-'+Date.now().toString(36)+i,name:`Ruta generada ${i+1} · ${km(c.st.dist)} km · +${m0(c.st.up)} m`,source:'Generador · BRouter y OpenStreetMap',kind:'gen',tags:{},surf:c.surf,segs:[c.pts],dem:'SRTM (BRouter)',
     q:{ok:true,checks:{continuo:true,circular:!o.loop||hav(c.pts[0],c.pts.at(-1))<300,longitud:true},tramos:1,hueco_max:0,cierre:Math.round(hav(c.pts[0],c.pts.at(-1))),dif_oficial:null,reparados:0},npts:c.pts.length,
-    gen:{o,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.checks.find(x=>x.k==='v').ok,checks:c.checks,okAll,rev:c.rev}};
+    gen:{o:{...o,W:undefined},hl:(c.hl||[]).filter(h=>h.k!=='spring').map(h=>({k:h.k,n:h.n,p:h.p})),stKm:c.via.st/1000,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.checks.find(x=>x.k==='v').ok,checks:c.checks,okAll,rev:c.rev}};
     r.dist=routeLen(r);r.d=rdiff(r);return r});
   renderGen();
   const b=best[0],bad=b.checks.filter(x=>!x.ok);
   if(!bad.length)say(st,`${genResults.length} propuestas${o.t?' para '+hm(o.t)+' (unos '+o.km+' km a tu ritmo)':''}. La primera cumple todo lo que pediste. Toca una para ver el perfil, verla en 3D o descargar el GPX.`,'ok');
   else{const u=bad.find(x=>x.k==='u'),d=bad.find(x=>x.k==='d');
     say(st,'Desde esta salida no sale ninguna que lo cumpla todo. '+(u?`Lo más cercano al desnivel son ${m0(b.st.up)} m: `+(b.st.up<o.up?'sube la distancia o sal desde un punto más montañoso. ':'baja la distancia o elige «Más pista». '):'')+(d&&!u?'La distancia es la más ajustada que permiten los caminos. ':'')+'Abajo ves qué cumple cada una.','warn')}
-  layerSel.clearLayers();genResults.forEach((r,i)=>L.polyline(r.segs[0].map(p=>[p[0],p[1]]),{color:PAL[i],weight:5,opacity:.9}).bindTooltip(esc(r.name),{sticky:true}).on('click',()=>select(r)).addTo(layerSel));fit(layerSel.getBounds());
+  layerSel.clearLayers();genResults.forEach((r,i)=>L.polyline(r.segs[0].map(p=>[p[0],p[1]]),{color:PAL[i],weight:5,opacity:.9}).bindTooltip(esc(r.name),{sticky:true}).on('click',()=>select(r)).addTo(layerSel));drawWow();fit(layerSel.getBounds());
 }
 let genResults=[];
 function brgD(a,b){const t=Math.PI/180,y=Math.sin((b[1]-a[1])*t)*Math.cos(b[0]*t),x=Math.cos(a[0]*t)*Math.sin(b[0]*t)-Math.sin(a[0]*t)*Math.cos(b[0]*t)*Math.cos((b[1]-a[1])*t);return (Math.atan2(y,x)/t+360)%360}
 function overlapPts(A,B){let h=0,n=0;for(let i=0;i<A.length;i+=Math.max(1,Math.floor(A.length/60))){n++;const p=A[i];if(B.some((q,j)=>j%3===0&&hav(p,q)<60))h++}return n?h/n:0}
+const WOWI={peak:'⛰',viewpoint:'👁',waterfall:'💧',cave:'🕳',chapel:'⛪',ruins:'🏚',castle:'🏰',sendero:'🌲',gorge:'🏞'};
+function wowLine(g){const H=(g.hl||[]).filter(h=>h.k!=='sendero'),z=(g.hl||[]).filter(h=>h.k==='sendero').length;const parts=[];
+  if(g.stKm>=0.5)parts.push(`<b>${km(g.stKm*1000)} km de sendero</b>`);if(z)parts.push(z+(z>1?' zonas':' zona')+' de senderos');
+  H.slice(0,5).forEach(h=>parts.push(WOWI[h.k]+' '+esc(h.n)));if(H.length>5)parts.push('y '+(H.length-5)+' rincones más');
+  return parts.length?`<p class="wow">Te vas a encontrar: ${parts.join(' · ')}</p>`:''}
+function drawWow(){if(!genResults.length)return;genResults.forEach((r,i)=>(r.gen.hl||[]).filter(h=>h.k!=='sendero').forEach(h=>L.marker(h.p,{icon:L.divIcon({className:'',html:`<div class="wowpin" style="--c:${PAL[i]}">${WOWI[h.k]}</div>`,iconSize:[24,24],iconAnchor:[12,12]})}).bindTooltip(esc(h.n)).addTo(layerSel)))}
 function renderGen(){
   $('#gres').innerHTML=genResults.map((r,i)=>{const st=getSt(r),g=r.gen,ok=(v,t)=>`<em class="${v?'y':'n'}">${t}</em>`,nOk=g.checks.filter(x=>x.ok).length;
     return `<li class="card" data-g="${i}" tabindex="0"><div class="ch"><span class="num" style="--c:${PAL[i]}">${i+1}</span><div class="tt"><b>${esc(r.name)}</b><small>${esc(r.source)}</small></div><span class="gbadge ${g.okAll?'y':''}">${g.okAll?'Cumple todo':'Cumple '+nOk+' de '+g.checks.length}</span></div>${spark(r,PAL[i])}
       <div class="kpis"><span><b>${km(st.dist)}</b> km</span><span><b>+${m0(st.up)}</b> m</span><span><b>${hm(tEst(st))}</b></span><span><b>${Math.round(st.slope*100)}%</b> máx</span><span class="dif" style="--d:${LVC[r.d.lvl||0]}">${r.d.lvl?LV[r.d.lvl]:''}</span></div>
-      ${surfBar(r.surf)}<div class="sl gfit">${g.checks.map(x=>ok(x.ok,x.t)).join('')}${surfTxt(r.surf)?'<em>'+esc(surfTxt(r.surf))+'</em>':''}${g.rev?'<em>sentido de la vuelta elegido por '+(g.o.wind&&g.o.wind.spd>=12?'rampas y viento':'rampas')+'</em>':''}</div></li>`}).join('');
+      ${wowLine(g)}${surfBar(r.surf)}<div class="sl gfit">${g.checks.map(x=>ok(x.ok,x.t)).join('')}${surfTxt(r.surf)?'<em>'+esc(surfTxt(r.surf))+'</em>':''}${g.rev?'<em>sentido de la vuelta elegido por '+(g.o.wind&&g.o.wind.spd>=12?'rampas y viento':'rampas')+'</em>':''}</div></li>`}).join('');
 }
 
 /* ================= Forma y fatiga ================= */
