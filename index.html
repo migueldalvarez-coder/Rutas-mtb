@@ -1447,6 +1447,7 @@ async function importAny(files){
 }
 
 /* ================= Vista 3D ================= */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=()=>rej(new Error('no se pudo cargar '+src.split('?')[0]));document.head.appendChild(s)})}
 let m3=null,fly=null,m3base='sat';
 function loadCss(href){return new Promise(res=>{const l=document.createElement('link');l.rel='stylesheet';l.href=href;l.onload=res;l.onerror=res;document.head.appendChild(l)})}
 async function open3d(pts,name,stats){
@@ -1454,6 +1455,7 @@ async function open3d(pts,name,stats){
   try{if(!window.maplibregl){await loadCss('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css');await loadScript('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js')}}
   catch(e){$('#p3d').textContent='No se pudo cargar el visor 3D.';return}
   if(m3){m3.remove();m3=null}
+  const tc=document.createElement('canvas');if(!(tc.getContext('webgl2')||tc.getContext('webgl'))){$('#p3d').textContent='Este navegador no permite mapas 3D (WebGL desactivado).';return}
   const coords=pts.map(p=>[p[1],p[0]]);
   const E='https://server.arcgisonline.com/ArcGIS/rest/services/';
   m3=new maplibregl.Map({container:'map3d',attributionControl:{compact:true},maxPitch:85,
@@ -1474,6 +1476,7 @@ async function open3d(pts,name,stats){
      terrain:{source:'dem',exaggeration:1.5}},
     bounds:coords.reduce((b,c)=>b.extend(c),new maplibregl.LngLatBounds(coords[0],coords[0])),fitBoundsOptions:{padding:60},pitch:60,bearing:-20});
   m3.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+  let demErr=0;m3.on('error',e=>{const src=e&&e.sourceId;if(src==='dem'||src==='dem2'){if(++demErr===3){try{m3.setTerrain(null);m3.setLayoutProperty('hs','visibility','none')}catch(x){}const p=$('#p3d');if(p)p.textContent='No llega el relieve: te muestro la ruta en plano.'}}});
   m3.on('load',()=>{const p=$('#p3d');if(p)p.textContent='Arrastra para girar · dos dedos para inclinar';m3.easeTo({pitch:62,bearing:-25,duration:1500})});
   m3._pts=pts;
 }
