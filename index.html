@@ -165,6 +165,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
       <div class="qc qs" id="qShort" hidden></div>
       <div class="qgo"><button id="gGo" class="pri" type="button">Crear rutas</button><button id="qWow" class="gh" type="button">✨ Sorpréndeme</button></div>
       <p id="gstat2" class="status"></p>
+      <button id="gAll" class="gh" type="button" hidden style="min-height:34px;padding:4px 12px;font-size:13px;margin:2px 0 6px">Ver las 3 en el mapa</button>
       <ul id="gres" class="gcards"></ul>
       <p id="gLearn" class="mu" style="font-size:12.5px;margin:4px 2px"></p>
       <details id="qMore" class="adv"><summary>Más opciones</summary>
@@ -1806,7 +1807,7 @@ async function generate(opts){
   if(!bad.length)say(st,`${genResults.length} propuestas${o.t?' para '+hm(o.t)+' (unos '+o.km+' km a tu ritmo)':''}. ${opts.similar?' La primera es la que elegiste; desliza para ver las parecidas.':' La primera cumple todo lo que pediste. Desliza para ver las demás.'}`,'ok');
   else{const u=bad.find(x=>x.k==='u'),d=bad.find(x=>x.k==='d');
     say(st,'Desde esta salida no sale ninguna que lo cumpla todo. '+(u?`Lo más cercano al desnivel son ${m0(b.st.up)} m: `+(b.st.up<o.up?'sube la distancia o sal desde un punto más montañoso. ':'baja la distancia o elige «Más pista». '):'')+(d&&!u?'La distancia es la más ajustada que permiten los caminos. ':'')+'Abajo ves qué cumple cada una.','warn')}
-  layerSel.clearLayers();genResults.forEach((r,i)=>{const l=L.polyline(r.segs[0].map(p=>[p[0],p[1]]),{color:PAL[i],weight:5,opacity:.9});l._gi=i;l.on('click',()=>{hlGen(i);scrollGen(i)}).addTo(layerSel)});drawWow();hlGen(0);fit(layerSel.getBounds());if(!isDesk())setSheet('half');
+  genFocus=null;drawGen();if(layerSel.getLayers().length)fit(layerSel.getBounds());if(!isDesk())setSheet('half');
 }
 let genResults=[],genLast=null,genWxTxt='';
 function brgD(a,b){const t=Math.PI/180,y=Math.sin((b[1]-a[1])*t)*Math.cos(b[0]*t),x=Math.cos(a[0]*t)*Math.sin(b[0]*t)-Math.sin(a[0]*t)*Math.cos(b[0]*t)*Math.cos((b[1]-a[1])*t);return (Math.atan2(y,x)/t+360)%360}
@@ -1816,8 +1817,14 @@ function wowLine(g){const H=(g.hl||[]).filter(h=>h.k!=='sendero'),z=(g.hl||[]).f
   if(g.stKm>=0.5)parts.push(`<b>${km(g.stKm*1000)} km de sendero</b>`);if(z)parts.push(z+(z>1?' zonas':' zona')+' de senderos');
   H.slice(0,5).forEach(h=>parts.push(WOWI[h.k]+' '+esc(h.n)));if(H.length>5)parts.push('y '+(H.length-5)+' rincones más');
   return parts.length?`<p class="wow">Te vas a encontrar: ${parts.join(' · ')}</p>`:''}
-function drawWow(){if(!genResults.length)return;genResults.forEach((r,i)=>(r.gen.hl||[]).filter(h=>h.k!=='sendero').forEach(h=>L.marker(h.p,{icon:L.divIcon({className:'',html:`<div class="wowpin" style="--c:${PAL[i]}">${WOWI[h.k]}</div>`,iconSize:[24,24],iconAnchor:[12,12]})}).bindTooltip(esc(h.n)).addTo(layerSel)))}
-function hlGen(i){i=Math.max(0,Math.min(genResults.length-1,i));layerSel.eachLayer(l=>{if(l._gi!=null&&l.setStyle){const on=l._gi===i;l.setStyle({weight:on?7:4,opacity:on?1:.35});if(on)l.bringToFront()}});$$('#gres .gcard').forEach((c,k)=>c.classList.toggle('sel',k===i))}
+let genLayers=[],genFocus=null;
+function drawGen(){layerSel.clearLayers();genLayers=genResults.map((r,i)=>{const line=L.polyline(r.segs[0].map(p=>[p[0],p[1]]),{color:PAL[i],weight:5,opacity:.95});line.on('click',()=>{hlGen(i);scrollGen(i)});
+    const marks=(r.gen.hl||[]).filter(h=>h.k!=='sendero').map(h=>L.marker(h.p,{icon:L.divIcon({className:'',html:`<div class="wowpin" style="--c:${PAL[i]}">${WOWI[h.k]}</div>`,iconSize:[24,24],iconAnchor:[12,12]})}).bindTooltip(esc(h.n)));
+    return {line,marks}});showGen()}
+function showGen(){layerSel.clearLayers();genLayers.forEach((g,i)=>{if(genFocus!=null&&genFocus!==i)return;g.line.setStyle({weight:genFocus===i?6:5,opacity:.95});g.line.addTo(layerSel);g.marks.forEach(m=>m.addTo(layerSel))});
+  $$('#gres .gcard').forEach((c,k)=>c.classList.toggle('sel',k===genFocus));const b=$('#gAll');if(b)b.hidden=genFocus==null||genResults.length<2}
+function hlGen(i){if(!genResults.length)return;i=Math.max(0,Math.min(genResults.length-1,i));const ch=genFocus!==i;genFocus=i;showGen();if(ch&&genLayers[i])map.fitBounds(genLayers[i].line.getBounds(),{padding:[30,30],maxZoom:14,animate:true})}
+function drawWow(){}
 function scrollGen(i){const g=$('#gres'),c=g.children[i];if(c)g.scrollTo({left:c.offsetLeft-g.offsetLeft,behavior:'instant'})}
 function learnFb(r,v,i){const c=r._c;if(!c)return;const L=LS.get('rmtb_glearn',{st:0,wow:0,track:0,n:0});const prev=r._fb||0;if(prev===v)return;
   const f={st:(c.stF||0)-0.35,wow:Math.min(1,(c.hl||[]).length/3)-0.35,track:(c.surf?c.surf.track:0.4)-0.4},k=0.3*(v-prev)/(prev?2:1);
@@ -1839,7 +1846,7 @@ function applyQuick(){const P=ridePace()||pace,L=QL[qL];const kmv=qT/(1/P.v+L.r/
   $$('#qT [data-q]').forEach(b=>b.classList.toggle('on',+b.dataset.q===+qT));$$('#qL [data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===qL));LS.set('rmtb_qt',qT);LS.set('rmtb_ql',qL)}
 function qOrigin(){$$('#qO [data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===qO));$('#qO [data-q=home]').hidden=!home}
 function initCrear(){if(!genOrigin){if(home){setGenOrigin([home.lat,home.lng],home.name||'Casa');qO='home'}else qO='';}qOrigin();applyQuick();shortcuts();learnLine();
-  if(genResults.length){layerSel.clearLayers();genResults.forEach((r,i)=>{const l=L.polyline(r.segs[0].map(p=>[p[0],p[1]]),{color:PAL[i],weight:5,opacity:.9});l._gi=i;l.on('click',()=>{hlGen(i);scrollGen(i)}).addTo(layerSel)});drawWow();hlGen(0)}}
+  if(genResults.length)drawGen();else layerSel.clearLayers()}
 function shortcuts(){const box=$('#qShort');const X=rides.map(r=>({d:dOf(r),s:rStats(r)})).filter(x=>x.d&&x.s.moving>2400&&x.s.dist>8000).slice(-80);if(X.length<5){box.hidden=true;return}
   const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};const grp=[['Como entre semana',X.filter(x=>x.d.getDay()%6!==0)],['Como el finde',X.filter(x=>x.d.getDay()%6===0)]].filter(g=>g[1].length>=3);
   if(!grp.length){box.hidden=true;return}
@@ -1851,6 +1858,7 @@ $('#qO').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b
   if(v==='home'&&home){setGenOrigin([home.lat,home.lng],home.name||'Casa');qO='home';qOrigin()}
   else if(v==='here'){if(!navigator.geolocation){say($('#gstat2'),'Tu navegador no da la ubicación.','warn');return}busy($('#gstat2'),'Buscando dónde estás…');navigator.geolocation.getCurrentPosition(p=>{setGenOrigin([p.coords.latitude,p.coords.longitude],'Tu ubicación');qO='here';qOrigin();say($('#gstat2'),'Saldrás desde donde estás ahora.','ok')},()=>say($('#gstat2'),'No he podido saber dónde estás.','warn'),{enableHighAccuracy:true,timeout:15000})}
   else if(v==='map'){pickOnMap(p=>{setGenOrigin(p,null);qO='map';qOrigin()})}});
+$('#gAll').addEventListener('click',()=>{genFocus=null;showGen();if(layerSel.getLayers().length)fit(layerSel.getBounds())});
 $('#qWow').addEventListener('click',()=>{setF('gWow','alta');setF('gTer','sendero');if(rides.length)setF('gKnow','new');generate({surprise:true})});
 function renderGen(){
   const LV2=LV;$('#gres').innerHTML=genResults.map((r,i)=>{const st=getSt(r),g=r.gen,ok=(v,t)=>`<em class="${v?'y':'n'}">${t}</em>`,nOk=g.checks.filter(x=>x.ok).length,sv=isSaved(r),fb=r._fb||0;
@@ -1859,7 +1867,7 @@ function renderGen(){
       <div class="gact"><button class="pri" type="button" data-act="gpx">GPX</button><button class="${sv?'on':'gh'}" type="button" data-act="sav">${sv?'Guardada ✓':'Guardar'}</button><button class="gh" type="button" data-act="3d">3D</button><button class="gh" type="button" data-act="ficha">Ficha</button></div>
       <div class="gact2"><button class="gh" type="button" data-act="sim">↻ Otra parecida</button><button class="gh fb ${fb>0?'on':''}" type="button" data-act="up" aria-label="Me gusta">👍</button><button class="gh fb ${fb<0?'on':''}" type="button" data-act="down" aria-label="No me gusta">👎</button></div>
       <details class="adv"><summary>Qué cumple</summary><div class="sl gfit">${g.checks.map(x=>ok(x.ok,x.t)).join('')}${surfTxt(r.surf)?'<em>'+esc(surfTxt(r.surf))+'</em>':''}${g.rev?'<em>sentido de la vuelta elegido por las rampas</em>':''}</div></details></li>`}).join('');
-  hlGen(0);
+  showGen();
 }
 
 /* ================= Forma y fatiga ================= */
@@ -2171,6 +2179,10 @@ window.addEventListener('online',netBadge);window.addEventListener('offline',net
 
 /* ================= Panel / vistas ================= */
 let prevView='explorar';
+function mapFor(v){const tog=(l,on)=>{if(!l)return;if(on&&!map.hasLayer(l))l.addTo(map);if(!on&&map.hasLayer(l))map.removeLayer(l)};
+  const cr=v==='crear'||(v==='detalle'&&prevView==='crear');
+  tog(layerRes,!cr);tog(layerPins,!cr);tog(layerTracks,!cr);tog(genMk,v==='crear');tog(genDestMk,v==='crear');tog(typeof nogoLayer!=='undefined'?nogoLayer:null,v==='crear');
+  if(v==='explorar'){layerSel.clearLayers();if(layerRes.getLayers().length)fit(layerRes.getBounds())}}
 function showView(v){
   const cur=($('.view.on')||{id:'v-explorar'}).id.slice(2);
   const SUB=['detalle','salida','comparar','webs','segmento','rcmp'];if(SUB.includes(v)&&!SUB.includes(cur))prevView=cur;
@@ -2179,6 +2191,7 @@ function showView(v){
   $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===nav));
   if(v==='comparar')renderCmp();
   if(v==='inicio')renderHome();
+  mapFor(v);
   if(v==='crear')initCrear();
   updCmpBar(v);
   if(typeof syncRidesLayer==='function')syncRidesLayer(v);
@@ -2357,7 +2370,8 @@ $('#gres').addEventListener('click',async e=>{const it=e.target.closest('[data-g
   else if(a==='ficha')select(r);
   else if(a==='sim')generate({similar:r});
   else if(a==='up'||a==='down')learnFb(r,a==='up'?1:-1,i)});
-$('#gres').addEventListener('scroll',()=>{clearTimeout(window.__gsc);window.__gsc=setTimeout(()=>{const g=$('#gres'),w=(g.firstElementChild||{}).offsetWidth||1;hlGen(Math.round(g.scrollLeft/(w+10)))},120)},{passive:true});
+let gTouch=false;['touchstart','pointerdown','wheel'].forEach(ev=>$('#gres').addEventListener(ev,()=>{gTouch=true},{passive:true}));
+$('#gres').addEventListener('scroll',()=>{if(!gTouch)return;clearTimeout(window.__gsc);window.__gsc=setTimeout(()=>{const g=$('#gres'),w=(g.firstElementChild||{}).offsetWidth||1;hlGen(Math.round(g.scrollLeft/(w+10)))},120)},{passive:true});
 $('#xseg').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setX(b.dataset.x)});
 $$('[data-back]').forEach(b=>b.addEventListener('click',()=>{layerSel.clearLayers();showView(prevView||'explorar')}));
 $('#cmpbar').addEventListener('click',()=>showView('comparar'));
