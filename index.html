@@ -66,7 +66,7 @@ a{color:var(--ac)}
 <style>
 #panel{position:fixed;z-index:800;left:14px;top:calc(78px + env(safe-area-inset-top));bottom:14px;width:440px;border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
 #handle{display:none}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 8px 6px;flex:none;border-bottom:1px solid var(--ln)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 8px 6px;flex:none;border-bottom:1px solid var(--ln)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;color:var(--mu);font-weight:700;font-size:12px;padding:7px 4px;min-height:52px;border-radius:12px;white-space:nowrap}
 .tabs button.on{background:rgba(200,245,60,.1);color:var(--ac)}
@@ -87,7 +87,6 @@ a{color:var(--ac)}
   <nav class="tabs">
     <button data-t="inicio" class="on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
     <button data-t="explorar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Rutas</span></button>
-    <button data-t="mis"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Guardadas</span><b id="nmis" hidden></b></button>
     <button data-t="garmin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9l-1-3H7M15 9l1-3h2"/></svg><span>Salidas</span></button>
     <button data-t="ayuda"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
   </nav>
@@ -136,14 +135,12 @@ label input,label select{margin-top:5px;background:var(--card2)}
 </style>
     <section id="v-inicio" class="view on"><div id="hbox"></div></section>
     <section id="v-explorar" class="view">
-      <div class="seg" id="xseg"><button data-x="cat" class="on" type="button">Catálogo</button><button data-x="zona" type="button">En el mapa</button><button data-x="gen" type="button">Crear</button><button data-x="wk" type="button">Wikiloc</button></div>
-      <div id="xcat"></div>
-      <div id="xzona" hidden>
-        <button id="go" class="pri" type="button" style="width:100%">Buscar rutas en la zona del mapa</button>
-        <div class="row"><label class="ck"><input type="checkbox" id="incBike"> Incluir rutas ciclistas generales</label></div>
-        <div class="row"><button id="trails" class="gh" type="button">Ver senderos MTB</button><button id="cleartr" class="gh" type="button" hidden>Quitar senderos</button><button id="gowebs" class="gh" type="button">Buscar en otras webs</button></div>
-      </div>
-      <button id="cat" type="button" hidden></button>
+      <div class="seg" id="xseg"><button data-x="nav" class="on" type="button">Navarra</button><button data-x="wk" type="button">Wikiloc</button><button data-x="mine" type="button">Creadas</button></div>
+      <div id="xcat"><p class="lead bl">Rutas BTT oficiales del Gobierno de Navarra: circulares, de más de 20 km y a menos de 100 km de Pamplona.</p><div class="row"><label class="ck"><input type="checkbox" id="incOsm"> Añadir otras rutas señalizadas (OpenStreetMap)</label></div></div>
+      <div id="xwk" hidden></div>
+      <div id="xmine" hidden><p class="lead bl">Las rutas que creas o editas y los GPX que importes de otras webs.</p>
+        <button id="gOpen" class="pri" type="button" style="width:100%">+ Crear ruta nueva</button>
+        <label class="drop" id="drop" style="margin-top:8px"><input type="file" id="file" accept=".gpx,.zip,application/gpx+xml" multiple hidden><b>Importar GPX</b><span>Uno o varios, o un ZIP. Los de Wikiloc se colocan solos en su apartado.</span></label></div>
       <div id="xres">
       <p id="status" class="status"></p>
       <p id="eleprog"></p>
@@ -157,7 +154,8 @@ label input,label select{margin-top:5px;background:var(--card2)}
           <label>Tipo<select id="ftype"><option value="all">Todas</option><option value="loop">Circulares</option><option value="line">Lineales</option></select></label>
           <label>Máx. en coche (min)<input id="cmax" type="number" min="0" step="5" inputmode="numeric"></label>
           <label>Estado<select id="fdone"><option value="all">Todas</option><option value="new">Solo nuevas</option><option value="part">Parciales</option><option value="done">Ya hechas</option></select></label>
-          <label>Ordenar<select id="ford"><option value="near">Más cercanas al centro</option><option value="home">Más cerca de casa</option><option value="short">Más cortas</option><option value="long">Más largas</option><option value="upasc">Menos desnivel</option><option value="path">Más sendero</option><option value="name">Por nombre</option></select></label>
+          <label>Mostrar<select id="fsav"><option value="all">Todas</option><option value="saved">Guardadas ★</option><option value="want">Quiero hacer</option></select></label>
+          <label>Ordenar<select id="ford"><option value="near">Más cercanas al centro</option><option value="home">Más cerca de casa</option><option value="rec">Más recientes</option><option value="short">Más cortas</option><option value="long">Más largas</option><option value="upasc">Menos desnivel</option><option value="path">Más sendero</option><option value="name">Por nombre</option></select></label>
         </div>
         <label>Texto<input id="ftext" type="search" placeholder="nombre, red, club…"></label>
         <div class="row"><label class="ck"><input type="checkbox" id="fver"> Solo GPX verificados</label></div>
@@ -166,7 +164,6 @@ label input,label select{margin-top:5px;background:var(--card2)}
       <div class="fbar"><span id="fcount"></span></div>
       <ul id="list" class="cards"></ul>
       </div>
-      <div id="xwk" hidden></div>
       <div id="xgen" hidden>
         <p class="lead">Dime cómo quieres la ruta y la calculo por caminos reales. Te propongo las tres que mejor encajan.</p>
         <div class="gf"><span>Salida</span><b id="gOrig">sin elegir</b></div>
@@ -295,13 +292,6 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 .drop b{font-size:16px;color:var(--ac)}
 .drop.over{border-color:var(--ac);background:var(--card)}
 </style>
-    <section id="v-mis" class="view">
-      <div class="seg"><button data-m="all" class="on" type="button">Todas</button><button data-m="want" type="button">Quiero hacer</button></div>
-      <label class="drop" id="drop"><input type="file" id="file" accept=".gpx,application/gpx+xml" multiple hidden><b>Importar GPX</b><span>Arrastra archivos de Wikiloc, Komoot, Strava, Trailforks… o pulsa para elegirlos</span></label>
-      <p id="mstat" class="status"></p>
-      <div class="row"><button id="showall" class="gh" type="button">Ver en el mapa</button><button id="bkExp" class="gh" type="button">Exportar copia</button><label class="gh" style="display:inline-grid;place-items:center;border:1px solid var(--ln);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;color:var(--tx);font-size:15px">Restaurar copia<input type="file" id="bkImp" accept=".json,application/json" hidden></label></div>
-      <ul id="mlist" class="cards"></ul>
-    </section>
 
 <style>
 .links{list-style:none;padding:0;margin:8px 0;display:grid;gap:10px}
@@ -312,12 +302,6 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 .links a{display:inline-flex;align-items:center;min-height:38px;padding:6px 12px;border-radius:10px;background:var(--card2);text-decoration:none;font-size:13.5px;font-weight:700;color:var(--tx)}
 .links a.m{background:var(--ac);color:var(--acink)}
 </style>
-    <section id="v-webs" class="view">
-      <button class="back" type="button" data-back>← Volver</button>
-      <h2 style="margin-bottom:8px">Otras webs</h2>
-      <p class="mu" style="margin-top:0;font-size:14px">Abren cada web en la zona del mapa<span id="pname"></span>. Descarga allí el GPX y tráelo con «Mis rutas → Importar GPX».</p>
-      <ul id="links" class="links"></ul>
-    </section>
 
 <style>
 .help h3{font-size:16px;margin:18px 0 6px}
@@ -449,11 +433,10 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
       <input id="ghtok" type="password" placeholder="Token de GitHub (github_pat_…)" autocomplete="off" spellcheck="false">
       <div class="row"><button id="sysave" class="pri" type="button" style="flex:1">Activar y sincronizar</button><button id="syoff" class="gh" type="button">Desactivar</button></div>
       <p id="syst" class="status"></p>
-      <h3>Mapas de Google</h3>
-      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Opcional: Google exige una cuenta con tarjeta. Sin ella tienes mapas gratuitos equivalentes en el botón de capas (Callejero, Satélite con nombres, Ortofoto IGN, Relieve). Si tienes clave, pégala para añadir los mapas de Google (relieve, mapa, satélite e híbrido) al selector de capas del mapa. Se guarda solo en este navegador.</p>
-      <input id="gmkey" type="password" placeholder="Clave de Google Maps (AIza…)" autocomplete="off" spellcheck="false">
-      <div class="row"><button id="gmsave" class="pri" type="button" style="flex:1">Activar mapas de Google</button><button id="gmdel" class="gh" type="button">Quitar</button></div>
-      <p id="gmstat" class="status"></p>
+      <h3>Copia de seguridad</h3>
+      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Descarga un archivo con todas tus rutas guardadas, creadas e importadas, por si cambias de móvil.</p>
+      <div class="row"><button id="bkExp" class="gh" type="button">Exportar copia</button><label class="gh" style="display:inline-grid;place-items:center;border:1px solid var(--ln);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;color:var(--tx);font-size:15px">Restaurar copia<input type="file" id="bkImp" accept=".json,application/json" hidden></label></div>
+      <p id="bkst" class="status"></p>
       <h3>Tu ritmo</h3>
       <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Para calcular el tiempo de cada ruta: velocidad en llano más el tiempo extra por la subida.</p>
       <div class="grid2"><label>Velocidad en llano (km/h)<input id="pv" type="number" min="5" max="40" step="0.5" inputmode="decimal"></label><label>Subida por hora (m)<input id="pu" type="number" min="200" max="2000" step="50" inputmode="numeric"></label></div>
@@ -473,10 +456,8 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
         <li><b>Dificultad:</b> la de la ruta si la tiene; si no, la de sus senderos (S0–S1 fácil, S2 media, S3+ difícil) o, en último caso, según distancia y desnivel. Las estimadas llevan «est.».</li>
         <li><b>Previsión:</b> Open-Meteo, en el centro de la ruta.</li>
       </ul>
-      <h3>Tus rutas en varios dispositivos</h3>
-      <ul><li>«Mis rutas» se guarda en cada navegador. Para pasarlas del ordenador al móvil, usa <b>Exportar copia</b> en uno y <b>Restaurar copia</b> en el otro.</li></ul>
       <h3>Fuentes</h3>
-      <ul><li>Rutas y senderos: © colaboradores de OpenStreetMap. Wikiloc, Komoot, Trailforks o Strava no dejan leer sus rutas desde otras apps: por eso se abren en su web y se importa el GPX.</li></ul>
+      <ul><li>Rutas oficiales: Gobierno de Navarra (IDENA, CC BY 4.0). Rutas señalizadas, senderos y mapas: © colaboradores de OpenStreetMap. Las de Wikiloc son los GPX que importas tú.</li></ul>
     </section>
   </div>
   <button id="cmpbar" class="cmpbar" type="button" hidden>Comparar <b id="ncmp">0</b> rutas <span>→</span></button>
@@ -484,7 +465,8 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 <style>
 .cmpbar{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:var(--ac);color:var(--acink);font-weight:800;border-radius:999px;padding:12px 20px;box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 0 6px rgba(200,245,60,.12);white-space:nowrap}
 .cmpbar b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--acink);color:var(--ac);margin:0 4px;font-size:12px}
-.lead{margin:0 2px 8px;color:var(--mu);font-size:13.5px}
+.lead{margin:0 2px 8px;color:var(--mu);font-size:13.5px}.lead.bl{margin:2px 2px 10px}
+.wkd{margin:10px 0}.wkd summary{background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px}
 #v3d{position:fixed;inset:0;z-index:2000;background:#000}
 #map3d{position:absolute;inset:0}
 .v3bar{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;z-index:5}
@@ -746,7 +728,7 @@ async function loadCatalog(){
     if(res.status===404){say(st,'El catálogo todavía se está preparando. Prueba en unos minutos.','warn');return}
     const j=await res.json();bgRun++;
     results=(j.routes||[]).map(o=>{const r={id:o.id,osmId:o.osmId,name:o.name,source:o.source,kind:o.kind||'mtb',tags:o.tags||{},surf:o.surf,link:o.link,licence:o.licence,image:o.image,gpx:o.gpx,origin:o.origin,segs:o.segs,full:o.full,q:o.q,town:o.town,dem:o.dem,tech:o.tech,npts:o.npts};r.dist=routeLen(r);r.d=rdiff(r);return r}).filter(r=>r.segs&&r.segs.length);
-    catResults=results;if(!$('#v-inicio').classList.contains('on'))showView('explorar');renderList();if($('#v-inicio').classList.contains('on'))recommend();if(layerRes.getLayers().length)fit(layerRes.getBounds());
+    catResults=results;if(!$('#v-inicio').classList.contains('on'))showView('explorar');if(xmode==='nav')refreshBlock();else results=blockSet(xmode);if($('#v-inicio').classList.contains('on'))recommend();if(layerRes.getLayers().length)fit(layerRes.getBounds());
     const src={};results.forEach(r=>{src[r.source]=(src[r.source]||0)+1});
     say(st,`${results.length} rutas circulares de más de ${j.min_km||20} km a menos de ${j.radius_km||100} km de Pamplona (${Object.entries(src).map(([k,v])=>v+' de '+k).join(', ')}). Actualizado ${new Date(j.updated).toLocaleDateString('es-ES')}.`,'ok');
     setTimeout(bgWork,60);
@@ -813,12 +795,13 @@ function filtered(){
     if(cm&&(!r.drive||r.drive.min>cm))return false;
     if(df==='none'&&r.d.lvl)return false;if(df!=='all'&&df!=='none'&&String(r.d.lvl)!==df)return false;
     if(dn!=='all'){const d=doneOf(r);if(!d||d.s!==dn)return false}
-    if($('#fver').checked&&!(r.q&&r.q.ok))return false;
+    if($('#fver').checked&&r.q&&!r.q.ok)return false;
+    const fs=$('#fsav').value;if(fs==='saved'&&!isSaved(r))return false;if(fs==='want'){const sv=savedOf(r);if(!sv||!sv.want)return false}
     if(ty==='loop'&&!isLoop(r))return false;if(ty==='line'&&isLoop(r))return false;
     if(tx&&!(r.name+' '+(r.tags.network||'')+' '+(r.tags.operator||'')+' '+(r.tags.description||'')+' '+(r.tags.ref||'')).toLowerCase().includes(tx))return false;return true});
   a.forEach(r=>{r._near=hav(cc,centerOf(r))});
   const upOf=r=>hasEle(r)?getSt(r).up:Infinity;
-  const f={near:(x,y)=>x._near-y._near,home:(x,y)=>(x.drive?x.drive.min:1e9)-(y.drive?y.drive.min:1e9),short:(x,y)=>x.dist-y.dist,long:(x,y)=>y.dist-x.dist,upasc:(x,y)=>upOf(x)-upOf(y),path:(x,y)=>((y.surf&&y.surf.path)||0)-((x.surf&&x.surf.path)||0),name:(x,y)=>x.name.localeCompare(y.name,'es')}[ord]||((x,y)=>x._near-y._near);
+  const f={near:(x,y)=>x._near-y._near,home:(x,y)=>(x.drive?x.drive.min:1e9)-(y.drive?y.drive.min:1e9),rec:(x,y)=>((savedOf(y)||y).added||0)-((savedOf(x)||x).added||0),short:(x,y)=>x.dist-y.dist,long:(x,y)=>y.dist-x.dist,upasc:(x,y)=>upOf(x)-upOf(y),path:(x,y)=>((y.surf&&y.surf.path)||0)-((x.surf&&x.surf.path)||0),name:(x,y)=>x.name.localeCompare(y.name,'es')}[ord]||((x,y)=>x._near-y._near);
   return a.sort(f);
 }
 function renderList(){
@@ -998,28 +981,23 @@ function parseGPX(txt,file){
   const src=/wikiloc/i.test(cr)?'Wikiloc':/komoot/i.test(cr)?'Komoot':/strava/i.test(cr)?'Strava':/trailforks/i.test(cr)?'Trailforks':/garmin/i.test(cr)?'Garmin':/ridewithgps/i.test(cr)?'Ride with GPS':/bikemap/i.test(cr)?'Bikemap':/outdooractive/i.test(cr)?'Outdooractive':'Archivo GPX';
   const desc=dsEl?dsEl.textContent.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,600):'';
   const r={id:'gpx-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),source:src,kind:'gpx',tags:desc?{description:desc}:{},segs,name:(nmEl&&nmEl.textContent.trim())||file.replace(/\.gpx$/i,''),added:Date.now()};
+  const wm=txt.match(/wikiloc[^"'<>\s]*?(\d{6,})/i);if(wm)r.wkId=wm[1];
   r.dist=routeLen(r);r.d=rdiff(r);return r;
 }
 
 /* ================= Mis rutas ================= */
-function slim(r){return {mod:r.mod||0,id:r.id,osmId:r.osmId,tech:r.tech,q:r.q,full:r.full,_full:r._full,town:r.town,dem:r.dem,npts:r.npts,link:r.link,licence:r.licence,image:r.image,gpx:r.gpx,origin:r.origin,surf:r.surf,name:r.name,source:r.source,kind:r.kind,tags:r.tags,want:!!r.want,added:r.added||Date.now(),segs:r.segs.map(s=>s.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),p[2]==null?null:+(+p[2]).toFixed(1)]))}}
+function slim(r){return {mod:r.mod||0,id:r.id,osmId:r.osmId,tech:r.tech,q:r.q,full:r.full,_full:r._full,town:r.town,dem:r.dem,npts:r.npts,link:r.link,licence:r.licence,image:r.image,gpx:r.gpx,origin:r.origin,surf:r.surf,name:r.name,source:r.source,kind:r.kind,tags:r.tags,wkId:r.wkId,want:!!r.want,added:r.added||Date.now(),segs:r.segs.map(s=>s.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),p[2]==null?null:+(+p[2]).toFixed(1)]))}}
 function hydrate(o){o.dist=routeLen(o);o._st=null;o.d=rdiff(o);return o}
 saved=saved.filter(o=>o&&Array.isArray(o.segs)&&o.segs.length).map(hydrate);
-function persist(){const ok=LS.set('rmtb_saved_v1',saved.map(slim));syncSoon();if(!ok)say($('#mstat'),'El navegador no deja guardar más rutas (memoria llena). Borra alguna.','err');return ok}
+function persist(){const ok=LS.set('rmtb_saved_v1',saved.map(slim));syncSoon();if(!ok)say($('#status'),'El navegador no deja guardar más rutas (memoria llena). Borra alguna.','err');return ok}
 function ensureSaved(r){let s=savedOf(r);if(!s){r.added=Date.now();saved.unshift(r);s=r}markMod(s);return s}
-function renderMis(){
-  const n=saved.length,nw=saved.filter(r=>r.want).length;$('#nmis').hidden=!n;$('#nmis').textContent=n;
-  const L2=misMode==='want'?saved.filter(r=>r.want):saved;
-  $('#mlist').innerHTML=L2.length?L2.map(r=>cardHTML(r,saved.indexOf(r),'mis')).join(''):`<li class="empty">${misMode==='want'?'Aún no has marcado ninguna ruta como «Quiero hacer». Hazlo desde su ficha.':'Aún no tienes rutas guardadas. Guárdalas desde su ficha o importa tus GPX.'}</li>`;
-  $('#showall').hidden=!L2.length;
-  $$('#v-mis .seg button').forEach(b=>{b.classList.toggle('on',b.dataset.m===misMode);if(b.dataset.m==='want')b.textContent='Quiero hacer'+(nw?' ('+nw+')':'')});
-}
+function renderMis(){if(typeof refreshBlock==='function'&&catLoaded!==undefined){if(xmode!=='nav')refreshBlock();else renderList();if(xmode==='wk'&&!$('#xwk').hidden)renderWk()}}
 async function importFiles(files){
-  const st=$('#mstat');let n=0;const errs=[];
-  for(const f of files){try{saved.unshift(parseGPX(await f.text(),f.name));n++}catch(e){errs.push(f.name+': '+e.message)}}
+  const st=$('#status');await loadWk();let n=0;const errs=[];
+  for(const f of files){try{const r=parseGPX(await f.text(),f.name);if(isWk(r)){const w=(wkData&&wkData.seleccion||[]).concat(wkData&&wkData.novedades||[]).find(w=>r.wkId?+w.id===+r.wkId:false);if(w){r.link=w.url;r.origin='Wikiloc';r.tags.rating=w.rating;r.tags.dif_wk=w.dif}const dup=saved.findIndex(x=>isWk(x)&&(r.wkId&&x.wkId===r.wkId||x.name===r.name&&Math.abs(x.dist-r.dist)<200));if(dup>=0)saved.splice(dup,1)}saved.unshift(r);n++}catch(e){errs.push(f.name+': '+e.message)}}
   persist();renderMis();
+  if(n){const wk=saved.slice(0,n).some(isWk);showView('explorar');setX(wk?'wk':'mine');if(n===1)select(saved[0])}
   say(st,(n?n+(n===1?' ruta importada.':' rutas importadas.'):'')+(errs.length?' No se pudo leer: '+errs.join('; '):''),errs.length?(n?'warn':'err'):'ok');
-  if(n===1)select(saved[0]);else if(n>1)showMisOnMap();
 }
 function showMisOnMap(){
   const L2=misMode==='want'?saved.filter(r=>r.want):saved;if(!L2.length)return;
@@ -1411,53 +1389,41 @@ function renderDash(){
 let gmode='res';
 function setGmode(m){gmode=m;$$('#gseg button').forEach(b=>b.classList.toggle('on',b.dataset.g===m));$('#gdash').hidden=m!=='res';$('#glist').hidden=m!=='list';$('#gsegs').hidden=m!=='seg';$('#gform').hidden=m!=='form';if(m==='res')renderDash();if(m==='seg')renderSegs();if(m==='form')renderForm()}
 
-/* ================= Google Maps ================= */
-let gmOn=false;
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=()=>rej(new Error('no se pudo cargar '+src.split('?')[0]));document.head.appendChild(s)})}
-async function enableGoogle(key,quiet){
-  const st=$('#gmstat');if(gmOn){if(!quiet)say(st,'Los mapas de Google ya están activos: elígelos en el selector de capas del mapa.','ok');return}
-  if(!quiet)busy(st,'Cargando Google Maps…');
-  window.gm_authFailure=()=>{say($('#gmstat'),'Google ha rechazado la clave. Revisa que la «Maps JavaScript API» esté activada y que la clave permita el sitio migueldalvarez-coder.github.io.','err');showView('ayuda')};
-  try{
-    await new Promise((res,rej)=>{window.__gmReady=res;loadScript('https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&loading=async&callback=__gmReady&language=es&region=ES').catch(rej);setTimeout(()=>rej(new Error('Google Maps no respondió')),20000)});
-    await loadScript('https://unpkg.com/leaflet.gridlayer.googlemutant@0.16.0/dist/Leaflet.GoogleMutant.js');
-    const G={'Google · Relieve':'terrain','Google · Mapa':'roadmap','Google · Satélite':'satellite','Google · Híbrido':'hybrid'};
-    for(const [n,t] of Object.entries(G)){const l=L.gridLayer.googleMutant({type:t,maxZoom:21});base[n]=l;layerCtl.addBaseLayer(l,n)}
-    gmOn=true;
-    const want=LS.get('rmtb_base2','');
-    if(!quiet||base[want]&&want.startsWith('Google')){const n=want.startsWith('Google')&&base[want]?want:'Google · Relieve';Object.values(base).forEach(l=>{if(map.hasLayer(l))map.removeLayer(l)});base[n].addTo(map);LS.set('rmtb_base2',n)}
-    if(!quiet)say(st,'Mapas de Google activados. Cambia entre relieve, mapa, satélite e híbrido con el botón de capas (arriba a la derecha).','ok');
-  }catch(e){say(st,'No se pudo activar Google Maps: '+e.message+'.','err')}
-}
 
 /* ================= Navegación simplificada ================= */
-let xmode='cat',catLoaded=false,wkData=null,catResults=null,zonaResults=[];
+let xmode='nav',genOpen=false,catLoaded=false,wkData=null,catResults=null,zonaResults=[];
 function updCmpBar(v){const n=cmp.size,cur=v||($('.view.on')||{id:''}).id.slice(2);$('#cmpbar').hidden=!n||cur==='comparar'||cur==='salida'||cur==='garmin'||cur==='ayuda'||cur==='inicio'}
+const isWk=r=>/wikiloc/i.test(r.source||'');
+const isCatR=r=>!!r.full||/IDENA|Gobierno de Navarra|OpenStreetMap/.test(r.source||'');
+function blockSet(m){if(m==='nav')return (catResults||[]).filter(r=>$('#incOsm').checked||/IDENA|Navarra/.test(r.source||''));if(m==='wk')return saved.filter(isWk);return saved.filter(r=>!isWk(r)&&!isCatR(r))}
+function refreshBlock(fit0){if(xmode==='nav'&&!catResults)return;results=blockSet(xmode);bgRun++;renderList();
+  const e=$('#list .empty');if(!results.length)$('#list').innerHTML='<li class="empty">'+(xmode==='wk'?'Aún no has importado rutas de Wikiloc. Pulsa «Importar GPX de Wikiloc» y elige los archivos que descargaste.':'Aún no tienes rutas creadas ni importadas.')+'</li>';
+  if(fit0&&layerRes.getLayers().length)fit(layerRes.getBounds());if(results.length)setTimeout(bgWork,60)}
 function setX(m){
+  if(m==='cat'||m==='zona')m='nav';if(m==='gen'){m='mine';genOpen=true}
   xmode=m;$$('#xseg button').forEach(b=>b.classList.toggle('on',b.dataset.x===m));
-  $('#xcat').hidden=m!=='cat';$('#xzona').hidden=m!=='zona';$('#xres').hidden=m==='wk'||m==='gen';$('#xwk').hidden=m!=='wk';$('#xgen').hidden=m!=='gen';
-  if(m==='gen'&&!genOrigin&&home)setGenOrigin([home.lat,home.lng],home.name||'Mi casa');
-  if(m!=='cat'&&results===catResults){}
-  if(m==='cat'){if(!catLoaded){catLoaded=true;loadCatalog()}else if(catResults&&results!==catResults){zonaResults=results;results=catResults;bgRun++;renderList();if(layerRes.getLayers().length)fit(layerRes.getBounds())}}
-  if(m==='zona'&&results===catResults){results=zonaResults;bgRun++;renderList()}
-  if(m==='zona'&&!results.some(r=>!r.full))say($('#status'),'Mueve el mapa a la zona que quieras y pulsa buscar. Salen las rutas MTB señalizadas de OpenStreetMap.','');
+  $('#xcat').hidden=m!=='nav';$('#xwk').hidden=m!=='wk';$('#xmine').hidden=m!=='mine';const g=m==='mine'&&genOpen;$('#xgen').hidden=!g;$('#xres').hidden=g;
+  $('#gOpen').textContent=g?'Cerrar el creador':'+ Crear ruta nueva';$('#drop').hidden=g;
+  if(g&&!genOrigin&&home)setGenOrigin([home.lat,home.lng],home.name||'Mi casa');
+  if(!g)layerSel.clearLayers();
+  say($('#status'),'','');
   if(m==='wk')renderWk();
+  if(m==='nav'&&!catLoaded){catLoaded=true;loadCatalog();return}
+  refreshBlock(true);
 }
+function wkMatch(w){return saved.find(r=>isWk(r)&&(r.wkId&&+r.wkId===+w.id||!r.wkId&&r.name&&w.name&&r.name.toLowerCase().replace(/\W/g,'').slice(0,16)===w.name.toLowerCase().replace(/\W/g,'').slice(0,16)))}
+async function loadWk(){if(wkData)return wkData;try{const r=await fetch('data/wikiloc.json?t='+Math.floor(Date.now()/36e5),{cache:'no-cache'});wkData=await r.json()}catch(e){}return wkData}
 async function renderWk(){
-  const box=$('#xwk');
-  if(!wkData){box.innerHTML='<p class="status busy">Cargando…</p>';try{const r=await fetch('data/wikiloc.json?t='+Math.floor(Date.now()/36e5),{cache:'no-cache'});wkData=await r.json()}catch(e){box.innerHTML='<p class="status err">No se pudo cargar la sección de Wikiloc.</p>';return}}
-  const W=wkData,fav=saved.filter(r=>/wikiloc/i.test(r.source||''));
-  const imported=n=>fav.some(f=>f.name&&n&&f.name.toLowerCase().replace(/\W/g,'').includes(n.toLowerCase().replace(/\W/g,'').slice(0,18)));
-  const item=(w,isNew)=>`<li><b>${esc(w.name)}</b><small>${[w.km?w.km+' km':'',w.desnivel?'+'+w.desnivel+' m':'',w.dif||'',w.rating?'★ '+String(w.rating).replace('.',','):'',isNew&&w.found?'<span class="new">nueva · '+esc(new Date(w.found).toLocaleDateString('es-ES',{day:'numeric',month:'short'}))+'</span>':'',imported(w.name)?'✓ importada':''].filter(Boolean).join(' · ')}</small><span class="btns"><a class="m" href="${esc(w.download)}" target="_blank" rel="noopener">Descargar GPX</a><a href="${esc(w.url)}" target="_blank" rel="noopener">Ver en Wikiloc</a></span></li>`;
+  const box=$('#xwk');if(!wkData){box.innerHTML='<p class="status busy">Cargando…</p>';await loadWk();if(!wkData){box.innerHTML='<p class="status err">No se pudo cargar la lista de Wikiloc.</p>';return}}
+  const W=wkData,sel=W.seleccion||[],nImp=sel.filter(wkMatch).length,mine=saved.filter(isWk).length;
+  const item=(w,isNew)=>{const m=wkMatch(w);return `<li><b>${esc(w.name)}</b><small>${[w.km?w.km+' km':'',w.desnivel?'+'+w.desnivel+' m':'',w.dif||'',w.rating?'★ '+String(w.rating).replace('.',','):'',isNew&&w.found?'<span class="new">nueva · '+esc(new Date(w.found).toLocaleDateString('es-ES',{day:'numeric',month:'short'}))+'</span>':'',m?'<span class="new">✓ en el mapa</span>':''].filter(Boolean).join(' · ')}</small><span class="btns">${m?`<a class="m" href="#" data-wkopen="${esc(m.id)}">Ver ruta</a>`:`<a class="m" href="${esc(w.download)}" target="_blank" rel="noopener">Descargar GPX</a>`}<a href="${esc(w.url)}" target="_blank" rel="noopener">Ver en Wikiloc</a></span></li>`};
   const nov=(W.novedades||[]).slice().sort((a,b)=>String(b.found).localeCompare(String(a.found)));
-  box.innerHTML=`<p class="lead">${esc(W.criterios||'')}</p>
-    <div class="sec">Novedades</div>${nov.length?`<ul class="wkl">${nov.map(w=>item(w,true)).join('')}</ul>`:`<p class="mu" style="font-size:13.5px;margin:4px 0">Sin rutas nuevas desde el ${esc(new Date(W.updated).toLocaleDateString('es-ES',{day:'numeric',month:'long'}))}. Se revisa cada semana.</p>`}
-    <div class="sec">Tus rutas de Wikiloc · ${fav.length}</div>
-    ${fav.length?`<ul class="cards" id="wkfav">${fav.map(r=>cardHTML(r,saved.indexOf(r),'mis')).join('')}</ul>`:'<p class="mu" style="font-size:13.5px;margin:4px 0 8px">Importa aquí los GPX que hayas descargado de Wikiloc (sueltos o en un ZIP). Quedan guardados en este dispositivo.</p>'}
-    <label class="drop" style="margin-top:8px"><input type="file" id="wkfile" accept=".gpx,.zip,application/gpx+xml" multiple hidden><b>Importar GPX de Wikiloc</b><span>Varios a la vez o un ZIP</span></label>
-    <div class="sec">Selección · ${(W.seleccion||[]).length} rutas</div><ul class="wkl">${(W.seleccion||[]).map(w=>item(w,false)).join('')}</ul>`;
-  const wf=$('#wkfile');if(wf)wf.addEventListener('change',async e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;await importAny(f);renderWk()});
-  const fv=$('#wkfav');if(fv)fv.addEventListener('click',e=>{const it=e.target.closest('.card');if(it&&!e.target.closest('[data-del]'))select(saved[+it.dataset.i])});
+  box.innerHTML=`<p class="lead bl">Tus rutas de Wikiloc, todas en el mapa. ${mine?'Tienes '+mine+' importadas':'Aún no has importado ninguna'}${sel.length?' · '+nImp+' de las '+sel.length+' recomendadas':''}.</p>
+    <label class="drop"><input type="file" id="wkfile" accept=".gpx,.zip,application/gpx+xml" multiple hidden><b>Importar GPX de Wikiloc</b><span>Elige todos los que descargaste a la vez, o un ZIP. Solo se guardan en tu dispositivo (y cifrados si sincronizas).</span></label>
+    ${nov.length?`<div class="sec">Novedades de la semana</div><ul class="wkl">${nov.map(w=>item(w,true)).join('')}</ul>`:''}
+    <details class="wkd"><summary>Recomendadas cerca de casa · ${sel.length}${nov.length?'':' · sin novedades esta semana'}</summary><ul class="wkl">${sel.map(w=>item(w,false)).join('')}</ul></details>`;
+  const wf=$('#wkfile');if(wf)wf.addEventListener('change',async e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;await importAny(f)});
+  box.onclick=e=>{const a=e.target.closest('[data-wkopen]');if(!a)return;e.preventDefault();const r=saved.find(x=>x.id===a.dataset.wkopen);if(r)select(r)};
 }
 async function importAny(files){
   const gpx=[];
@@ -1972,7 +1938,6 @@ function showView(v){
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   const nav=v==='salida'||v==='segmento'||v==='rcmp'?'garmin':v==='webs'?'explorar':SUB.includes(v)?prevView:v;
   $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===nav));
-  if(v==='webs'){renderLinks();ensurePlace()}
   if(v==='comparar')renderCmp();
   if(v==='inicio')renderHome();
   updCmpBar(v);
@@ -2018,10 +1983,6 @@ function placeMe(lat,lng,acc){placeName='';map.setView([lat,lng],12);if(meMk)map
 
 /* ================= Eventos ================= */
 $$('.tabs button').forEach(b=>b.addEventListener('click',()=>{showView(b.dataset.t);if(!isDesk()&&sheet==='peek')setSheet('half')}));
-$('#go').addEventListener('click',searchArea);
-$('#cat').addEventListener('click',loadCatalog);
-$('#trails').addEventListener('click',loadTrails);
-$('#cleartr').addEventListener('click',()=>{layerTracks.clearLayers();$('#cleartr').hidden=true});
 $('#back').addEventListener('click',()=>{poiLayer.clearLayers();layerSel.clearLayers();if(hoverMk){map.removeLayer(hoverMk);hoverMk=null}current=null;profSt=null;showView(prevView)});
 $('#loc').addEventListener('click',()=>locate((la,lo,acc)=>placeMe(la,lo,acc)));
 $('#homeMe').addEventListener('click',()=>locate((la,lo,acc,city)=>{placeMe(la,lo,acc);setHome(la,lo,city||null)}));
@@ -2034,30 +1995,22 @@ async function findHome(){const q=$('#homeAddr').value.trim(),o=$('#homeOpts');i
 $('#homeFind').addEventListener('click',findHome);$('#homeAddr').addEventListener('keydown',e=>{if(e.key==='Enter')findHome()});
 $('#homePick').addEventListener('click',()=>pickOnMap(p=>{setHome(p[0],p[1],null);syncSoon&&syncSoon()}));
 $('#homeCenter').addEventListener('click',()=>{const c=map.getCenter();setHome(c.lat,c.lng,null)});
-const fil=['dmin','dmax','umin','umax','cmax','fdone','fdiff','ftype','ftext','ford','incBike','fver'];
+const fil=['dmin','dmax','umin','umax','cmax','fdone','fdiff','ftype','ftext','ford','fsav','fver'];
 const fsv=LS.get('rmtb_filters2',{});if(fsv.fver==null)fsv.fver=true;
 const saveF=()=>{const o={};fil.forEach(k=>{const e=$('#'+k);o[k]=e.type==='checkbox'?e.checked:e.value});LS.set('rmtb_filters2',o)};
 fil.forEach(id=>{const el=$('#'+id);if(fsv[id]!=null){if(el.type==='checkbox')el.checked=fsv[id];else el.value=fsv[id]}
-  el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{saveF();if(id==='incBike'){if(results.length)searchArea()}else renderList()})});
-$('#freset').addEventListener('click',()=>{['dmin','dmax','umin','umax','cmax','ftext'].forEach(k=>$('#'+k).value='');$('#fdiff').value='all';$('#fdone').value='all';$('#ftype').value='all';$('#ford').value='near';saveF();renderList()});
+  el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{saveF();renderList()})});
+$('#freset').addEventListener('click',()=>{['dmin','dmax','umin','umax','cmax','ftext'].forEach(k=>$('#'+k).value='');$('#fdiff').value='all';$('#fdone').value='all';$('#ftype').value='all';$('#fsav').value='all';$('#ford').value='near';saveF();renderList()});
 $('#list').addEventListener('click',e=>{const cb=e.target.closest('[data-cmp]');if(cb){const r=shown[+cb.dataset.cmp];if(r&&!toggleCmp(r))cb.checked=false;return}if(e.target.closest('.cmp'))return;const it=e.target.closest('.card');if(it)select(shown[+it.dataset.i])});
 $('#list').addEventListener('keydown',e=>{if(e.key==='Enter'){const it=e.target.closest('.card');if(it)select(shown[+it.dataset.i])}});
 $('#list').addEventListener('mouseover',e=>{const it=e.target.closest('.card');$$('#list .card.hl').forEach(c=>{if(c!==it)hl(+c.dataset.i,false)});if(it&&!it.classList.contains('hl'))hl(+it.dataset.i,true)});
 $('#list').addEventListener('mouseleave',()=>$$('#list .card.hl').forEach(c=>hl(+c.dataset.i,false)));
-$('#mlist').addEventListener('click',e=>{
-  const d=e.target.closest('[data-del]');
-  if(d){e.stopPropagation();if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='¿Seguro?';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='Borrar'}},3000);return}
-    const r=saved[+d.dataset.del];if(r)markDel(r.id);saved.splice(+d.dataset.del,1);persist();renderMis();if(current&&r&&current.id===r.id)renderDetail();return}
-  const it=e.target.closest('.card');if(it)select(saved[+it.dataset.i]);
-});
-$$('#v-mis .seg button').forEach(b=>b.addEventListener('click',()=>{misMode=b.dataset.m;renderMis()}));
-$('#showall').addEventListener('click',showMisOnMap);
-$('#bkExp').addEventListener('click',()=>{download('Rutas MTB copia '+new Date().toLocaleDateString('es-ES').replace(/\//g,'-')+'.json',JSON.stringify({app:'rutas-mtb',v:1,home,saved:saved.map(slim)}),'application/json');say($('#mstat'),'Copia descargada. Ábrela en el otro dispositivo con «Restaurar copia».','ok')});
+$('#bkExp').addEventListener('click',()=>{download('Rutas MTB copia '+new Date().toLocaleDateString('es-ES').replace(/\//g,'-')+'.json',JSON.stringify({app:'rutas-mtb',v:1,home,saved:saved.map(slim)}),'application/json');say($('#bkst'),'Copia descargada. Ábrela en el otro dispositivo con «Restaurar copia».','ok')});
 $('#bkImp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());if(!Array.isArray(j.saved))throw new Error();let n=0;
     j.saved.forEach(o=>{if(o&&Array.isArray(o.segs)&&!saved.some(x=>x.id===o.id)){saved.push(hydrate(o));n++}});
-    if(j.home&&!home)setHome(j.home.lat,j.home.lng,j.home.name);persist();renderMis();say($('#mstat'),n+' rutas añadidas desde la copia (las que ya tenías no se duplican).','ok')}
-  catch(err){say($('#mstat'),'Ese archivo no es una copia de Rutas MTB.','err')}});
+    if(j.home&&!home)setHome(j.home.lat,j.home.lng,j.home.name);persist();renderMis();say($('#bkst'),n+' rutas añadidas desde la copia (las que ya tenías no se duplican).','ok')}
+  catch(err){say($('#bkst'),'Ese archivo no es una copia de Rutas MTB.','err')}});
 $('#det').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!current)return;const r=current;
   if(b.classList.contains('climb')&&r._clp){const c=r._clp[+b.dataset.c],P=getSt(r).prof.slice(c.a,c.b+1).map(x=>[x[2][0],x[2][1]]);drawSel(r);L.polyline(P,{color:'#ffffff',weight:9,opacity:.95}).addTo(layerSel);fit(L.latLngBounds(P));if(!isDesk())setSheet('peek');return}
@@ -2080,10 +2033,12 @@ $('#cmpBox').addEventListener('click',e=>{
 const drop=$('#drop');
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
-drop.addEventListener('drop',e=>{const f=[...(e.dataTransfer.files||[])];if(f.length)importFiles(f)});
-$('#file').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)importFiles(f)});
+drop.addEventListener('drop',e=>{const f=[...(e.dataTransfer.files||[])];if(f.length)importAny(f)});
+$('#file').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)importAny(f)});
+$('#gOpen').addEventListener('click',()=>{genOpen=!genOpen;setX('mine')});
+$('#incOsm').addEventListener('change',()=>{LS.set('rmtb_incosm',$('#incOsm').checked);refreshBlock(true)});$('#incOsm').checked=!!LS.get('rmtb_incosm',false);
 document.addEventListener('dragover',e=>e.preventDefault());
-document.addEventListener('drop',e=>{if(!drop.contains(e.target)){e.preventDefault();const f=[...(e.dataTransfer.files||[])].filter(x=>/\.gpx$/i.test(x.name));if(f.length){showView('mis');importFiles(f)}}});
+document.addEventListener('drop',e=>{if(!drop.contains(e.target)){e.preventDefault();const f=[...(e.dataTransfer.files||[])].filter(x=>/\.(gpx|zip)$/i.test(x.name));if(f.length){showView('explorar');importAny(f)}}});
 let sugg=[];
 $('#sf').addEventListener('submit',async e=>{
   e.preventDefault();const q=$('#q').value.trim();if(!q)return;const ul=$('#sugg');ul.hidden=false;ul.innerHTML='<li class="mu" style="padding:10px">Buscando…</li>';
@@ -2095,11 +2050,10 @@ $('#sugg').addEventListener('click',e=>{
   const b=e.target.closest('[data-s]');if(!b)return;const s=sugg[+b.dataset.s];$('#sugg').hidden=true;
   const bb=s.boundingbox.map(Number);placeName=(s.name||s.display_name.split(',')[0]).trim();$('#q').value=placeName;$('#q').blur();
   map.fitBounds([[bb[0],bb[2]],[bb[1],bb[3]]],{maxZoom:12});if(map.getZoom()<10)map.setZoom(10);
-  showView('explorar');setTimeout(searchArea,350);
+  
 });
 document.addEventListener('click',e=>{if(!e.target.closest('#sf'))$('#sugg').hidden=true});
-map.on('moveend',()=>{const c=map.getCenter();LS.set('rmtb_view',{lat:c.lat,lng:c.lng,z:map.getZoom()});
-  if($('#v-webs').classList.contains('on')){renderLinks();clearTimeout(revTimer);revTimer=setTimeout(()=>{placeName='';ensurePlace()},900)}});
+map.on('moveend',()=>{const c=map.getCenter();LS.set('rmtb_view',{lat:c.lat,lng:c.lng,z:map.getZoom()});});
 map.on('dragstart',()=>{placeName=''});
 window.addEventListener('resize',()=>{if(!isDesk())setSheet(sheet)});
 
@@ -2141,11 +2095,6 @@ if(syncOn())setTimeout(()=>syncNow(true),2500);
 $('#uname').value=LS.get('rmtb_name','')||'';$('#uname').addEventListener('input',()=>{LS.set('rmtb_name',$('#uname').value.trim());syncSoon()});
 $('#pv').value=pace.v;$('#pu').value=pace.u;
 ['pv','pu'].forEach(id=>$('#'+id).addEventListener('input',()=>{const v=parseFloat($('#pv').value),u=parseFloat($('#pu').value);if(v>=5&&v<=40)pace.v=v;if(u>=200&&u<=2000)pace.u=u;LS.set('rmtb_pace',pace);syncSoon();renderList();renderMis();renderCmp();if(current)renderDetail()}));
-$('#gmkey').value=LS.get('rmtb_gmkey','')||'';
-$('#gmsave').addEventListener('click',()=>{const k=$('#gmkey').value.trim();if(!/^AIza[\w-]{20,}$/.test(k)){say($('#gmstat'),'Eso no parece una clave de Google Maps: empieza por «AIza».','warn');return}
-  const old=LS.get('rmtb_gmkey','');LS.set('rmtb_gmkey',k);if(gmOn&&old!==k){say($('#gmstat'),'Clave cambiada. Recarga la página para usarla.','ok');return}enableGoogle(k,false)});
-$('#gmdel').addEventListener('click',()=>{LS.set('rmtb_gmkey','');if(String(LS.get('rmtb_base2','')).startsWith('Google'))LS.set('rmtb_base2','Topográfico');$('#gmkey').value='';say($('#gmstat'),'Clave quitada. Recarga la página para volver a los mapas sin Google.','ok')});
-if(LS.get('rmtb_gmkey',''))enableGoogle(LS.get('rmtb_gmkey',''),true);
 $('#gKm').addEventListener('input',()=>$('#gKmv').textContent=$('#gKm').value);
 function tHint(){const t=+$('#gT').value,up=+$('#gUp').value||0,P=ridePace()||pace,k=Math.round((t-up/P.u)*P.v);$('#gTv').textContent=hm(t);const h=$('#gTHint');h.hidden=$('#gObj').value!=='t';h.textContent=k>=8?`A tu ritmo ${P.n?'real (calculado con '+P.n+' salidas)':'de Ajustes'} son unos ${k} km con ${up} m de desnivel. Si cambias el desnivel, ajusto la distancia.`:'Con ese desnivel no da tiempo: baja el desnivel o sube el tiempo.'}
 $('#gObj').addEventListener('change',()=>{const t=$('#gObj').value==='t';$('#gKL').hidden=t;$('#gTL').hidden=!t;tHint()});$('#gT').addEventListener('input',tHint);$('#gUp').addEventListener('input',tHint);
@@ -2162,14 +2111,13 @@ $('#gGo').addEventListener('click',generate);
 $('#gres').addEventListener('click',e=>{const it=e.target.closest('[data-g]');if(it)select(genResults[+it.dataset.g])});
 $('#xseg').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setX(b.dataset.x)});
 $$('[data-back]').forEach(b=>b.addEventListener('click',()=>{layerSel.clearLayers();showView(prevView||'explorar')}));
-$('#gowebs').addEventListener('click',()=>showView('webs'));
 $('#cmpbar').addEventListener('click',()=>showView('comparar'));
 $('#x3d').addEventListener('click',close3d);
 $('#fly3d').addEventListener('click',fly3d);
 $('#b3d').addEventListener('click',()=>{if(!m3)return;m3base=m3base==='sat'?'topo':'sat';m3.setLayoutProperty('sat','visibility',m3base==='sat'?'visible':'none');m3.setLayoutProperty('topo','visibility',m3base==='topo'?'visible':'none');$('#b3d').textContent=m3base==='sat'?'Mapa topográfico':'Satélite'});
 $('#hbox').addEventListener('click',e=>{const c=e.target.closest('.chipsel button');if(c){const id=c.parentElement.id,v=c.dataset.v;if(id==='hDay')hDay=+v;else if(id==='hTime')hTime=+v;else hLvl=v;c.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===c));recommend();return}
   const r=e.target.closest('[data-rid]');if(r){const x=(catResults||[]).concat(saved).find(z=>z.id===r.dataset.rid);if(x)select(x)}});
-renderMis();renderCmp();setX('cat');showView('inicio');
+renderCmp();setX('nav');showView('inicio');
 /* Diagnóstico de conexión */
 let offClosed=false;const showOffline=()=>{if(!offClosed&&navigator.onLine)$('#offline').hidden=false};netBadge();
 $('#offline').addEventListener('click',()=>{offClosed=true;$('#offline').hidden=true});
