@@ -10,7 +10,9 @@
 <title>Rutas MTB</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Rutas de BTT alrededor de Pamplona: catálogo oficial de Navarra, Wikiloc, generador de rutas circulares y GPX para Garmin.">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -30,6 +32,8 @@ a{color:var(--ac)}
 .mu{color:var(--mu)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .hopts{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.hopts .gh{width:100%;text-align:left}
+.inst .ib,#instset .ib{position:relative;display:grid;gap:6px;background:linear-gradient(135deg,rgba(200,245,60,.14),rgba(200,245,60,.04));border:1px solid rgba(200,245,60,.35);border-radius:16px;padding:12px 40px 12px 14px;margin:0 0 12px;font-size:13.5px}#instset .ib{padding-right:14px}.ib b{font-size:15px}.ib .pri{justify-self:start}.ib .x{position:absolute;top:6px;right:6px;background:none;border:0;color:var(--mu);font-size:16px;min-height:32px;width:32px}
+.qrrow{display:flex;gap:14px;align-items:center;margin:6px 0}.qrrow img{border-radius:12px;background:#fff;flex:none}
 </style>
 </head>
 <body>
@@ -133,7 +137,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
 .wd em{font-style:normal;font-weight:800}
 .card.rec{border-color:rgba(200,245,60,.18)}
 </style>
-    <section id="v-inicio" class="view on"><div id="hbox"></div></section>
+    <section id="v-inicio" class="view on"><div id="instbox" class="inst" hidden></div><div id="hbox"></div></section>
     <section id="v-explorar" class="view">
       <div class="seg" id="xseg"><button data-x="nav" class="on" type="button">Navarra</button><button data-x="wk" type="button">Wikiloc</button><button data-x="mine" type="button">Creadas</button></div>
       <div id="xcat"><p class="lead bl">Rutas BTT oficiales del Gobierno de Navarra: circulares, de más de 20 km y a menos de 100 km de Pamplona.</p><div class="row"><label class="ck"><input type="checkbox" id="incOsm"> Añadir otras rutas señalizadas (OpenStreetMap)</label></div></div>
@@ -433,6 +437,10 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
       <input id="ghtok" type="password" placeholder="Token de GitHub (github_pat_…)" autocomplete="off" spellcheck="false">
       <div class="row"><button id="sysave" class="pri" type="button" style="flex:1">Activar y sincronizar</button><button id="syoff" class="gh" type="button">Desactivar</button></div>
       <p id="syst" class="status"></p>
+      <h3>Instalar y compartir la app</h3>
+      <div id="instset"></div>
+      <div class="qrrow"><img src="qr.png" alt="Código QR de la app" width="132" height="132"><div><p class="mu" style="font-size:13.5px;margin:0 0 8px">Para pasársela a otra persona: que escanee este código con la cámara o envíale el enlace.</p><button id="appShare" class="pri" type="button">Compartir la app</button></div></div>
+      <p class="mu" style="font-size:12.5px;margin:8px 0 14px">Quien la abra verá las rutas de Navarra y podrá crear rutas e importar sus GPX. Sus rutas, su casa y sus ajustes se quedan en su móvil; tus salidas de Garmin siguen cifradas y solo las abres tú.</p>
       <h3>Copia de seguridad</h3>
       <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Descarga un archivo con todas tus rutas guardadas, creadas e importadas, por si cambias de móvil.</p>
       <div class="row"><button id="bkExp" class="gh" type="button">Exportar copia</button><label class="gh" style="display:inline-grid;place-items:center;border:1px solid var(--ln);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;color:var(--tx);font-size:15px">Restaurar copia<input type="file" id="bkImp" accept=".json,application/json" hidden></label></div>
@@ -1973,6 +1981,25 @@ function syncSoon(){if(!syncOn())return;clearTimeout(syncTimer);syncTimer=setTim
 
 /* ================= Sin conexión ================= */
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+/* ---- Instalar como app y compartirla ---- */
+const APPURL='https://migueldalvarez-coder.github.io/Rutas-mtb/';
+let instEv=null;const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function instHTML(full){if(isStandalone())return full?'<p class="mu" style="font-size:13.5px">✓ Ya la tienes instalada como app.</p>':'';
+  if(instEv)return `<div class="ib"><b>Instala Rutas MTB en tu móvil</b><span>Se abre a pantalla completa desde su icono, como cualquier app, y funciona sin cobertura con lo que hayas visto.</span><button class="pri" type="button" data-inst="1">Instalar</button>${full?'':'<button class="x" type="button" data-inst="no" aria-label="Ocultar">✕</button>'}</div>`;
+  if(isIOS)return `<div class="ib"><b>Instala Rutas MTB en tu iPhone</b><span>En Safari, pulsa <b>Compartir</b> <span aria-hidden="true">⬆︎</span> y luego <b>«Añadir a pantalla de inicio»</b>.</span>${full?'':'<button class="x" type="button" data-inst="no" aria-label="Ocultar">✕</button>'}</div>`;
+  return full?'<div class="ib"><span>En Chrome, abre el menú ⋮ y pulsa <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.</span></div>':''}
+function renderInst(){const b=$('#instbox'),h=instHTML(false);b.innerHTML=h;b.hidden=!h||LS.get('rmtb_inst_no',0)>Date.now();$('#instset').innerHTML=instHTML(true)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;renderInst()});
+addEventListener('appinstalled',()=>{instEv=null;renderInst()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-inst]');if(!b)return;
+  if(b.dataset.inst==='no'){LS.set('rmtb_inst_no',Date.now()+30*864e5);renderInst();return}
+  if(instEv){instEv.prompt();try{await instEv.userChoice}catch(x){}instEv=null;renderInst()}});
+$('#appShare').addEventListener('click',async()=>{const d={title:'Rutas MTB',text:'Rutas de BTT alrededor de Pamplona, generador de rutas y GPX para Garmin:',url:APPURL};
+  if(navigator.share){try{await navigator.share(d)}catch(x){}}else{const b=$('#appShare'),o=b.textContent;try{await navigator.clipboard.writeText(APPURL);b.textContent='Enlace copiado'}catch(x){b.textContent=APPURL}setTimeout(()=>b.textContent=o,2500)}});
+renderInst();
+(()=>{const ir=new URLSearchParams(location.search).get('ir');if(!ir)return;history.replaceState(null,'',location.pathname);
+  setTimeout(()=>{if(ir==='crear'){showView('explorar');setX('gen')}else if(ir==='rutas'){showView('explorar');setX('nav')}else if(ir==='salidas')$('[data-t=garmin]').click()},300)})();
 function netBadge(){const b=$('#netb');if(b)b.hidden=navigator.onLine}
 window.addEventListener('online',netBadge);window.addEventListener('offline',netBadge);
 
