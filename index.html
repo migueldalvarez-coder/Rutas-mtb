@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="Rutas de BTT alrededor de Pamplona: catálogo oficial de Navarra, Wikiloc, generador de rutas circulares y GPX para Garmin.">
+<meta name="description" content="Rutas de BTT cerca de ti, tus GPX de Wikiloc, generador de rutas circulares por senderos y GPX para Garmin.">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -36,6 +36,16 @@ a{color:var(--ac)}
 .qrrow{display:flex;gap:14px;align-items:center;margin:6px 0}.qrrow img{border-radius:12px;background:#fff;flex:none}
 .wow{margin:6px 0 4px;font-size:13px;line-height:1.45;color:var(--tx)}.wow b{color:#c8f53c}
 .wowpin{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:#0b0f0d;border:2px solid var(--c);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.onb{position:fixed;inset:0;z-index:3000;background:rgba(5,8,6,.78);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px}
+.onbc{position:relative;width:min(440px,100%);max-height:92vh;overflow:auto;background:#121815;border:1px solid var(--ln);border-radius:22px;padding:26px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.onbs h2{margin:4px 0 8px;font-size:22px}.onbs p{color:var(--mu);font-size:14.5px;line-height:1.5;margin:0 0 14px}.onbs input{width:100%;margin-bottom:12px}
+.onbl{font-size:40px}.onbk{font-size:12px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.06em}
+.onbp{display:grid;gap:8px}.onbp button{display:grid;text-align:left;gap:2px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;color:var(--tx)}.onbp button b{font-size:16px}.onbp button span{font-size:13px;color:var(--mu)}.onbp button.on{border-color:var(--ac);background:rgba(200,245,60,.1)}
+#pacePre{grid-template-columns:repeat(3,minmax(0,1fr))}#pacePre button{padding:10px}#pacePre button b{font-size:14px}#pacePre button span{font-size:11.5px}
+.onbt{padding-left:18px;margin:0 0 16px;font-size:14px;line-height:1.5}.onbt li{margin:4px 0}
+.onbskip{position:absolute;top:10px;right:10px;background:none;border:0;color:var(--mu);font-size:13px;min-height:32px}
+.adv{margin:8px 0}.adv summary{cursor:pointer;color:var(--mu);font-size:13.5px;padding:6px 0}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -63,7 +73,7 @@ a{color:var(--ac)}
 </style>
 <div id="top">
   <div class="brand glass"><i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 20 9 6l5 8 3-4 6 10z" fill="#121a05"/></svg></i><span>Rutas MTB</span></div>
-  <form id="sf" class="glass" autocomplete="off"><input id="q" type="search" placeholder="Busca un lugar: Urbasa, Guara, Pamplona…" aria-label="Buscar lugar"><button type="submit" class="pri">Ir</button><ul id="sugg" class="glass" hidden></ul></form>
+  <form id="sf" class="glass" autocomplete="off"><input id="q" type="search" placeholder="Busca un lugar: Urbasa, Guadarrama, Montseny…" aria-label="Buscar lugar"><button type="submit" class="pri">Ir</button><ul id="sugg" class="glass" hidden></ul></form>
   <button id="loc" class="icb glass" type="button" aria-label="Mi ubicación" title="Mi ubicación"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eef2ee" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </div>
 <div id="netb" class="netb" hidden>Sin conexión · usando lo guardado</div>
@@ -139,10 +149,10 @@ label input,label select{margin-top:5px;background:var(--card2)}
 .wd em{font-style:normal;font-weight:800}
 .card.rec{border-color:rgba(200,245,60,.18)}
 </style>
-    <section id="v-inicio" class="view on"><div id="instbox" class="inst" hidden></div><div id="hbox"></div></section>
+        <section id="v-inicio" class="view on"><div id="instbox" class="inst" hidden></div><div id="hbox"></div></section>
     <section id="v-explorar" class="view">
       <div class="seg" id="xseg"><button data-x="nav" class="on" type="button">Navarra</button><button data-x="wk" type="button">Wikiloc</button><button data-x="mine" type="button">Creadas</button></div>
-      <div id="xcat"><p class="lead bl">Rutas BTT oficiales del Gobierno de Navarra: circulares, de más de 20 km y a menos de 100 km de Pamplona.</p><div class="row"><label class="ck"><input type="checkbox" id="incOsm"> Añadir otras rutas señalizadas (OpenStreetMap)</label></div></div>
+      <div id="xcat"><p class="lead bl" id="xcatLead">Rutas BTT oficiales del Gobierno de Navarra: circulares, de más de 20 km y a menos de 100 km de Pamplona.</p><div class="row" id="incOsmRow"><label class="ck"><input type="checkbox" id="incOsm"> Añadir otras rutas señalizadas (OpenStreetMap)</label></div></div>
       <div id="xwk" hidden></div>
       <div id="xmine" hidden><p class="lead bl">Las rutas que creas o editas y los GPX que importes de otras webs.</p>
         <button id="gOpen" class="pri" type="button" style="width:100%">+ Crear ruta nueva</button>
@@ -330,16 +340,24 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
       <div id="glist" hidden><div id="gsum"></div>
       <div id="rbox" hidden><input id="rq" type="search" placeholder="Buscar por nombre o fecha" style="margin-top:12px"><ul id="rlist" class="rlist"></ul><button id="rmore" class="gh" type="button" style="width:100%;margin-top:8px" hidden>Ver más</button></div>
       </div>
-      <details id="gconn"><summary>Conexión con Garmin</summary>
+      <div id="gintro">
+      <div class="sec">Importa tus salidas</div>
+      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Con tus salidas la app sabe qué rutas has hecho, calcula tu forma y tu ritmo real, y te enseña tus subidas.</p>
+      <label class="drop"><input type="file" id="gfile" accept=".fit,.gpx,.zip" multiple hidden><b>Importar mis salidas</b><span>Archivos FIT o GPX, o un ZIP con muchos</span></label>
+      <details class="adv"><summary>¿Cómo saco mis salidas?</summary><ul class="steps">
+        <li><b>Garmin, una salida:</b> en connect.garmin.com abre la actividad → ⚙ → «Exportar original».</li>
+        <li><b>Garmin, todas:</b> en connect.garmin.com → tu cuenta → Privacidad → «Exportar tus datos». Te llega un ZIP por correo: impórtalo tal cual.</li>
+        <li><b>Strava, todas:</b> en la web, Ajustes → Mi cuenta → «Descargar o eliminar tu cuenta» → «Solicita tu archivo». Te llega un ZIP: impórtalo tal cual.</li>
+        <li><b>Wahoo, Suunto, Polar…:</b> exporta las actividades en FIT o GPX.</li></ul></details>
+      </div>
+      <p style="margin:14px 0 4px"><a href="#" id="gconnShow" class="mu" style="font-size:12.5px">¿Tienes configurada la descarga automática desde Garmin?</a></p>
+      <details id="gconn" hidden><summary>Descarga automática desde Garmin</summary>
       <p class="mu" style="font-size:13.5px;margin:4px 0 10px">GitHub descarga tus salidas de Garmin cada noche y las guarda cifradas con tu contraseña. Escríbela aquí una vez para cargarlas.</p>
       <input id="gpw" type="password" placeholder="Contraseña de tus salidas" autocomplete="current-password" spellcheck="false">
       <div class="row"><button id="gload" class="pri" type="button" style="flex:1">Cargar mis salidas</button></div>
       <p id="gstat" class="status"></p>
       <div class="row"><a class="gh" style="display:inline-grid;place-items:center;border:1px solid var(--ln);border-radius:12px;min-height:44px;padding:0 14px;text-decoration:none;color:var(--tx);font-weight:600" href="https://github.com/migueldalvarez-coder/Rutas-mtb/actions/workflows/garmin.yml" target="_blank" rel="noopener">Sincronizar ahora en GitHub</a><button id="gforget" class="gh" type="button">Olvidar contraseña</button></div>
       <div class="row" id="grow" hidden><button id="gshow" class="gh" type="button">Ver mis salidas al explorar</button><button id="gwipe" class="gh" type="button">Borrar mis salidas</button></div>
-      <div class="sec">Importar archivos</div>
-      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">FIT, GPX o ZIP (por ejemplo, la exportación de datos de Garmin).</p>
-      <label class="drop"><input type="file" id="gfile" accept=".fit,.gpx,.zip" multiple hidden><b>Importar mis salidas</b><span>FIT, GPX o ZIP</span></label>
       </details>
     </section>
 
@@ -433,22 +451,29 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
       <div class="row"><input id="homeAddr" type="text" placeholder="Tu dirección (calle, número y localidad)" autocomplete="street-address" style="flex:1"><button id="homeFind" class="pri" type="button">Buscar</button></div><ul id="homeOpts" class="hopts" hidden></ul>
       <div class="homebar"><span>Ahora: <b id="homeLbl">sin fijar</b></span><button id="homeMe" class="gh" type="button">Mi ubicación</button><button id="homeCenter" class="gh" type="button">Centro del mapa</button><button id="homePick" class="gh" type="button">Tocar en el mapa</button></div>
       <p class="mu" style="font-size:12px;margin:6px 0 0">Tu dirección solo se guarda en este dispositivo (y cifrada si activas la sincronización). No se publica en la web.</p>
-      <h3>Sincronizar entre dispositivos</h3>
-      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Mantiene iguales tus rutas guardadas, «Quiero hacer», tu casa y tu ritmo en el móvil y el ordenador. Se guardan cifrados con la contraseña de tus salidas, en tu repositorio de GitHub. Necesitas un token de GitHub con permiso de escritura en «Contents» del repositorio Rutas-mtb (<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crearlo</a>).</p>
-      <input id="ghtok" type="password" placeholder="Token de GitHub (github_pat_…)" autocomplete="off" spellcheck="false">
-      <div class="row"><button id="sysave" class="pri" type="button" style="flex:1">Activar y sincronizar</button><button id="syoff" class="gh" type="button">Desactivar</button></div>
-      <p id="syst" class="status"></p>
+      <h3>Tu ritmo</h3>
+      <div class="onbp" id="pacePre"><button type="button" data-pace="12,450"><b>Tranquilo</b><span>12 km/h · 450 m/h</span></button><button type="button" data-pace="15,600"><b>Normal</b><span>15 km/h · 600 m/h</span></button><button type="button" data-pace="18,800"><b>Rápido</b><span>18 km/h · 800 m/h</span></button></div>
+      <details class="adv"><summary>Ajustar a mano</summary>
+      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Para calcular el tiempo de cada ruta: velocidad en llano más el tiempo extra por la subida.</p>
+      <div class="grid2"><label>Velocidad en llano (km/h)<input id="pv" type="number" min="5" max="40" step="0.5" inputmode="decimal"></label><label>Subida por hora (m)<input id="pu" type="number" min="200" max="2000" step="50" inputmode="numeric"></label></div>
+      </details>
+      <p class="mu" style="font-size:12.5px;margin:6px 0 0">Si importas tus salidas, el tiempo de las rutas se calcula con tu ritmo real.</p>
       <h3>Instalar y compartir la app</h3>
       <div id="instset"></div>
       <div class="qrrow"><img src="qr.png" alt="Código QR de la app" width="132" height="132"><div><p class="mu" style="font-size:13.5px;margin:0 0 8px">Para pasársela a otra persona: que escanee este código con la cámara o envíale el enlace.</p><button id="appShare" class="pri" type="button">Compartir la app</button></div></div>
-      <p class="mu" style="font-size:12.5px;margin:8px 0 14px">Quien la abra verá las rutas de Navarra y podrá crear rutas e importar sus GPX. Sus rutas, su casa y sus ajustes se quedan en su móvil; tus salidas de Garmin siguen cifradas y solo las abres tú.</p>
+      <p class="mu" style="font-size:12.5px;margin:8px 0 14px">Al abrirla por primera vez, la app le pregunta desde dónde sale y cómo va en bici, y le enseña las rutas de su zona (en cualquier parte de España). Sus rutas, su casa y sus ajustes se quedan en su móvil; nada de lo tuyo se mezcla con lo suyo.</p>
       <h3>Copia de seguridad</h3>
       <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Descarga un archivo con todas tus rutas guardadas, creadas e importadas, por si cambias de móvil.</p>
       <div class="row"><button id="bkExp" class="gh" type="button">Exportar copia</button><label class="gh" style="display:inline-grid;place-items:center;border:1px solid var(--ln);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;color:var(--tx);font-size:15px">Restaurar copia<input type="file" id="bkImp" accept=".json,application/json" hidden></label></div>
       <p id="bkst" class="status"></p>
-      <h3>Tu ritmo</h3>
-      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Para calcular el tiempo de cada ruta: velocidad en llano más el tiempo extra por la subida.</p>
-      <div class="grid2"><label>Velocidad en llano (km/h)<input id="pv" type="number" min="5" max="40" step="0.5" inputmode="decimal"></label><label>Subida por hora (m)<input id="pu" type="number" min="200" max="2000" step="50" inputmode="numeric"></label></div>
+      <button id="onbAgain" class="gh" type="button" style="width:100%;margin:14px 0 4px">Volver a configurar la app desde el principio</button>
+      <details id="advsync" class="adv" hidden><summary>Avanzado: sincronizar con GitHub</summary>
+      <p class="mu" style="font-size:13px;margin:6px 0 0"><b>Sincronizar entre dispositivos</b></p>
+      <p class="mu" style="font-size:13.5px;margin:4px 0 10px">Mantiene iguales tus rutas guardadas, «Quiero hacer», tu casa y tu ritmo en el móvil y el ordenador. Se guardan cifrados con la contraseña de tus salidas, en tu repositorio de GitHub. Necesitas un token de GitHub con permiso de escritura en «Contents» del repositorio Rutas-mtb (<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crearlo</a>).</p>
+      <input id="ghtok" type="password" placeholder="Token de GitHub (github_pat_…)" autocomplete="off" spellcheck="false">
+      <div class="row"><button id="sysave" class="pri" type="button" style="flex:1">Activar y sincronizar</button><button id="syoff" class="gh" type="button">Desactivar</button></div>
+      <p id="syst" class="status"></p>
+      </details>
       <h3>Pasar una ruta al Garmin Edge</h3>
       <ol>
         <li>En la ficha de la ruta pulsa <b>Descargar GPX</b>. Lleva altitudes para que el Edge muestre el perfil.</li>
@@ -514,6 +539,13 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 .pin.sel{transform:scale(1.25);border-color:#fff}
 @media(max-width:820px){.leaflet-bottom{bottom:var(--sh,46dvh)}}
 </style>
+<div id="onb" class="onb" hidden><div class="onbc">
+  <div class="onbs" data-s="1"><div class="onbl">🚵</div><h2>Bienvenido a Rutas MTB</h2><p>Rutas de BTT cerca de ti, un generador de rutas circulares por senderos y GPX para tu Garmin. Configurarla lleva un minuto.</p><input id="onbName" type="text" placeholder="Tu nombre (opcional)" autocomplete="given-name"><button class="pri" type="button" data-onb="2">Empezar</button></div>
+  <div class="onbs" data-s="2" hidden><div class="onbk">Paso 1 de 2</div><h2>¿Desde dónde sales?</h2><p>Tu casa o el sitio desde el que sueles salir. Se guarda solo en tu móvil.</p><button class="pri" type="button" id="onbGps" style="width:100%">📍 Usar mi ubicación</button><div class="row" style="margin-top:10px"><input id="onbAddr" type="text" placeholder="O escribe tu pueblo o dirección" style="flex:1"><button id="onbFind" class="gh" type="button">Buscar</button></div><ul id="onbOpts" class="hopts"></ul><p id="onbSt" class="status"></p></div>
+  <div class="onbs" data-s="3" hidden><div class="onbk">Paso 2 de 2</div><h2>¿Cómo vas en bici?</h2><p>Para calcular cuánto te lleva cada ruta. Si luego importas tus salidas, la app usa tu ritmo real.</p><div class="onbp"><button type="button" data-pace="12,450"><b>Tranquilo</b><span>Salgo de vez en cuando</span></button><button type="button" data-pace="15,600"><b>Normal</b><span>Salgo a menudo</span></button><button type="button" data-pace="18,800"><b>Rápido</b><span>Entreno</span></button></div></div>
+  <div class="onbs" data-s="4" hidden><div class="onbl">✅</div><h2>Todo listo</h2><p id="onbSum"></p><ul class="onbt"><li><b>Rutas:</b> las rutas señalizadas de tu zona, tus GPX de Wikiloc y las que crees.</li><li><b>Crear ruta:</b> dices km y desnivel, y te propone rutas circulares por senderos.</li><li><b>Salidas:</b> importa tus actividades para ver tu forma y qué rutas has hecho.</li><li>En cada ruta, <b>Descargar GPX</b> para llevarla en tu Garmin.</li></ul><button class="pri" type="button" data-onb="end" style="width:100%">Ver rutas cerca de mí</button></div>
+  <button class="onbskip" type="button" data-onb="skip">Ahora no</button>
+</div></div>
 <script>
 {
 /* ================= Utilidades ================= */
@@ -730,8 +762,46 @@ async function loadTrails(){
   }catch(e){say(st,'No se pudieron cargar los senderos ('+e.message+').','err')}
 }
 
+/* ================= Tu zona: catálogo de Navarra o rutas señalizadas de OpenStreetMap ================= */
+const PAMP=[42.8125,-1.6458];
+function nearMode(){return !!home&&hav([home.lat,home.lng],PAMP)>110000}
+function isOwner(){return !!(LS.get('rmtb_gpw','')||LS.get('rmtb_ghtok',''))}
+function wkLocal(){return isOwner()||!home||hav([home.lat,home.lng],PAMP)<30000}
+function updZone(){const n=nearMode(),b=$('#xseg [data-x=nav]');if(b)b.textContent=n?'Cerca de ti':'Navarra';
+  $('#xcatLead').textContent=n?`Rutas de BTT señalizadas a menos de 40 km de ${home.name&&home.name!=='punto elegido'?home.name:'tu punto de salida'} (OpenStreetMap). Si hay pocas, crea las tuyas en «Creadas».`:'Rutas BTT oficiales del Gobierno de Navarra: circulares, de más de 20 km y a menos de 100 km de Pamplona.';
+  $('#incOsmRow').hidden=n}
+async function loadNear(){
+  const st=$('#status'),c=[home.lat,home.lng];catNear=true;updZone();busy(st,'Buscando rutas de BTT señalizadas cerca de '+(home.name||'ti')+'…');
+  const a=`(around:40000,${c[0].toFixed(4)},${c[1].toFixed(4)})`;
+  const Q=x=>`[out:json][timeout:120];(${x})->.r;.r out geom;way(r.r);out tags;`;
+  try{let R=parseRelations(await overpass(Q(`relation["type"="route"]["route"="mtb"]${a};`)));
+    if(R.length<8){try{R=parseRelations(await overpass(Q(`relation["type"="route"]["route"="mtb"]${a};relation["type"="route"]["route"="bicycle"]["network"~"^(lcn|rcn)$"]${a};`)))}catch(e){}}
+    R=R.filter(r=>routeLen(r)>=8000);bgRun++;catResults=R;
+    if(xmode==='nav')refreshBlock(true);else results=blockSet(xmode);if($('#v-inicio').classList.contains('on'))recommend();
+    say(st,R.length?`${R.length} rutas señalizadas cerca de ti. Toca una para ver su ficha, o crea rutas a tu medida en «Creadas».`:'No hay rutas de BTT señalizadas cerca. Crea las tuyas en «Creadas»: el generador funciona en cualquier sitio.',R.length?'ok':'warn');
+    setTimeout(bgWork,60);
+  }catch(e){catLoaded=false;say(st,'No se pudo consultar OpenStreetMap ('+(e.name==='AbortError'?'tardó demasiado':e.message)+'). Vuelve a abrir «Rutas» en un momento.','err')}
+}
+function homeChanged(was){if(nearMode()!==was||nearMode()){catLoaded=false;catResults=null;updZone();if(xmode==='nav'&&$('#v-explorar').classList.contains('on'))setX('nav');else if(!$('#onb').hidden){}else{catLoaded=true;loadCatalog()}}}
+/* ---- Asistente de bienvenida ---- */
+function onbStep(n){$$('#onb .onbs').forEach(x=>x.hidden=x.dataset.s!==String(n));$('#onb .onbskip').hidden=n===4}
+function onbOpen(){$('#onb').hidden=false;$('#onbName').value=LS.get('rmtb_name','')||'';onbStep(1)}
+function onbClose(done){$('#onb').hidden=true;LS.set('rmtb_onb',1);if(done&&home){map.setView([home.lat,home.lng],11);catLoaded=false;catResults=null;updZone();$('[data-t=explorar]').click();setX('nav')}}
+async function onbGeo(q){const o=$('#onbOpts');o.innerHTML='<li class="mu">Buscando…</li>';let R=[];
+  try{R=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=es&q='+encodeURIComponent(q))).json()}catch(e){}
+  if(!R.length){o.innerHTML='<li class="mu">No lo encuentro. Prueba solo con el nombre del pueblo o la ciudad.</li>';return}
+  o.innerHTML=R.map((x,i)=>`<li><button class="gh" type="button" data-h="${i}">${esc(x.display_name.split(',').slice(0,3).join(','))}</button></li>`).join('');
+  o.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=R[+b.dataset.h],a=x.address||{};setHome(+x.lat,+x.lon,a.village||a.town||a.city||a.suburb||a.municipality||x.name||'Casa');o.innerHTML='';onbStep(3)}}
+$('#onb').addEventListener('click',e=>{const b=e.target.closest('[data-onb]');if(b){const v=b.dataset.onb;
+    if(v==='2'){LS.set('rmtb_name',$('#onbName').value.trim());$('#uname').value=$('#onbName').value.trim();onbStep(2)}else if(v==='end')onbClose(true);else if(v==='skip')onbClose(false);return}
+  const pc=e.target.closest('[data-pace]');if(pc){setPace(pc.dataset.pace);$('#onbSum').textContent=`Sales desde ${home&&home.name||'tu punto de salida'}. ${nearMode()?'Te enseño las rutas de BTT señalizadas de tu zona.':'Te enseño el catálogo oficial de rutas de Navarra.'} Todo esto lo puedes cambiar en Ajustes.`;onbStep(4)}});
+$('#onbFind').addEventListener('click',()=>{const q=$('#onbAddr').value.trim();if(q)onbGeo(q)});$('#onbAddr').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=$('#onbAddr').value.trim();if(q)onbGeo(q)}});
+$('#onbGps').addEventListener('click',()=>{const st=$('#onbSt');if(!navigator.geolocation){say(st,'Tu navegador no da la ubicación: escribe tu pueblo.','warn');return}busy(st,'Buscando tu ubicación…');
+  navigator.geolocation.getCurrentPosition(p=>{say(st,'','');setHome(p.coords.latitude,p.coords.longitude,null);onbStep(3)},()=>say(st,'No he podido saber dónde estás. Escribe tu pueblo o dirección.','warn'),{enableHighAccuracy:true,timeout:15000})});
+function setPace(str){const [v,u]=str.split(',').map(Number);pace.v=v;pace.u=u;LS.set('rmtb_pace',pace);$('#pv').value=v;$('#pu').value=u;$$('[data-pace]').forEach(b=>b.classList.toggle('on',b.dataset.pace===str));if(typeof syncSoon==='function')syncSoon()}
 /* ================= Catálogo ================= */
 async function loadCatalog(){
+  if(nearMode())return loadNear();catNear=false;updZone();
   const st=$('#status');busy(st,'Cargando el catálogo de rutas…');
   try{const res=await fetch('data/catalogo.json?t='+Math.floor(Date.now()/36e5),{cache:'no-cache'});
     if(res.status===404){say(st,'El catálogo todavía se está preparando. Prueba en unos minutos.','warn');return}
@@ -1412,11 +1482,11 @@ function setGmode(m){gmode=m;$$('#gseg button').forEach(b=>b.classList.toggle('o
 
 
 /* ================= Navegación simplificada ================= */
-let xmode='nav',genOpen=false,catLoaded=false,wkData=null,catResults=null,zonaResults=[];
+let catNear=false,xmode='nav',genOpen=false,catLoaded=false,wkData=null,catResults=null,zonaResults=[];
 function updCmpBar(v){const n=cmp.size,cur=v||($('.view.on')||{id:''}).id.slice(2);$('#cmpbar').hidden=!n||cur==='comparar'||cur==='salida'||cur==='garmin'||cur==='ayuda'||cur==='inicio'}
 const isWk=r=>/wikiloc/i.test(r.source||'');
 const isCatR=r=>!!r.full||/IDENA|Gobierno de Navarra|OpenStreetMap/.test(r.source||'');
-function blockSet(m){if(m==='nav')return (catResults||[]).filter(r=>$('#incOsm').checked||/IDENA|Navarra/.test(r.source||''));if(m==='wk')return saved.filter(isWk);return saved.filter(r=>!isWk(r)&&!isCatR(r))}
+function blockSet(m){if(m==='nav'&&catNear)return catResults||[];if(m==='nav')return (catResults||[]).filter(r=>$('#incOsm').checked||/IDENA|Navarra/.test(r.source||''));if(m==='wk')return saved.filter(isWk);return saved.filter(r=>!isWk(r)&&!isCatR(r))}
 function refreshBlock(fit0){if(xmode==='nav'&&!catResults)return;results=blockSet(xmode);bgRun++;renderList();
   const e=$('#list .empty');if(!results.length)$('#list').innerHTML='<li class="empty">'+(xmode==='wk'?'Aún no has importado rutas de Wikiloc. Pulsa «Importar GPX de Wikiloc» y elige los archivos que descargaste.':'Aún no tienes rutas creadas ni importadas.')+'</li>';
   if(fit0&&layerRes.getLayers().length)fit(layerRes.getBounds());if(results.length)setTimeout(bgWork,60)}
@@ -1439,10 +1509,10 @@ async function renderWk(){
   const W=wkData,sel=W.seleccion||[],nImp=sel.filter(wkMatch).length,mine=saved.filter(isWk).length;
   const item=(w,isNew)=>{const m=wkMatch(w);return `<li><b>${esc(w.name)}</b><small>${[w.km?w.km+' km':'',w.desnivel?'+'+w.desnivel+' m':'',w.dif||'',w.rating?'★ '+String(w.rating).replace('.',','):'',isNew&&w.found?'<span class="new">nueva · '+esc(new Date(w.found).toLocaleDateString('es-ES',{day:'numeric',month:'short'}))+'</span>':'',m?'<span class="new">✓ en el mapa</span>':''].filter(Boolean).join(' · ')}</small><span class="btns">${m?`<a class="m" href="#" data-wkopen="${esc(m.id)}">Ver ruta</a>`:`<a class="m" href="${esc(w.download)}" target="_blank" rel="noopener">Descargar GPX</a>`}<a href="${esc(w.url)}" target="_blank" rel="noopener">Ver en Wikiloc</a></span></li>`};
   const nov=(W.novedades||[]).slice().sort((a,b)=>String(b.found).localeCompare(String(a.found)));
-  box.innerHTML=`<p class="lead bl">Tus rutas de Wikiloc, todas en el mapa. ${mine?'Tienes '+mine+' importadas':'Aún no has importado ninguna'}${sel.length?' · '+nImp+' de las '+sel.length+' recomendadas':''}.</p>
-    <label class="drop"><input type="file" id="wkfile" accept=".gpx,.zip,application/gpx+xml" multiple hidden><b>Importar GPX de Wikiloc</b><span>Elige todos los que descargaste a la vez, o un ZIP. Solo se guardan en tu dispositivo (y cifrados si sincronizas).</span></label>
-    ${nov.length?`<div class="sec">Novedades de la semana</div><ul class="wkl">${nov.map(w=>item(w,true)).join('')}</ul>`:''}
-    <details class="wkd"><summary>Recomendadas cerca de casa · ${sel.length}${nov.length?'':' · sin novedades esta semana'}</summary><ul class="wkl">${sel.map(w=>item(w,false)).join('')}</ul></details>`;
+  box.innerHTML=`<p class="lead bl">Tus rutas de Wikiloc, todas en el mapa. ${mine?'Tienes '+mine+' importadas':'Aún no has importado ninguna'}${sel.length&&wkLocal()?' · '+nImp+' de las '+sel.length+' recomendadas':''}.</p>
+    <label class="drop"><input type="file" id="wkfile" accept=".gpx,.zip,application/gpx+xml" multiple hidden><b>Importar GPX de Wikiloc</b><span>Elige todos los que descargaste a la vez, o un ZIP. Solo se guardan en tu dispositivo${isOwner()?' (y cifrados si sincronizas)':''}.</span></label>
+    ${!wkLocal()?'<p class="mu" style="font-size:13px">Descarga en Wikiloc los GPX que te gusten (botón Descargar → GPX) e impórtalos aquí: aparecerán todos juntos en el mapa.</p>':''}${wkLocal()&&nov.length?`<div class="sec">Novedades de la semana</div><ul class="wkl">${nov.map(w=>item(w,true)).join('')}</ul>`:''}
+    ${wkLocal()?`<details class="wkd"><summary>Recomendadas cerca de casa · ${sel.length}${nov.length?'':' · sin novedades esta semana'}</summary><ul class="wkl">${sel.map(w=>item(w,false)).join('')}</ul></details>`:''}`;
   const wf=$('#wkfile');if(wf)wf.addEventListener('change',async e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;await importAny(f)});
   box.onclick=e=>{const a=e.target.closest('[data-wkopen]');if(!a)return;e.preventDefault();const r=saved.find(x=>x.id===a.dataset.wkopen);if(r)select(r)};
 }
@@ -1803,7 +1873,7 @@ async function recommend(){
       if(hLvl==='suave')sc+=(lv>1?0.5:0)+Math.max(0,upk-20)/40;else if(hLvl==='exigente')sc+=(lv<3?0.35:0)+Math.max(0,25-upk)/40;else sc+=lv===2?0:0.2;
       if(fs&&fs.tsb<-25&&hLvl!=='suave')sc+=lv>=3?0.4:0;
       const d=doneOf(r);if(d)sc+=d.s==='done'?0.6:d.s==='part'?0.2:-0.1;sc+=drive/300;return {r,st,t,drive,sc,d}}).filter(Boolean).sort((a,b)=>a.sc-b.sc).slice(0,12);
-  if(!pre.length){box.innerHTML='<p class="empty">No hay rutas del catálogo que encajen con ese tiempo. Prueba con otra duración o crea una a medida en Rutas → Crear.</p>';return}
+  if(!pre.length){box.innerHTML='<p class="empty">No hay rutas de tu zona que encajen con ese tiempo. Prueba otra duración o deja que te cree una a medida.</p><button class="pri" type="button" style="width:100%">Crear una ruta a mi medida</button>';box.querySelector('button').onclick=()=>{showView('explorar');setX('gen')};return}
   try{const W=await wxMulti(pre.map(x=>centerOf(x.r)),5);if(seq!==recSeq)return;pre.forEach((x,i)=>{const w=dayWx(W[i],hDay);x.w=w;if(w.prob>60)x.sc+=0.6;else if(w.prob>35)x.sc+=0.25;const path=(x.r.surf&&x.r.surf.path)||0.4;if(w.mud>10)x.sc+=0.5*path;else if(w.mud>3)x.sc+=0.2*path;if(w.wind>45)x.sc+=0.3})}catch(e){}
   pre.sort((a,b)=>a.sc-b.sc);const top=pre.slice(0,3);
   box.innerHTML=`<ul class="cards">${top.map((x,i)=>{const r=x.r,w=x.w,m=w?mudOf(w.mud):null;
@@ -2028,9 +2098,19 @@ addEventListener('appinstalled',()=>{instEv=null;renderInst()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-inst]');if(!b)return;
   if(b.dataset.inst==='no'){LS.set('rmtb_inst_no',Date.now()+30*864e5);renderInst();return}
   if(instEv){instEv.prompt();try{await instEv.userChoice}catch(x){}instEv=null;renderInst()}});
-$('#appShare').addEventListener('click',async()=>{const d={title:'Rutas MTB',text:'Rutas de BTT alrededor de Pamplona, generador de rutas y GPX para Garmin:',url:APPURL};
+$('#appShare').addEventListener('click',async()=>{const d={title:'Rutas MTB',text:'Rutas de BTT cerca de ti, generador de rutas circulares por senderos y GPX para Garmin:',url:APPURL};
   if(navigator.share){try{await navigator.share(d)}catch(x){}}else{const b=$('#appShare'),o=b.textContent;try{await navigator.clipboard.writeText(APPURL);b.textContent='Enlace copiado'}catch(x){b.textContent=APPURL}setTimeout(()=>b.textContent=o,2500)}});
 renderInst();
+/* ---- Arranque para cualquier usuario ---- */
+updZone();
+if(home||isOwner())LS.set('rmtb_onb',1);
+if(!LS.get('rmtb_onb',0))setTimeout(onbOpen,600);
+$('#advsync').hidden=!isOwner();
+if(isOwner()){$('#gconn').hidden=false;$('#gconnShow').parentElement.hidden=true}
+$('#gconnShow').addEventListener('click',e=>{e.preventDefault();$('#gconn').hidden=false;$('#gconn').open=true;$('#gconnShow').parentElement.hidden=true;$('#advsync').hidden=false});
+$('#onbAgain').addEventListener('click',onbOpen);
+$('#pacePre').addEventListener('click',e=>{const b=e.target.closest('[data-pace]');if(b)setPace(b.dataset.pace)});
+$$('#pacePre [data-pace]').forEach(b=>b.classList.toggle('on',b.dataset.pace===pace.v+','+pace.u));
 (()=>{const ir=new URLSearchParams(location.search).get('ir');if(!ir)return;history.replaceState(null,'',location.pathname);
   setTimeout(()=>{if(ir==='crear'){showView('explorar');setX('gen')}else if(ir==='rutas'){showView('explorar');setX('nav')}else if(ir==='salidas')$('[data-t=garmin]').click()},300)})();
 function netBadge(){const b=$('#netb');if(b)b.hidden=navigator.onLine}
@@ -2072,7 +2152,7 @@ function setSheet(s,px){
 if(!isDesk())setSheet('half');
 
 /* ================= Casa / ubicación ================= */
-function setHome(lat,lng,name){home={lat,lng,name:name||'punto elegido'};LS.set('rmtb_home',home);$('#homeLbl').textContent=home.name;drawHome();
+function setHome(lat,lng,name){const was=nearMode();home={lat,lng,name:name||'punto elegido'};LS.set('rmtb_home',home);$('#homeLbl').textContent=home.name;drawHome();if(typeof homeChanged==='function')homeChanged(was);
   results.forEach(r=>{r.drive=null});driveTimes(results).then(renderList);
   if(!name)fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=es&lat=${lat}&lon=${lng}`).then(r=>r.json()).then(j=>{const a=j.address||{};home.name=a.city||a.town||a.village||a.municipality||'punto elegido';LS.set('rmtb_home',home);$('#homeLbl').textContent=home.name}).catch(()=>{})}
 if(home){$('#homeLbl').textContent=home.name||'casa';drawHome()}
