@@ -115,7 +115,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
 .fbar button{min-height:34px;padding:4px 10px;font-size:13px}
 </style>
     <section id="v-explorar" class="view on">
-      <div class="seg" id="xseg"><button data-x="cat" class="on" type="button">Catálogo</button><button data-x="zona" type="button">En el mapa</button><button data-x="wk" type="button">Wikiloc</button></div>
+      <div class="seg" id="xseg"><button data-x="cat" class="on" type="button">Catálogo</button><button data-x="zona" type="button">En el mapa</button><button data-x="gen" type="button">Crear</button><button data-x="wk" type="button">Wikiloc</button></div>
       <div id="xcat"></div>
       <div id="xzona" hidden>
         <button id="go" class="pri" type="button" style="width:100%">Buscar rutas en la zona del mapa</button>
@@ -146,6 +146,30 @@ label input,label select{margin-top:5px;background:var(--card2)}
       <ul id="list" class="cards"></ul>
       </div>
       <div id="xwk" hidden></div>
+      <div id="xgen" hidden>
+        <p class="lead">Dime cómo quieres la ruta y la calculo por caminos reales. Te propongo las tres que mejor encajan.</p>
+        <div class="gf"><span>Salida</span><b id="gOrig">sin elegir</b></div>
+        <div class="row"><button id="gHome" class="gh" type="button">Mi casa</button><button id="gCenter" class="gh" type="button">Centro del mapa</button><button id="gPick" class="gh" type="button">Tocar en el mapa</button></div>
+        <div class="grid2">
+          <label>Tipo<select id="gLoop"><option value="loop">Circular</option><option value="line">Hasta otro punto</option></select></label>
+          <label>Terreno<select id="gTer"><option value="sendero">Más sendero</option><option value="mixto" selected>Mixto</option><option value="pista">Más pista</option></select></label>
+          <label>Distancia: <b id="gKmv">40</b> km<input id="gKm" type="range" min="10" max="120" step="5" value="40"></label>
+          <label>Desnivel +: <b id="gUpv">800</b> m<input id="gUp" type="range" min="0" max="3000" step="100" value="800"></label>
+          <label>Pendiente máxima<select id="gSmax"><option value="0">Sin límite</option><option value="12">12 %</option><option value="15" selected>15 %</option><option value="20">20 %</option><option value="25">25 %</option></select></label>
+          <label>Subidas<select id="gCl"><option value="any">Me da igual</option><option value="una">Una subida principal</option><option value="varias">Varias subidas</option></select></label>
+        </div>
+        <div class="row" id="gDestRow" hidden><button id="gDest" class="gh" type="button">Elegir llegada en el mapa</button><span class="mu" id="gDestL" style="font-size:13px"></span></div>
+        <div class="row"><label class="ck"><input type="checkbox" id="gNoAsf" checked> Evitar asfalto</label></div>
+        <button id="gGo" class="pri" type="button" style="width:100%">Generar rutas</button>
+        <p id="gstat2" class="status"></p>
+        <ul id="gres" class="cards"></ul>
+        <p class="mu" style="font-size:12px;margin-top:10px">Rutas calculadas con BRouter sobre caminos de OpenStreetMap. Revisa el recorrido antes de salir: un camino puede estar cerrado o ser privado aunque figure en el mapa.</p>
+      </div>
+<style>
+.gf{display:flex;justify-content:space-between;gap:8px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px}.gf span{color:var(--mu)}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--ac);height:32px}
+.gfit{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}.gfit em{font-style:normal;padding:2px 7px;border-radius:7px;background:var(--card2)}.gfit em.y{background:rgba(63,212,138,.18);color:#9be8bf}.gfit em.n{background:rgba(255,210,63,.16);color:#ffd23f}
+</style>
     </section>
 
 <style>
@@ -1351,7 +1375,8 @@ let xmode='cat',catLoaded=false,wkData=null,catResults=null,zonaResults=[];
 function updCmpBar(v){const n=cmp.size,cur=v||($('.view.on')||{id:''}).id.slice(2);$('#cmpbar').hidden=!n||cur==='comparar'||cur==='salida'||cur==='garmin'||cur==='ayuda'}
 function setX(m){
   xmode=m;$$('#xseg button').forEach(b=>b.classList.toggle('on',b.dataset.x===m));
-  $('#xcat').hidden=m!=='cat';$('#xzona').hidden=m!=='zona';$('#xres').hidden=m==='wk';$('#xwk').hidden=m!=='wk';
+  $('#xcat').hidden=m!=='cat';$('#xzona').hidden=m!=='zona';$('#xres').hidden=m==='wk'||m==='gen';$('#xwk').hidden=m!=='wk';$('#xgen').hidden=m!=='gen';
+  if(m==='gen'&&!genOrigin&&home)setGenOrigin([home.lat,home.lng],home.name||'Mi casa');
   if(m!=='cat'&&results===catResults){}
   if(m==='cat'){if(!catLoaded){catLoaded=true;loadCatalog()}else if(catResults&&results!==catResults){zonaResults=results;results=catResults;bgRun++;renderList();if(layerRes.getLayers().length)fit(layerRes.getBounds())}}
   if(m==='zona'&&results===catResults){results=zonaResults;bgRun++;renderList()}
@@ -1426,6 +1451,82 @@ function fly3d(){
     const pp=$('#p3d');if(pp)pp.textContent=km(d)+' de '+km(L2)+' km';
     if(f<1)fly=requestAnimationFrame(step);else stopFly()};
   fly=requestAnimationFrame(step);
+}
+
+/* ================= Generador de rutas ================= */
+let genOrigin=null,genMk=null,genPick=false,genDest=null,genDestMk=null,genRun=0;
+const GT={sendero:{p:'mtb',lab:'Más sendero'},mixto:{p:'mtb',lab:'Mixto'},pista:{p:'trekking',lab:'Más pista'}};let mtbOk=true;
+function destPt(p,brgDeg,dist){const R=6371000,d=dist/R,b=brgDeg*Math.PI/180,la=p[0]*Math.PI/180,lo=p[1]*Math.PI/180;const la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b));const lo2=lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));return [la2*180/Math.PI,lo2*180/Math.PI]}
+function setGenOrigin(p,label){genOrigin=p;if(genMk)map.removeLayer(genMk);genMk=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="pin" style="--c:#c8f53c">S</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map);$('#gOrig').textContent=label||(p[0].toFixed(4)+', '+p[1].toFixed(4))}
+async function brouter(pts,profile){
+  if(profile==='mtb'&&!mtbOk)profile='trekking';
+  try{return await brouter1(pts,profile)}catch(e){if(profile==='mtb'&&/profile|404|400/i.test(e.message)){mtbOk=false;return brouter1(pts,'trekking')}throw e}
+}
+async function brouter1(pts,profile){
+  const u='https://brouter.de/brouter?lonlats='+pts.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join('|')+'&profile='+profile+'&alternativeidx=0&format=geojson';
+  const r=await fetch(u);if(!r.ok)throw new Error('BRouter '+r.status+': '+(await r.text()).slice(0,120));const j=await r.json();const f=j.features[0];
+  const c=f.geometry.coordinates.map(x=>[x[1],x[0],x[2]!=null?x[2]:null]);const P=f.properties||{};
+  const sf={path:0,track:0,road:0,unk:0};const M=P.messages||[];
+  const via={priv:0,steps:0,main:0,hard:0};
+  if(M.length>1){const H=M[0],iD=H.indexOf('Distance'),iW=H.indexOf('WayTags');for(let i=1;i<M.length;i++){const d=+M[i][iD]||0,t={};String(M[i][iW]||'').split(' ').forEach(kv=>{const k=kv.indexOf('=');if(k>0)t[kv.slice(0,k)]=kv.slice(k+1)});sf[surfClass(t)]+=d;
+    if(/^(private|no)$/.test(t.access||'')||/^(no|dismount)$/.test(t.bicycle||''))via.priv+=d;if(t.highway==='steps')via.steps+=d;if(/^(motorway|trunk|primary)/.test(t.highway||''))via.main+=d;if(/^[4-6]/.test(t['mtb:scale']||'')||/^(alpine|demanding_alpine|difficult_alpine)/.test(t.sac_scale||''))via.hard+=d}}
+  const tot=sf.path+sf.track+sf.road+sf.unk;
+  return {pts:c,via,profile,len:+P['track-length']||segLen(c),asc:+P['filtered ascend']||null,surf:tot?Object.fromEntries(Object.entries(sf).map(([k,v])=>[k,v/tot])):null};
+}
+function overlapFrac(pts){
+  const S=[];let acc=0;for(let i=0;i<pts.length;i++){if(i)acc+=hav(pts[i-1],pts[i]);if(!S.length||acc-S[S.length-1].d>=40)S.push({p:pts[i],d:acc})}
+  const g=new Map(),key=p=>Math.floor(p[0]/0.0003)+','+Math.floor(p[1]/0.0004);S.forEach((s,i)=>{const k=key(s.p);if(!g.has(k))g.set(k,[]);g.get(k).push(i)});
+  let rep=0;S.forEach((s,i)=>{const a=Math.floor(s.p[0]/0.0003),b=Math.floor(s.p[1]/0.0004);let hit=false;for(let x=-1;x<=1&&!hit;x++)for(let y=-1;y<=1&&!hit;y++){(g.get((a+x)+','+(b+y))||[]).forEach(j=>{if(Math.abs(S[j].d-s.d)>400&&hav(S[j].p,s.p)<25)hit=true})}if(hit)rep++});
+  return S.length?rep/S.length:0;
+}
+function genScore(c,o){
+  const st=c.st;let sc=Math.abs(st.dist/1000-o.km)/o.km*3;
+  if(o.up)sc+=Math.abs(st.up-o.up)/Math.max(200,o.up)*2;
+  if(o.smax&&st.slope*100>o.smax)sc+=(st.slope*100-o.smax)/5;
+  if(c.surf){if(o.ter==='sendero')sc+=(1-c.surf.path)*1.2;else if(o.ter==='pista')sc+=(1-c.surf.track-c.surf.path*0.5)*1;sc+=c.surf.road*(o.noasf?3:0.8)}
+  sc+=Math.max(0,c.rep-0.1)*4;
+  sc+=(c.via.priv+c.via.steps+c.via.hard)/100+c.via.main/500;
+  if(o.cl!=='any'){const C=c.cl;const big=C.length?Math.max(...C.map(x=>x.gain)):0,tot=C.reduce((a,x)=>a+x.gain,0);if(o.cl==='una')sc+=tot?(1-big/tot)*1.5:1.5;else sc+=C.length>=3?0:(3-C.length)*0.5}
+  return sc;
+}
+async function generate(){
+  const st=$('#gstat2');const o={km:+$('#gKm').value,up:+$('#gUp').value||0,ter:$('#gTer').value,noasf:$('#gNoAsf').checked,smax:+$('#gSmax').value||0,cl:$('#gCl').value,loop:$('#gLoop').value==='loop'};
+  if(!genOrigin){say(st,'Elige primero el punto de salida.','warn');return}
+  if(!o.loop&&!genDest){say(st,'Toca en el mapa el punto de llegada (botón «Elegir llegada»).','warn');return}
+  const run=++genRun,prof=GT[o.ter].p;$('#gGo').disabled=true;$('#gres').innerHTML='';
+  const tries=[];
+  if(o.loop){const R3=o.km*1000/(3*1.3),R4=o.km*1000/(4*1.3);
+    for(let b=0;b<360;b+=45)tries.push([genOrigin,destPt(genOrigin,b-30,R3),destPt(genOrigin,b+30,R3),genOrigin]);
+    for(let b=22;b<360;b+=90)tries.push([genOrigin,destPt(genOrigin,b-60,R4),destPt(genOrigin,b,R4*1.15),destPt(genOrigin,b+60,R4),genOrigin]);}
+  else{const d=hav(genOrigin,genDest),extra=Math.max(0,o.km*1000/1.25-d);const mid=[(genOrigin[0]+genDest[0])/2,(genOrigin[1]+genDest[1])/2],b0=brgD(genOrigin,genDest);
+    tries.push([genOrigin,genDest]);for(const s of [-1,1])for(const f of [0.35,0.6])tries.push([genOrigin,destPt(mid,b0+90*s,extra*f),genDest]);}
+  const cands=[];let n=0;
+  const work=async t=>{try{const c=await brouter(t,prof);c.wp=t;const r={segs:[c.pts]};c.st=getSt(r);c.cl=c.st.ele?findClimbs(c.st.prof.map(x=>x[0]),c.st.prof.map(x=>x[1]),null):[];c.rep=overlapFrac(c.pts);c.score=genScore(c,o);cands.push(c)}catch(e){c_err=e}n++;if(run===genRun)busy(st,`Probando recorridos por caminos reales: ${n} de ${tries.length}…`)};
+  let c_err=null;busy(st,`Probando recorridos por caminos reales: 0 de ${tries.length}…`);
+  for(let i=0;i<tries.length;i+=3){await Promise.all(tries.slice(i,i+3).map(work));if(run!==genRun)return}
+  // afinado: reescala los dos mejores para clavar la distancia
+  cands.sort((a,b)=>a.score-b.score);
+  if(o.loop){const top=cands.slice(0,2);const ref=[];for(const c of top){const k=o.km*1000/c.st.dist;if(Math.abs(k-1)>0.08){const w=c.wp.map((p,i)=>i===0||i===c.wp.length-1?p:destPt(genOrigin,brgD(genOrigin,p),hav(genOrigin,p)*k));ref.push(w)}}
+    tries.push(...ref);await Promise.all(ref.map(work));cands.sort((a,b)=>a.score-b.score)}
+  $('#gGo').disabled=false;
+  if(!cands.length){say(st,'No se pudo calcular ninguna ruta'+(c_err?' ('+c_err.message+')':'')+'. Prueba otro punto de salida u otra distancia.','err');return}
+  const viable=cands.filter(c=>c.via.priv+c.via.steps+c.via.hard<=50&&c.rep<0.35);const pool=viable.length?viable:cands;
+  const best=[];for(const c of pool){if(best.every(b=>overlapPts(b.pts,c.pts)<0.6))best.push(c);if(best.length===3)break}
+  genResults=best.map((c,i)=>{const r={id:'gen-'+Date.now().toString(36)+i,name:`Ruta generada ${i+1} · ${km(c.st.dist)} km · +${m0(c.st.up)} m`,source:'Generador · BRouter y OpenStreetMap',kind:'gen',tags:{},surf:c.surf,segs:[c.pts],dem:'SRTM (BRouter)',
+    q:{ok:true,checks:{continuo:true,circular:!o.loop||hav(c.pts[0],c.pts.at(-1))<300,longitud:true},tramos:1,hueco_max:0,cierre:Math.round(hav(c.pts[0],c.pts.at(-1))),dif_oficial:null,reparados:0},npts:c.pts.length,gen:{o,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.via.priv+c.via.steps+c.via.hard<=50&&c.rep<0.35}};
+    r.dist=routeLen(r);r.d=rdiff(r);return r});
+  renderGen();say(st,`${genResults.length} propuestas listas. Toca una para ver el perfil, verla en 3D o descargar el GPX.`,'ok');
+  layerSel.clearLayers();genResults.forEach((r,i)=>L.polyline(r.segs[0].map(p=>[p[0],p[1]]),{color:PAL[i],weight:5,opacity:.9}).bindTooltip(esc(r.name),{sticky:true}).on('click',()=>select(r)).addTo(layerSel));fit(layerSel.getBounds());
+}
+let genResults=[];
+function brgD(a,b){const t=Math.PI/180,y=Math.sin((b[1]-a[1])*t)*Math.cos(b[0]*t),x=Math.cos(a[0]*t)*Math.sin(b[0]*t)-Math.sin(a[0]*t)*Math.cos(b[0]*t)*Math.cos((b[1]-a[1])*t);return (Math.atan2(y,x)/t+360)%360}
+function overlapPts(A,B){let h=0,n=0;for(let i=0;i<A.length;i+=Math.max(1,Math.floor(A.length/60))){n++;const p=A[i];if(B.some((q,j)=>j%3===0&&hav(p,q)<60))h++}return n?h/n:0}
+function renderGen(){
+  const o=genResults[0]&&genResults[0].gen.o;
+  $('#gres').innerHTML=genResults.map((r,i)=>{const st=getSt(r),g=r.gen,ok=(v,t)=>`<em class="${v?'y':'n'}">${t}</em>`;
+    return `<li class="card" data-g="${i}" tabindex="0"><div class="ch"><span class="num" style="--c:${PAL[i]}">${i+1}</span><div class="tt"><b>${esc(r.name)}</b><small>${esc(r.source)}</small></div><span></span></div>${spark(r,PAL[i])}
+      <div class="kpis"><span><b>${km(st.dist)}</b> km</span><span><b>+${m0(st.up)}</b> m</span><span><b>${hm(tEst(st))}</b></span><span><b>${Math.round(st.slope*100)}%</b> máx</span><span class="dif" style="--d:${LVC[r.d.lvl||0]}">${r.d.lvl?LV[r.d.lvl]:''}</span></div>
+      ${surfBar(r.surf)}<div class="sl gfit">${ok(Math.abs(st.dist/1000-o.km)/o.km<0.1,'distancia '+Math.round(st.dist/1000)+'/'+o.km+' km')}${o.up?ok(Math.abs(st.up-o.up)/Math.max(200,o.up)<0.2,'desnivel '+m0(st.up)+'/'+o.up+' m'):''}${o.smax?ok(st.slope*100<=o.smax,'pendiente máx. '+Math.round(st.slope*100)+'%'):''}${ok(g.viable,g.viable?'viable en bici':'revisar tramos')}${ok(g.via.priv<1,g.via.priv<1?'sin tramos privados':m0(g.via.priv)+' m con acceso restringido')}${ok(g.via.main<200,g.via.main<200?'sin carreteras principales':m0(g.via.main)+' m por carretera principal')}${ok(g.rep<0.15,Math.round(g.rep*100)+'% repetido')}${surfTxt(r.surf)?'<em>'+esc(surfTxt(r.surf))+'</em>':''}${'<em>'+g.cl+' subidas</em>'}</div></li>`}).join('');
 }
 
 /* ================= Panel / vistas ================= */
@@ -1585,6 +1686,16 @@ $('#gmsave').addEventListener('click',()=>{const k=$('#gmkey').value.trim();if(!
   const old=LS.get('rmtb_gmkey','');LS.set('rmtb_gmkey',k);if(gmOn&&old!==k){say($('#gmstat'),'Clave cambiada. Recarga la página para usarla.','ok');return}enableGoogle(k,false)});
 $('#gmdel').addEventListener('click',()=>{LS.set('rmtb_gmkey','');if(String(LS.get('rmtb_base2','')).startsWith('Google'))LS.set('rmtb_base2','Topográfico');$('#gmkey').value='';say($('#gmstat'),'Clave quitada. Recarga la página para volver a los mapas sin Google.','ok')});
 if(LS.get('rmtb_gmkey',''))enableGoogle(LS.get('rmtb_gmkey',''),true);
+$('#gKm').addEventListener('input',()=>$('#gKmv').textContent=$('#gKm').value);
+$('#gUp').addEventListener('input',()=>$('#gUpv').textContent=$('#gUp').value);
+$('#gLoop').addEventListener('change',()=>{$('#gDestRow').hidden=$('#gLoop').value==='loop'});
+$('#gHome').addEventListener('click',()=>{if(home)setGenOrigin([home.lat,home.lng],home.name||'Mi casa');else say($('#gstat2'),'Aún no has fijado tu casa: hazlo en Ajustes o usa otra opción.','warn')});
+$('#gCenter').addEventListener('click',()=>{const c=map.getCenter();setGenOrigin([c.lat,c.lng])});
+const pickOnMap=cb=>{say($('#gstat2'),'Toca en el mapa el punto que quieras.','');if(!isDesk())setSheet('peek');map.once('click',e=>{cb([e.latlng.lat,e.latlng.lng]);if(!isDesk())setSheet('half')})};
+$('#gPick').addEventListener('click',()=>pickOnMap(p=>{setGenOrigin(p);say($('#gstat2'),'Salida elegida.','ok')}));
+$('#gDest').addEventListener('click',()=>pickOnMap(p=>{genDest=p;if(genDestMk)map.removeLayer(genDestMk);genDestMk=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="pin" style="--c:#ff5252">L</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map);$('#gDestL').textContent='Llegada elegida';say($('#gstat2'),'Llegada elegida.','ok')}));
+$('#gGo').addEventListener('click',generate);
+$('#gres').addEventListener('click',e=>{const it=e.target.closest('[data-g]');if(it)select(genResults[+it.dataset.g])});
 $('#xseg').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setX(b.dataset.x)});
 $$('[data-back]').forEach(b=>b.addEventListener('click',()=>{layerSel.clearLayers();showView(prevView||'explorar')}));
 $('#gowebs').addEventListener('click',()=>showView('webs'));
