@@ -529,20 +529,20 @@ let saved=LS.get('rmtb_saved_v1',[])||[];
 const view=LS.get('rmtb_view',{lat:42.8125,lng:-1.6458,z:11});
 
 /* ================= Mapa ================= */
-const map=L.map('map',{preferCanvas:true,zoomControl:false,attributionControl:false}).setView([view.lat,view.lng],view.z);
+const map=L.map('map',{preferCanvas:true,maxZoom:20,zoomControl:false,attributionControl:false}).setView([view.lat,view.lng],view.z);
 L.control.zoom({position:'topright'}).addTo(map);
 L.control.attribution({position:isDesk()?'bottomright':'topright',prefix:'<a href="https://leafletjs.com">Leaflet</a>'}).addTo(map);
 const base={
- 'Topográfico':L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,subdomains:'abc',attribution:'© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)'}),
+ 'Topográfico':L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:17,subdomains:'abc',attribution:'© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)'}),
  'Oscuro':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,className:'dk',attribution:'© OpenStreetMap'}),
  'Ciclismo (CyclOSM)':L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{maxZoom:20,subdomains:'abc',attribution:'© OpenStreetMap · CyclOSM'}),
  'IGN España':L.tileLayer('https://www.ign.es/wmts/mapa-raster?layer=MTN&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fjpeg&TileMatrix={z}&TileCol={x}&TileRow={y}',{maxZoom:20,attribution:'© Instituto Geográfico Nacional'}),
- 'Satélite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri, Maxar'}),
- 'Satélite con nombres':L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri, Maxar'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.8}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]),
+ 'Satélite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'© Esri, Maxar'}),
+ 'Satélite con nombres':L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'© Esri, Maxar'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,opacity:.8}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]),
  'Ortofoto IGN (España)':L.tileLayer('https://www.ign.es/wmts/pnoa-ma?layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fjpeg&TileMatrix={z}&TileCol={x}&TileRow={y}',{maxZoom:20,attribution:'PNOA © Instituto Geográfico Nacional'}),
  'Callejero':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'}),
   'Relieve oscuro':L.layerGroup([L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,className:'dk',attribution:'© OpenStreetMap'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:16,opacity:.28,attribution:'Relieve © Esri'})]),
- 'Relieve (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})
+ 'Relieve (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'© Esri'})
 };
 const over={'Sombreado de relieve':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:16,opacity:.55,className:'hs',attribution:'Relieve © Esri'}),'Rutas MTB señalizadas':L.tileLayer('https://tile.waymarkedtrails.org/mtb/{z}/{x}/{y}.png',{maxZoom:18,opacity:.85,attribution:'Waymarked Trails'})};
 const bName=LS.get('rmtb_base2','Relieve oscuro');
@@ -814,11 +814,23 @@ function renderList(){
   layerRes.clearLayers();layerPins.clearLayers();
   shown.forEach((r,i)=>{
     const col=PAL[i%PAL.length];
-    r._pl=L.polyline(r.segs.map(s=>s.map(p=>[p[0],p[1]])),{color:col,weight:4,opacity:.9}).bindTooltip((i+1)+' · '+esc(r.name),{sticky:true}).on('click',()=>select(r)).on('mouseover',()=>hl(i,true)).on('mouseout',()=>hl(i,false)).addTo(layerRes);
+    r._pl=L.polyline(r.segs.map(s=>s.map(p=>[p[0],p[1]])),{color:col,weight:4,opacity:.9,smoothFactor:.6}).bindTooltip((i+1)+' · '+esc(r.name),{sticky:true}).on('click',()=>select(r)).on('mouseover',()=>hl(i,true)).on('mouseout',()=>hl(i,false)).addTo(layerRes);
     const s=startOf(r);
     r._pin=L.marker([s[0],s[1]],{icon:L.divIcon({className:'',html:`<div class="pin" style="--c:${col}">${i+1}</div>`,iconSize:[26,26],iconAnchor:[13,13]}),keyboard:false}).on('click',()=>select(r)).addTo(layerPins);
   });
+  refineSoon();
 }
+/* Al acercar el mapa, cambia el trazado ligero por el completo de cada ruta visible */
+let refTimer=null,refBusy=false;
+async function refineView(){
+  if(refBusy||map.getZoom()<12)return;refBusy=true;
+  try{const vb=map.getBounds().pad(0.2);
+    const todo=(shown||[]).filter(r=>r.full&&!r._full&&r._pl&&vb.intersects(r._pl.getBounds())).slice(0,12);
+    for(let i=0;i<todo.length;i+=4)await Promise.all(todo.slice(i,i+4).map(async r=>{await ensureFull(r);if(r._full&&r._pl)r._pl.setLatLngs(r.segs.map(s=>s.map(p=>[p[0],p[1]])))}));
+  }finally{refBusy=false}
+  if(todo2())refineSoon()}
+function todo2(){if(map.getZoom()<12)return false;const vb=map.getBounds();return (shown||[]).some(r=>r.full&&!r._full&&r._pl&&vb.intersects(r._pl.getBounds()))}
+function refineSoon(){clearTimeout(refTimer);refTimer=setTimeout(refineView,400)}
 function hl(i,on){
   const r=shown[i];if(!r)return;
   if(r._pl){r._pl.setStyle({weight:on?8:4,opacity:on?1:.9});if(on)r._pl.bringToFront()}
@@ -2055,6 +2067,7 @@ $('#sugg').addEventListener('click',e=>{
 document.addEventListener('click',e=>{if(!e.target.closest('#sf'))$('#sugg').hidden=true});
 map.on('moveend',()=>{const c=map.getCenter();LS.set('rmtb_view',{lat:c.lat,lng:c.lng,z:map.getZoom()});});
 map.on('dragstart',()=>{placeName=''});
+map.on('zoomend moveend',refineSoon);
 window.addEventListener('resize',()=>{if(!isDesk())setSheet(sheet)});
 
 try{localStorage.removeItem('rmtb_gkey');localStorage.removeItem('rmtb_gtok')}catch(e){}
