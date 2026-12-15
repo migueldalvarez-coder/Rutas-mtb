@@ -316,7 +316,7 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 .scroll{overflow-x:auto}
 </style>
     <section id="v-corte" class="view"><button class="back" type="button" data-back>← Volver</button><h2 style="margin:0 0 4px">🚧 Tramo cortado</h2><p class="mu" id="ctRoute" style="font-size:13px;margin:0 0 10px"></p>
-      <div class="qc" id="ctWhy"><span>Motivo</span><button type="button" data-y="barro">Barro</button><button type="button" data-y="arbol">Árbol caído</button><button type="button" data-y="vallado">Vallado o privado</button><button type="button" data-y="otro">Otro</button></div>
+      <div class="qc" id="ctWhy"><span>Motivo</span><button type="button" data-y="barro">Barro</button><button type="button" data-y="arbol">Árbol caído</button><button type="button" data-y="vallado">Vallado o privado</button><button type="button" data-y="nociclable">No ciclable</button><button type="button" data-y="otro">Otro</button></div>
       <div class="qc" id="ctWhere"><span>Dónde</span><button type="button" data-w="gps">📍 Estoy aquí</button><button type="button" data-w="map">Tocar el mapa</button></div>
       <div id="ctBox"></div></section>
     <section id="v-volver" class="view"><button class="back" type="button" data-back>← Volver</button><h2 style="margin:0 0 10px">🏠 Volver ya</h2><div id="vbox"></div><p class="mu" style="font-size:12.5px;margin-top:12px">Necesita cobertura. Sin cobertura, usa las rutas de escape que cargaste antes de salir o «Volver al inicio» en el Edge.</p></section>
@@ -1699,11 +1699,11 @@ function wowHits(pts,W){const S=sampleP(pts,120),hit=[];for(const h of W){const 
 /* --- Motor del generador: relieve → esqueletos → rutas reales → calibrado → afinado --- */
 const GP={sendero:{p:'mtb',q:{MTB_factor:2}},mixto:{p:'mtb',q:{MTB_factor:1}},pista:{p:'trekking',q:{}}};
 /* Perfil propio (data/rmtb.brf): autovías prohibidas, carreteras principales casi prohibidas, sendero al máximo */
-const RMTBV={sendero:{RMTB_MTB:'3.0',RMTB_SP:'-1.0',RMTB_PATH:'45.0',RMTB_PRIMARY:'60',RMTB_PAVED:'4'},mixto:{RMTB_MTB:'1.5',RMTB_SP:'-0.5',RMTB_PATH:'25.0',RMTB_PRIMARY:'40',RMTB_PAVED:'2'},pista:{RMTB_MTB:'0.5',RMTB_SP:'0.0',RMTB_PATH:'8.0',RMTB_PRIMARY:'25',RMTB_PAVED:'1.3'}};
+const RMTBV={sendero:{RMTB_MTB:'3.0',RMTB_SP:'-1.0',RMTB_PATH:'45.0',RMTB_PRIMARY:'60',RMTB_PAVED:'4',RMTB_MH:'2.5',RMTB_UHC:'110',RMTB_UHCUT:'9.0',RMTB_DHC:'30',RMTB_DHCUT:'15.0'},mixto:{RMTB_MTB:'1.5',RMTB_SP:'-0.5',RMTB_PATH:'25.0',RMTB_PRIMARY:'40',RMTB_PAVED:'2',RMTB_MH:'3',RMTB_UHC:'90',RMTB_UHCUT:'6.0',RMTB_DHC:'40',RMTB_DHCUT:'10.0'},pista:{RMTB_MTB:'0.5',RMTB_SP:'0.0',RMTB_PATH:'8.0',RMTB_PRIMARY:'25',RMTB_PAVED:'1.3',RMTB_MH:'4',RMTB_UHC:'70',RMTB_UHCUT:'4.0',RMTB_DHC:'50',RMTB_DHCUT:'8.0'}};
 let rmtbTxt=null;const rmtbIds={};
 async function rmtbProfile(ter,force){const c=rmtbIds[ter];if(c&&!force&&Date.now()-c.t<40*60e3)return c.id;
   if(!rmtbTxt){const r=await fetch('data/rmtb.brf',{cache:'no-cache'});if(!r.ok)throw new Error('perfil');rmtbTxt=await r.text()}
-  let t=rmtbTxt;for(const [k,v] of Object.entries(RMTBV[ter]||RMTBV.mixto))t=t.split(k).join(v);
+  let t=rmtbTxt;for(const [k,v] of Object.entries(RMTBV[ter]||RMTBV.mixto).sort((a,b)=>b[0].length-a[0].length))t=t.split(k).join(v);
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
   try{const r=await fetch('https://brouter.de/brouter/profile',{method:'POST',body:t,signal:ctl.signal});const j=await r.json();if(!j.profileid)throw new Error(j.error||'perfil');rmtbIds[ter]={id:j.profileid,t:Date.now(),ter};return j.profileid}finally{clearTimeout(to)}}
 async function safeProfile(ter){try{return await rmtbProfile(ter)}catch(e){return null}}
@@ -1741,6 +1741,7 @@ function genChecks(c,o){
   K.push({k:'v',w:4,ok:c.via.priv+c.via.steps+c.via.hard<=50,t:c.via.priv+c.via.steps+c.via.hard<=50?'viable en bici':m0(c.via.priv+c.via.steps+c.via.hard)+' m dudosos'});
   if(o.noasf&&c.surf)K.push({k:'a',w:1,ok:c.surf.road<=0.3,t:Math.round(c.surf.road*100)+'% asfalto'});
   K.push({k:'m',w:2,ok:c.via.main<300,t:c.via.main<300?'sin carreteras principales':m0(c.via.main)+' m por carretera principal'});
+  K.push({k:'p',w:3,ok:!(c.foot&&c.foot.length),t:c.foot&&c.foot.length?'posible tramo a pie: '+m0(c.foot.reduce((a,x)=>a+x.len,0))+' m por encima del 25 % (máx. '+Math.round(Math.max(...c.foot.map(x=>x.g))*100)+' %)':'sin rampas para ir a pie'});
   K.push({k:'x',w:6,ok:!(c.xa&&c.xa.length)&&!(c.via.auto>0),t:(c.xa&&c.xa.length)||c.via.auto>0?'cruza o pisa una autovía':'sin cruces de autovía'});
   if(o.ter==='sendero')K.push({k:'st',w:1,ok:c.stF>=0.3,t:Math.round(c.stF*100)+' % de sendero'});
   K.push({k:'r',w:4,ok:c.ov.m<=300,t:c.ov.m<=300?(o.loop?'100% circular, sin ida y vuelta':'sin tramos repetidos'):km(c.ov.m)+' km de ida y vuelta'});
@@ -1756,6 +1757,11 @@ function ridePace(){if(rpC&&rpC.v0===gridVer)return rpC.p;let p=null;
     if(!p){const v=X.reduce((a,s)=>a+s.dist/1000,0)/X.reduce((a,s)=>a+s.moving/3600,0);p={v:v*1.15,u:pace.u,n:X.length}}}
   rpC={v0:gridVer,p};return p}
 const tE=(st,o)=>st.dist/1000/o.P.v+st.up/o.P.u;
+/* Rampas que probablemente haya que subir a pie: más de 100 m seguidos por encima del 25 %.
+   Si ese tramo ya lo has hecho en bici (tus salidas), se da por ciclable. */
+function footSecs(pts){const P=pts.filter(p=>p[2]!=null&&isFinite(p[2]));if(P.length<5)return [];const D=cumD(P),L=D.at(-1),eAt=d=>{let i=D.findIndex(x=>x>=d);if(i<=0)return P[Math.max(0,i)][2];const f=(d-D[i-1])/Math.max(1e-6,D[i]-D[i-1]);return P[i-1][2]+(P[i][2]-P[i-1][2])*f};
+  const out=[];let st=null;for(let d=0;d+100<=L;d+=25){const g=(eAt(d+100)-eAt(d))/100;if(g>0.25){if(!st)st={a:d,b:d+100,g};else{st.b=d+100;st.g=Math.max(st.g,g)}}else if(st){out.push(st);st=null}}if(st)out.push(st);
+  return out.map(x=>{const m=ptAtD(P,D,(x.a+x.b)/2);return {d:x.a,len:x.b-x.a,g:x.g,la:m[0],lo:m[1]}}).filter(x=>!(rides.length&&nearGrid([x.la,x.lo])))}
 function windName(d){return ['N','NE','E','SE','S','SO','O','NO'][Math.round(d/45)%8]}
 function windEval(pts,w){if(!w)return null;let acc=0;const L=segLen(pts),h=[0,0],n=[0,0];
   for(let i=1;i<pts.length;i++){const d=hav(pts[i-1],pts[i]);if(d<1)continue;const k=acc<L/2?0:1;h[k]+=Math.cos((brgD(pts[i-1],pts[i])-w.dir)*Math.PI/180)*d;n[k]+=d;acc+=d}
@@ -1771,6 +1777,7 @@ function genScore(c,o){
   c.hl=o.W&&o.W.length?wowHits(c.pts,o.W):[];c.stF=c.via.st/Math.max(1,st.dist);
   if(o.wow!=='no'){const k=o.wow==='alta'?1:.5;sc-=Math.min(1.5,c.hl.reduce((a,h)=>a+h.w,0))*k}
   sc-=c.stF*(o.ter==='sendero'?6:o.ter==='mixto'?3:1);
+  c.foot=footSecs(c.pts);sc+=c.foot.reduce((a,x)=>a+x.len,0)/60;
   c.xa=o.A?autoCross(c.pts,o.A):[];sc+=c.xa.length*8+(c.via.auto||0)/50;
   if(o.hist&&o.hist.length){const m=Math.max(...o.hist.map(h=>overlapPts(h,c.pts)));c.seen=m;if(m>0.45)sc+=(m-0.45)*(o.surprise?8:5)}
   if(o.learn&&o.learn.n){const Lw=o.learn;sc-=(Lw.st||0)*c.stF*1.2+(Lw.wow||0)*Math.min(1,c.hl.length/3)+(Lw.track||0)*(c.surf?c.surf.track:0)}
@@ -1783,7 +1790,7 @@ function evalDir(c,o){
   const mk=pts=>{const st=getSt({segs:[pts]});return {pts,st,cl:st.ele?findClimbs(st.prof.map(x=>x[0]),st.prof.map(x=>x[1]),null):[]}};
   const A=mk(c.pts),B=o.loop?mk(c.pts.slice().reverse()):null;
   const pen=x=>(o.smax?Math.max(0,x.st.slope*100-o.smax):0)+(o.cl==='una'?(x.cl.length?1-Math.max(...x.cl.map(y=>y.gain))/x.cl.reduce((a,y)=>a+y.gain,0):1):0)*5;
-  const pw=x=>pen(x)+(o.wind&&o.wind.spd>=12?(0.5-windEval(x.pts,o.wind))*Math.min(2,o.wind.spd/15)*2:0);const W=B&&pw(B)+0.3<pw(A)?B:A;c.pts=W.pts;c.st=W.st;c.cl=W.cl;c.rev=W===B}
+  const pw=x=>pen(x)+footSecs(x.pts).reduce((a,y)=>a+y.len,0)/50+(o.wind&&o.wind.spd>=12?(0.5-windEval(x.pts,o.wind))*Math.min(2,o.wind.spd/15)*2:0);const W=B&&pw(B)+0.3<pw(A)?B:A;c.pts=W.pts;c.st=W.st;c.cl=W.cl;c.rev=W===B}
 async function windAt(p,day,hh){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p[0].toFixed(4)}&longitude=${p[1].toFixed(4)}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto&forecast_days=3`);const j=await r.json();
   const h=+(hh||'10:00').split(':')[0],d=new Date();d.setDate(d.getDate()+day);const key=dkey(d)+'T'+String(h).padStart(2,'0')+':00';let i=j.hourly.time.indexOf(key);if(i<0)i=0;
   const sp=[],dr=[];for(let k=i;k<Math.min(i+4,j.hourly.time.length);k++){sp.push(j.hourly.wind_speed_10m[k]);dr.push(j.hourly.wind_direction_10m[k])}
@@ -1861,7 +1868,7 @@ async function generate(opts){
   const best=opts.similar?[opts.similar._c]:[];for(const c of cands){if(best.includes(c))continue;if(best.every(b=>overlapPts(b.pts,c.pts)<(opts.similar?0.85:0.6)))best.push(c);if(best.length===3)break}
   genResults=best.map((c,i)=>{const okAll=c.checks.every(x=>x.ok);const r={id:'gen-'+Date.now().toString(36)+i,name:`Ruta generada ${i+1} · ${km(c.st.dist)} km · +${m0(c.st.up)} m`,source:'Generador · BRouter y OpenStreetMap',kind:'gen',tags:{},surf:c.surf,segs:[c.pts],dem:'SRTM (BRouter)',
     q:{ok:true,checks:{continuo:true,circular:!o.loop||hav(c.pts[0],c.pts.at(-1))<300,longitud:true},tramos:1,hueco_max:0,cierre:Math.round(hav(c.pts[0],c.pts.at(-1))),dif_oficial:null,reparados:0},npts:c.pts.length,
-    _c:c,gen:{risk:(c.risk||[]).slice(0,8),o:{...o,W:undefined,learn:undefined,A:undefined,hist:undefined},hl:(c.hl||[]).filter(h=>h.k!=='spring').map(h=>({k:h.k,n:h.n,p:h.p})),stKm:c.via.st/1000,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.checks.find(x=>x.k==='v').ok,checks:c.checks,okAll,rev:c.rev}};
+    _c:c,gen:{foot:(c.foot||[]).slice(0,10),risk:(c.risk||[]).slice(0,8),o:{...o,W:undefined,learn:undefined,A:undefined,hist:undefined},hl:(c.hl||[]).filter(h=>h.k!=='spring').map(h=>({k:h.k,n:h.n,p:h.p})),stKm:c.via.st/1000,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.checks.find(x=>x.k==='v').ok,checks:c.checks,okAll,rev:c.rev}};
     r.dist=routeLen(r);r.d=rdiff(r);return r});
   try{const H=LS.get('rmtb_genhist',[])||[];best.forEach(c=>{const P=c.pts.filter((_,i)=>i%Math.max(1,Math.floor(c.pts.length/60))===0).map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]);H.unshift({t:Date.now(),p:P})});LS.set('rmtb_genhist',H.slice(0,18))}catch(e){}
   renderGen();genWx();if(wowMiss){wowMiss=false;setTimeout(()=>{const p=$('#gLearn');if(p&&!p.textContent)p.textContent='OpenStreetMap iba lento y he creado las rutas sin buscar rincones. Vuelve a intentarlo en un rato.'},50)}
@@ -2264,6 +2271,7 @@ function roadbook(r){
     out.push({d:a,...at(a),name:`Baja ${kmc(c.len)}k -${Math.round(c.avg*100)}%`,sym:'Danger Area',txt:`Bajada de ${kmc(c.len)} km al −${Math.round(c.avg*100)} %${c.max>=0.15?' con tramos de −'+Math.round(c.max*100)+' %':''}`,ic:'⚠️'})});
   const near=(la,lo)=>{let bi=0,bd=1e9;for(let i=0;i<P.length;i+=2){const d=hav(P[i],[la,lo]);if(d<bd){bd=d;bi=i}}return {d:D[bi],dist:bd}};
   (r._poi||[]).filter(p=>p.k==='water'||p.k==='spring').forEach(p=>{const n=near(p.la,p.lo);if(n.dist<80)out.push({d:n.d,la:p.la,lo:p.lo,name:'Fuente',sym:'Drinking Water',txt:'Fuente'+(p.name?' · '+p.name:''),ic:'💧'})});
+  ((r.gen&&r.gen.foot)||[]).forEach(f=>{const n=near(f.la,f.lo);out.push({d:n.d,la:f.la,lo:f.lo,name:`A pie? ${m0(f.len)}m ${Math.round(f.g*100)}%`,sym:'Danger Area',txt:`Rampa de ${m0(f.len)} m por encima del 25 % (máx. ${Math.round(f.g*100)} %): puede que haya que empujar`,ic:'🚶'})});
   ((r.gen&&r.gen.hl)||[]).filter(h=>h.k!=='sendero').forEach(h=>{const n=near(h.p[0],h.p[1]);if(n.dist<200)out.push({d:n.d,la:h.p[0],lo:h.p[1],name:String(h.n).slice(0,15),sym:h.k==='peak'?'Summit':'Scenic Area',txt:h.n,ic:WOWI[h.k]||'★'})});
   out.sort((a,b)=>a.d-b.d);const res=[];out.forEach(c=>{if(!res.some(x=>Math.abs(x.d-c.d)<150&&x.sym===c.sym))res.push(c)});return res.slice(0,60)}
 function rbHTML(rb){return rb.length?'<ol class="rb">'+rb.map(c=>`<li><span>${kmc(c.d)} km</span><i>${c.ic}</i>${esc(c.txt)}</li>`).join('')+'</ol>':'<p class="mu" style="font-size:13px">Sin altitud todavía: el roadbook aparece cuando la ruta tiene perfil.</p>'}
@@ -2293,7 +2301,7 @@ async function escFor(r,box){const dest=home?[home.lat,home.lng]:routePts(r)[0];
   box.onclick=async e=>{const b=e.target.closest('[data-esc],[data-escall]');if(!b)return;if(b.dataset.escall){for(const x of E){download(fname(x.name,'.gpx'),toGPX(x),'application/gpx+xml');await new Promise(z=>setTimeout(z,700))}toast('Descargadas '+E.length+' rutas de escape. Pásalas al Edge con Garmin Connect o gimporter antes de salir.',8000)}else sendEdge(E[+b.dataset.esc])}}
 
 /* ---- Tramos cortados: desvíos al momento, desvíos preparados y memoria ---- */
-const CUTWHY={barro:['Barro',14],arbol:['Árbol caído',30],vallado:['Vallado o privado',0],otro:['Otro',30]};
+const CUTWHY={barro:['Barro',14],arbol:['Árbol caído',30],vallado:['Vallado o privado',0],nociclable:['No ciclable',0],otro:['Otro',30]};
 var cuts=LS.get('rmtb_cuts',[])||[],cutLayer=null,cutCtx=null,cutWhy='barro';
 function activeCuts(){const now=Date.now();if(!Array.isArray(cuts))cuts=LS.get('rmtb_cuts',[])||[];return cuts.filter(c=>!c.exp||c.exp>now)}
 function saveCuts(){cuts=activeCuts();LS.set('rmtb_cuts',cuts);LS.set('rmtb_cuts_at',Date.now());drawCuts();if(typeof syncSoon==='function')syncSoon()}
