@@ -458,6 +458,7 @@ assign any_cycleroute
     switch and highway= not route=ferry  10000 #only highways unless ferry
     switch highway=motorway|motorway_link|trunk|trunk_link|proposed|abandoned  10000
     switch and highway=primary|primary_link not bicycle=designated  RMTB_PRIMARY
+    switch and ispaved highway=footway|path|pedestrian|cycleway|living_street  RMTB_PAVED
 
     # all other exclusions below (access, steps, ferries,..) should not be deleted by the decoder, to be available in voice-hint-processing
     min 9999

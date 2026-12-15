@@ -47,7 +47,7 @@ a{color:var(--ac)}
 .adv{margin:8px 0}.adv summary{cursor:pointer;color:var(--mu);font-size:13.5px;padding:6px 0}
 [hidden]{display:none!important}
 .qh{font-size:21px;margin:2px 2px 10px}.qc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;align-items:center}.qc button{flex:none;min-height:40px;padding:6px 14px;border-radius:12px;background:var(--card);color:var(--tx);border:1px solid var(--ln);font-weight:600}.qc button.on{background:var(--ac);color:var(--acink);border-color:var(--ac)}.qc span{flex:none;color:var(--mu);font-size:13px;margin-right:2px}
-.qs button{border-style:dashed}.qgo{display:grid;grid-template-columns:1fr auto;gap:8px;margin:6px 0 4px}.qgo .pri{min-height:52px;font-size:17px}.qgo .gh{min-height:52px}
+.qs button{border-style:dashed}.qgo{display:grid;grid-template-columns:1fr;gap:8px;margin:6px 0 4px}.qgo .pri{min-height:52px;font-size:17px}.qgo .gh{min-height:52px}
 .gcards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:6px -2px 0;list-style:none;scrollbar-width:none}.gcards .gcard{flex:0 0 88%;scroll-snap-align:start;margin:0}.gcards .gcard.sel{outline:2px solid var(--ac)}
 @media(min-width:900px){.gcards .gcard{flex-basis:80%}}
 .gact,.gact2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.gact2{grid-template-columns:1fr 1fr auto auto}.gact button,.gact2 button{min-height:40px;padding:6px 8px;font-size:14px}.fb.on{background:rgba(200,245,60,.18);border-color:var(--ac)}
@@ -168,7 +168,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
       <div class="qc" id="qL"><button type="button" data-q="suave">Suave</button><button type="button" data-q="normal">Normal</button><button type="button" data-q="exigente">Exigente</button></div>
       <div class="qc qo" id="qO"><span>Desde</span><button type="button" data-q="home">🏠 Casa</button><button type="button" data-q="here">📍 Aquí</button><button type="button" data-q="map">Tocar el mapa</button></div>
       <div class="qc qs" id="qShort" hidden></div>
-      <div class="qgo"><button id="gGo" class="pri" type="button">Crear rutas</button><button id="qWow" class="gh" type="button">✨ Sorpréndeme</button></div>
+      <div class="qgo"><button id="gGo" class="pri" type="button">✨ Crear rutas</button></div>
       <p id="gstat2" class="status"></p>
       <button id="gAll" class="gh" type="button" hidden style="min-height:34px;padding:4px 12px;font-size:13px;margin:2px 0 6px">Ver las 3 en el mapa</button>
       <ul id="gres" class="gcards"></ul>
@@ -1598,19 +1598,21 @@ function setGenOrigin(p,label){genOrigin=p;if(genMk)map.removeLayer(genMk);genMk
 async function brouter(pts,profile,q,ng){
   if(profile==='mtb'&&!mtbOk)profile='trekking';
   try{return await brouter1(pts,profile,q,ng)}catch(e){
+    if(/^custom_/.test(profile)&&!/not mapped|no track|429/i.test(e.message)){const ent=Object.values(rmtbIds).find(x=>x.id===profile);if(ent){try{const id=await rmtbProfile(ent.ter,true);return await brouter1(pts,id,q,ng)}catch(e2){}}return brouter1(pts,'mtb',null,ng)}
     if(/not mapped|no track|datafile|429/i.test(e.message))throw e;
     if(q&&Object.keys(q).length){try{return await brouter1(pts,profile,null,ng)}catch(e2){e=e2}}
     if(profile==='mtb'&&/profile|404|400/i.test(e.message)){mtbOk=false;return brouter1(pts,'trekking',null,ng)}throw e}
 }
 async function brouter1(pts,profile,q,ng){
-  const u='https://brouter.de/brouter?lonlats='+pts.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join('|')+'&profile='+profile+Object.entries(q||{}).map(([k,v])=>'&profile:'+k+'='+v).join('')+(ng&&ng.length?'&nogos='+ng.map(z=>z.lng.toFixed(6)+','+z.lat.toFixed(6)+','+z.r).join('|'):'')+'&alternativeidx=0&format=geojson';
+  const u='https://brouter.de/brouter?lonlats='+pts.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join('|')+'&profile='+profile+Object.entries(q||{}).filter(([k])=>k[0]!=='_').map(([k,v])=>'&profile:'+k+'='+v).join('')+(ng&&ng.length?'&nogos='+ng.map(z=>z.lng.toFixed(6)+','+z.lat.toFixed(6)+','+z.r).join('|'):'')+'&alternativeidx=0&format=geojson';
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);let r;try{r=await fetch(u,{signal:ctl.signal})}finally{clearTimeout(to)}if(!r.ok)throw new Error('BRouter '+r.status+': '+(await r.text()).slice(0,120));const j=await r.json();const f=j.features[0];
   const c=f.geometry.coordinates.map(x=>[x[1],x[0],x[2]!=null?x[2]:null]);const P=f.properties||{};
   const sf={path:0,track:0,road:0,unk:0};const M=P.messages||[];
-  const via={priv:0,steps:0,main:0,hard:0,st:0};
+  const via={priv:0,steps:0,main:0,hard:0,st:0,auto:0};
   if(M.length>1){const H=M[0],iD=H.indexOf('Distance'),iW=H.indexOf('WayTags');for(let i=1;i<M.length;i++){const d=+M[i][iD]||0,t={};String(M[i][iW]||'').split(' ').forEach(kv=>{const k=kv.indexOf('=');if(k>0)t[kv.slice(0,k)]=kv.slice(k+1)});sf[surfClass(t)]+=d;
     if(/^(private|no)$/.test(t.access||'')||/^(no|dismount)$/.test(t.bicycle||''))via.priv+=d;if(t.highway==='steps')via.steps+=d;if(/^(motorway|trunk|primary)/.test(t.highway||''))via.main+=d;if(/^[4-6]/.test(t['mtb:scale']||'')||/^(alpine|demanding_alpine|difficult_alpine)/.test(t.sac_scale||''))via.hard+=d;
-    if(/^(path|bridleway)$/.test(t.highway||'')&&!/^(asphalt|paved|concrete|paving_stones)$/.test(t.surface||'')&&!/^[4-6]/.test(t['mtb:scale']||'')||/^[1-3]/.test(t['mtb:scale']||'')||/^(narrow|single)/.test(t.width_class||''))via.st+=d}}
+    if(/^(path|bridleway)$/.test(t.highway||'')&&!/^(asphalt|paved|concrete|paving_stones|sett)$/.test(t.surface||'')&&!/^[4-6]/.test(t['mtb:scale']||'')||t.highway==='footway'&&/^(ground|dirt|earth|grass|gravel|fine_gravel|rock|mud|unpaved|compacted|pebblestone|sand|wood)$/.test(t.surface||'')||/^[1-3]/.test(t['mtb:scale']||'')||/^(narrow|single)/.test(t.width_class||''))via.st+=d;
+    if(/^(motorway|trunk)/.test(t.highway||''))via.auto+=d}}
   const tot=sf.path+sf.track+sf.road+sf.unk;
   return {pts:c,via,profile,len:+P['track-length']||segLen(c),asc:+P['filtered ascend']||null,surf:tot?Object.fromEntries(Object.entries(sf).map(([k,v])=>[k,v/tot])):null};
 }
@@ -1666,13 +1668,40 @@ async function wowScan(o0,R){
   [...g.values()].filter(v=>v.length>=3).sort((a,b)=>b.length-a.length).slice(0,25).forEach(v=>{const c=v.reduce((s,p)=>[s[0]+p[0],s[1]+p[1]],[0,0]).map(x=>x/v.length);H.push({p:c,k:'sendero',n:'Zona de senderos',w:WOWT.sendero[1]*Math.min(2,v.length/6)})});
   // sin duplicados muy cercanos
   const out=[];H.sort((a,b)=>b.w-a.w).forEach(h=>{if(out.every(x=>hav(x.p,h.p)>500))out.push(h)});const W=out.slice(0,80);try{localStorage.setItem(key,JSON.stringify({t:Date.now(),W}))}catch(e){}return W}
-function wowSnap(T,ix,W,R){return ix.map(i=>{const p=T.pts[i];let best=null,bd=Math.max(900,R*0.18);for(const h of W){const d=hav(p,h.p);if(d<bd&&h.k!=='spring'){bd=d;best=h}}return best})}
+async function autoScan(o0,R){
+  const r=Math.min(32000,Math.round(R*1.2)),key='rmtb_auto_'+o0[0].toFixed(2)+'_'+o0[1].toFixed(2)+'_'+Math.round(r/5000);
+  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*864e5)return c.A}catch(e){}
+  const a=`(around:${r},${o0[0].toFixed(5)},${o0[1].toFixed(5)})`;
+  const q=`[out:json][timeout:20];way["highway"~"^(motorway|trunk)$"]${a}->.m;(.m;way(around.m:35)["bridge"];way(around.m:35)["tunnel"];way(around.m:35)["covered"="yes"];);out geom tags;`;
+  let J;try{J=await overpass(q,16000,24000)}catch(e){return null}
+  const seg=[],gs=[];for(const e of J.elements||[]){if(!e.geometry)continue;const t=e.tags||{},g=e.geometry.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)]);
+    const auto=(t.highway==='motorway'||t.highway==='trunk'&&(t.oneway==='yes'||t.motorroad==='yes'))&&!t.bridge&&!t.tunnel&&t.covered!=='yes'&&!(+t.layer);
+    if(auto)seg.push(g);else if(t.bridge||t.tunnel||t.covered==='yes'||/^(motorway|trunk)/.test(t.highway||''))gs.push(g)}
+  const A={seg,gs};try{localStorage.setItem(key,JSON.stringify({t:Date.now(),A}))}catch(e){}return A}
+function polyD(g,x){let m=1e9;const kx=Math.cos(x[0]*Math.PI/180)*111320,ky=110540;for(let i=1;i<g.length;i++){const ax=(g[i-1][1]-x[1])*kx,ay=(g[i-1][0]-x[0])*ky,bx=(g[i][1]-x[1])*kx,by=(g[i][0]-x[0])*ky,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const px=ax+t*dx,py=ay+t*dy;m=Math.min(m,Math.hypot(px,py))}return m}
+function segX(a,b,c,d){const o=(p,q,r)=>(q[1]-p[1])*(r[0]-q[0])-(q[0]-p[0])*(r[1]-q[1]);const o1=o(a,b,c),o2=o(a,b,d),o3=o(c,d,a),o4=o(c,d,b);if((o1>0)!==(o2>0)&&(o3>0)!==(o4>0)){const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/((b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]));return [a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]}return null}
+function autoCross(pts,A){if(!A||!A.seg.length)return [];const out=[];const bb=g=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;g.forEach(p=>{a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])});return [a,b,c,d]};
+  if(!A._bb)A._bb=A.seg.map(bb);const R=bb(pts);
+  A.seg.forEach((g,gi)=>{const B=A._bb[gi];if(B[0]>R[1]+.001||B[1]<R[0]-.001||B[2]>R[3]+.001||B[3]<R[2]-.001)return;
+    for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i];if(Math.max(p[0],q[0])<B[0]||Math.min(p[0],q[0])>B[1]||Math.max(p[1],q[1])<B[2]||Math.min(p[1],q[1])>B[3])continue;
+      for(let j=1;j<g.length;j++){const x=segX(p,q,g[j-1],g[j]);if(x){const ok=A.gs.some(h=>polyD(h,x)<40);if(!ok&&!out.some(y=>hav(y,x)<80))out.push(x)}}}});
+  return out}
+function wowSnap(T,ix,W,R,ter){return ix.map(i=>{const p=T.pts[i];let best=null,bd=Math.max(ter==='sendero'?1500:900,R*(ter==='sendero'?0.28:0.18));for(const h of W){const d=hav(p,h.p)*(ter==='sendero'&&h.k==='sendero'?0.6:1);if(d<bd&&h.k!=='spring'){bd=d;best=h}}return best})}
 function wowHits(pts,W){const S=sampleP(pts,120),hit=[];for(const h of W){const near=h.k==='sendero'?350:h.k==='peak'||h.k==='viewpoint'?250:150;if(S.some(s=>hav(s.p,h.p)<near))hit.push(h)}return hit}
 /* --- Motor del generador: relieve → esqueletos → rutas reales → calibrado → afinado --- */
 const GP={sendero:{p:'mtb',q:{MTB_factor:2}},mixto:{p:'mtb',q:{MTB_factor:1}},pista:{p:'trekking',q:{}}};
+/* Perfil propio (data/rmtb.brf): autovías prohibidas, carreteras principales casi prohibidas, sendero al máximo */
+const RMTBV={sendero:{RMTB_MTB:'3.0',RMTB_SP:'-1.0',RMTB_PATH:'45.0',RMTB_PRIMARY:'60',RMTB_PAVED:'4'},mixto:{RMTB_MTB:'1.5',RMTB_SP:'-0.5',RMTB_PATH:'25.0',RMTB_PRIMARY:'40',RMTB_PAVED:'2'},pista:{RMTB_MTB:'0.5',RMTB_SP:'0.0',RMTB_PATH:'8.0',RMTB_PRIMARY:'25',RMTB_PAVED:'1.3'}};
+let rmtbTxt=null;const rmtbIds={};
+async function rmtbProfile(ter,force){const c=rmtbIds[ter];if(c&&!force&&Date.now()-c.t<40*60e3)return c.id;
+  if(!rmtbTxt){const r=await fetch('data/rmtb.brf',{cache:'no-cache'});if(!r.ok)throw new Error('perfil');rmtbTxt=await r.text()}
+  let t=rmtbTxt;for(const [k,v] of Object.entries(RMTBV[ter]||RMTBV.mixto))t=t.split(k).join(v);
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
+  try{const r=await fetch('https://brouter.de/brouter/profile',{method:'POST',body:t,signal:ctl.signal});const j=await r.json();if(!j.profileid)throw new Error(j.error||'perfil');rmtbIds[ter]={id:j.profileid,t:Date.now(),ter};return j.profileid}finally{clearTimeout(to)}}
+async function safeProfile(ter){try{return await rmtbProfile(ter)}catch(e){return null}}
 const med=a=>{const s=a.filter(x=>isFinite(x)).sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:NaN};
 async function terrainScan(o0,Rmax){
-  const B=24,RF=[.3,.5,.7,.9,1.1],pts=[o0];for(let i=0;i<B;i++)for(const f of RF)pts.push(destPt(o0,i*360/B,Rmax*f));
+  const B=24,RF=[.3,.5,.7,.9,1.1],pts=[o0],rot=Math.random()*15,jit=0.92+Math.random()*0.16;for(let i=0;i<B;i++)for(const f of RF)pts.push(destPt(o0,i*360/B+rot,Rmax*f*jit));
   let ele=null;try{ele=[];for(let i=0;i<pts.length;i+=100){const c=pts.slice(i,i+100);const ctl=new AbortController();setTimeout(()=>ctl.abort(),12000);const r=await fetch('https://api.open-meteo.com/v1/elevation?latitude='+c.map(p=>p[0].toFixed(5)).join(',')+'&longitude='+c.map(p=>p[1].toFixed(5)).join(','),{signal:ctl.signal});if(!r.ok)throw 0;ele.push(...(await r.json()).elevation)}}catch(e){ele=null}
   return {pts,R:Rmax,ele:ele||pts.map(()=>0),hasE:!!ele,B,RF,at:(b,r)=>1+(((b%B)+B)%B)*RF.length+r};
 }
@@ -1681,7 +1710,7 @@ function skeletons(T){const out=[],n=T.RF.length;
     for(let r1=0;r1<n;r1++)for(let r2=0;r2<n;r2++){out.push([T.at(b,r1),T.at(b+sp,r2)]);for(let r3=0;r3<n;r3++)out.push([T.at(b,r1),T.at(b+sp,r2),T.at(b+2*sp,r3)])}}
   return out}
 function skEval(T,ix,o,M){
-  const snap=o.W&&o.W.length&&o.wow!=='no'?wowSnap(T,ix,o.W,T.R):null;
+  const snap=o.W&&o.W.length&&(o.wow!=='no'||o.ter==='sendero')?wowSnap(T,ix,o.W,T.R,o.ter):null;
   if(o.nogo.length&&ix.some(i=>o.nogo.some(z=>hav(T.pts[i],[z.lat,z.lng])<z.r+250)))return {ix,s:1e9,key:ix.join('-'),dir:0,P:[],G:0,L:1};
   const P=[T.pts[0],...ix.map((i,q)=>snap&&snap[q]?snap[q].p:T.pts[i]),T.pts[0]],E=[T.ele[0],...ix.map(i=>T.ele[i]),T.ele[0]];
   let L=0,G=0,pk=0;for(let i=1;i<P.length;i++){L+=hav(P[i-1],P[i]);const d=E[i]-E[i-1];if(d>0)G+=d}
@@ -1692,17 +1721,20 @@ function skEval(T,ix,o,M){
   if(snap){const u=new Set();snap.forEach(h=>{if(h&&!u.has(h)){u.add(h);s-=h.w*(o.wow==='alta'?1:.5)}})}
   if(o.surprise)s+=Math.random()*0.45;
   const cx=P.slice(1,-1).reduce((a,p)=>[a[0]+p[0],a[1]+p[1]],[0,0]).map(v=>v/(P.length-2));
+  s+=Math.random()*0.12;
   return {ix,P,G,L,s,dir:brgD(T.pts[0],cx),key:P.slice(1,-1).map(p=>p[0].toFixed(3)+p[1].toFixed(3)).join('-')}}
 function pickDiverse(list,k,used){const out=[];for(const c of list){if(used.has(c.key))continue;if(out.every(x=>Math.abs(((x.dir-c.dir+540)%360)-180)>=40)){out.push(c);used.add(c.key)}if(out.length===k)break}return out}
 function genChecks(c,o){
   const st=c.st,C=(c.cl||[]).filter(x=>x.gain>=60),tot=C.reduce((a,x)=>a+x.gain,0),big=C.length?Math.max(...C.map(x=>x.gain)):0;
   const K=[o.t?{k:'d',w:2,ok:Math.abs(tE(st,o)-o.t)/o.t<=0.1,t:'tiempo '+hm(tE(st,o))+' / '+hm(o.t)}:{k:'d',w:2,ok:Math.abs(st.dist/1000-o.km)/o.km<=0.08,t:'distancia '+Math.round(st.dist/1000)+'/'+o.km+' km'}];
   if(o.up)K.push({k:'u',w:2,ok:Math.abs(st.up-o.up)<=Math.max(100,o.up*0.15),t:'desnivel '+m0(st.up)+'/'+o.up+' m'});
-  if(o.smax)K.push({k:'s',w:1,ok:st.slope*100<=o.smax+1,t:'pendiente máx. '+Math.round(st.slope*100)+'/'+o.smax+'%'});
+  if(o.smax)K.push({k:'s',w:o.ter==='sendero'?0:1,ok:st.slope*100<=o.smax+1,t:'pendiente máx. '+Math.round(st.slope*100)+'/'+o.smax+'%'});
   if(o.cl!=='any')K.push({k:'c',w:1,ok:o.cl==='una'?(C.length>0&&big/tot>=0.55):C.length>=2,t:o.cl==='una'?(C.length?'subida principal '+Math.round(big/tot*100)+'% del desnivel':'sin subida clara'):C.length+' subidas'});
   K.push({k:'v',w:4,ok:c.via.priv+c.via.steps+c.via.hard<=50,t:c.via.priv+c.via.steps+c.via.hard<=50?'viable en bici':m0(c.via.priv+c.via.steps+c.via.hard)+' m dudosos'});
   if(o.noasf&&c.surf)K.push({k:'a',w:1,ok:c.surf.road<=0.3,t:Math.round(c.surf.road*100)+'% asfalto'});
   K.push({k:'m',w:2,ok:c.via.main<300,t:c.via.main<300?'sin carreteras principales':m0(c.via.main)+' m por carretera principal'});
+  K.push({k:'x',w:6,ok:!(c.xa&&c.xa.length)&&!(c.via.auto>0),t:(c.xa&&c.xa.length)||c.via.auto>0?'cruza o pisa una autovía':'sin cruces de autovía'});
+  if(o.ter==='sendero')K.push({k:'st',w:1,ok:c.stF>=0.3,t:Math.round(c.stF*100)+' % de sendero'});
   K.push({k:'r',w:4,ok:c.ov.m<=300,t:c.ov.m<=300?(o.loop?'100% circular, sin ida y vuelta':'sin tramos repetidos'):km(c.ov.m)+' km de ida y vuelta'});
   if(o.know!=='any'&&c.kn!=null)K.push({k:'k',w:1,ok:o.know==='known'?c.kn>=0.5:c.kn<=0.3,t:Math.round(c.kn*100)+'% por caminos que ya has hecho'});
   if(o.wind&&c.ws!=null)K.push({k:'w',w:1,ok:o.wind.spd<12||c.ws>=0.1,t:o.wind.spd<12?'viento flojo ('+Math.round(o.wind.spd)+' km/h)':(c.ws>=0.1?'ida contra el viento, vuelta a favor':'vuelta contra el viento')+' · '+windName(o.wind.dir)+' '+Math.round(o.wind.spd)+' km/h'});
@@ -1725,11 +1757,14 @@ function nogoHits(pts,Z){let n=0;for(let i=0;i<pts.length;i+=3)if(Z.some(z=>hav(
 function genScore(c,o){
   const st=c.st;let sc=Math.abs(st.dist/1000-o.km)/o.km*3;
   if(o.up)sc+=Math.abs(st.up-o.up)/Math.max(200,o.up)*2;
-  if(o.smax&&st.slope*100>o.smax)sc+=(st.slope*100-o.smax)/5;
+  if(o.smax&&st.slope*100>o.smax)sc+=(st.slope*100-o.smax)/(o.ter==='sendero'?25:5);
   if(c.surf){if(o.ter==='sendero')sc+=(1-c.surf.path)*1.2;else if(o.ter==='pista')sc+=(1-c.surf.track-c.surf.path*0.5)*1;sc+=c.surf.road*(o.noasf?3:0.8)}
   sc+=c.ov.m/150+(c.via.priv+c.via.steps+c.via.hard)/100+c.via.main/500;
   c.hl=o.W&&o.W.length?wowHits(c.pts,o.W):[];c.stF=c.via.st/Math.max(1,st.dist);
-  if(o.wow!=='no'){const k=o.wow==='alta'?1:.5;sc-=Math.min(1.5,c.hl.reduce((a,h)=>a+h.w,0))*k+c.stF*1.6*k}
+  if(o.wow!=='no'){const k=o.wow==='alta'?1:.5;sc-=Math.min(1.5,c.hl.reduce((a,h)=>a+h.w,0))*k}
+  sc-=c.stF*(o.ter==='sendero'?6:o.ter==='mixto'?3:1);
+  c.xa=o.A?autoCross(c.pts,o.A):[];sc+=c.xa.length*8+(c.via.auto||0)/50;
+  if(o.hist&&o.hist.length){const m=Math.max(...o.hist.map(h=>overlapPts(h,c.pts)));c.seen=m;if(m>0.45)sc+=(m-0.45)*(o.surprise?8:5)}
   if(o.learn&&o.learn.n){const Lw=o.learn;sc-=(Lw.st||0)*c.stF*1.2+(Lw.wow||0)*Math.min(1,c.hl.length/3)+(Lw.track||0)*(c.surf?c.surf.track:0)}
   if(o.t)sc+=Math.abs(tE(st,o)-o.t)/o.t*3-Math.abs(st.dist/1000-o.km)/o.km*3;
   c.kn=o.know!=='any'?knownFrac(c.pts):null;if(c.kn!=null)sc+=(o.know==='known'?1-c.kn:c.kn)*1.5;
@@ -1756,13 +1791,16 @@ async function generate(opts){
   if(o.t){o.km=Math.max(8,Math.round((o.t-o.up/o.P.u)*o.P.v))}
   if(!genOrigin){say(st,'Elige primero el punto de salida.','warn');return}
   if(!o.loop&&!genDest){say(st,'Toca en el mapa el punto de llegada (botón «Elegir llegada»).','warn');return}
-  const run=++genRun,G0=GP[o.ter];$('#gGo').disabled=true;$('#gres').innerHTML='';learnLine();
+  const run=++genRun,G0={...GP[o.ter]};$('#gGo').disabled=true;$('#gres').innerHTML='';learnLine();
   if(o.know!=='any'&&!rides.length)say(st,'Para «'+(o.know==='known'?'Los que ya conozco':'Descubrir nuevos')+'» primero carga tus salidas en la pestaña Salidas. Sigo sin esa preferencia.','warn'),o.know='any';
 
+  busy(st,'Preparando el perfil de BTT…');const pid=await safeProfile(o.ter);if(run!==genRun)return;if(pid){G0.p=pid;G0.q={}}
+  o.hist=(LS.get('rmtb_genhist',[])||[]).map(h=>h.p);
   const base={...G0.q};if(o.noasf&&G0.p==='mtb')base.smallpaved_factor=-1;
   const cands=[];let n=0,N=0,c_err=null,phase='';
   const prep=c=>{const sp=removeSpurs(c.pts);if(segLen(sp)>0.5*segLen(c.pts))c.pts=sp;evalDir(c,o);c.ov=overlapInfo(c.pts,o.loop?genOrigin:null);c.rep=c.ov.frac;c.score=genScore(c,o);return c};
   const work=async(wp,q,sk)=>{if(wp.some(p=>!isFinite(p[0])||!isFinite(p[1]))){n++;return}try{const c=await brouter(wp,G0.p,q,o.nogo);c.wp=wp;c.q=q;c.sk=sk;prep(c);
+      if(c.xa&&c.xa.length&&!q._x){N++;try{const ng=o.nogo.concat(c.xa.map(x=>({lat:x[0],lng:x[1],r:60})));const f=await brouter(wp,G0.p,{...q},ng);f.wp=wp;f.q={...q,_x:1};f.sk=sk;prep(f);cands.push(f)}catch(e){}n++}
       if(c.ov.m>300&&wp.length>2){N++;try{const f=await repairLoop(c,o,G0);if(f){prep(f);if(f.score<c.score){cands.push(f)}}}catch(e){}n++}
       cands.push(c)}catch(e){c_err=e}n++;if(run===genRun)busy(st,`${phase}: ${n} de ${N}… (${Math.round((Date.now()-T0)/1000)} s)`)};
   const T0=Date.now(),late=s=>Date.now()-T0>s*1000;
@@ -1778,7 +1816,7 @@ async function generate(opts){
     busy(st,'Analizando el relieve alrededor de la salida…');
     const R0=o.km*1000/(2*M.f)*0.85;
     busy(st,o.wow!=='no'?'Analizando el relieve y buscando rincones (máx. 20 s)…':'Analizando el relieve…');
-    let [T,W]=await Promise.all([terrainScan(genOrigin,R0),o.wow!=='no'?wowScan(genOrigin,R0):Promise.resolve([])]);if(run!==genRun)return;
+    let [T,W,A]=await Promise.all([terrainScan(genOrigin,R0),o.wow!=='no'||o.ter==='sendero'?wowScan(genOrigin,R0):Promise.resolve([]),autoScan(genOrigin,R0)]);if(run!==genRun)return;o.A=A;
     if(W===null){W=[];wowMiss=true}o.W=W;genLast={W,origin:genOrigin};
     if(W.length)busy(st,`Encontrados ${W.filter(h=>h.k!=='sendero').length} rincones y ${W.filter(h=>h.k==='sendero').length} zonas de sendero alrededor…`);
     const S=skeletons(T),used=new Set();
@@ -1817,6 +1855,7 @@ async function generate(opts){
     q:{ok:true,checks:{continuo:true,circular:!o.loop||hav(c.pts[0],c.pts.at(-1))<300,longitud:true},tramos:1,hueco_max:0,cierre:Math.round(hav(c.pts[0],c.pts.at(-1))),dif_oficial:null,reparados:0},npts:c.pts.length,
     _c:c,gen:{o:{...o,W:undefined,learn:undefined},hl:(c.hl||[]).filter(h=>h.k!=='spring').map(h=>({k:h.k,n:h.n,p:h.p})),stKm:c.via.st/1000,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.checks.find(x=>x.k==='v').ok,checks:c.checks,okAll,rev:c.rev}};
     r.dist=routeLen(r);r.d=rdiff(r);return r});
+  try{const H=LS.get('rmtb_genhist',[])||[];best.forEach(c=>{const P=c.pts.filter((_,i)=>i%Math.max(1,Math.floor(c.pts.length/60))===0).map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]);H.unshift({t:Date.now(),p:P})});LS.set('rmtb_genhist',H.slice(0,18))}catch(e){}
   renderGen();genWx();if(wowMiss){wowMiss=false;setTimeout(()=>{const p=$('#gLearn');if(p&&!p.textContent)p.textContent='OpenStreetMap iba lento y he creado las rutas sin buscar rincones. Vuelve a intentarlo en un rato.'},50)}
   const b=best[0],bad=b.checks.filter(x=>!x.ok);
   if(!bad.length)say(st,`${genResults.length} propuestas${o.t?' para '+hm(o.t)+' (unos '+o.km+' km a tu ritmo)':''}. ${opts.similar?' La primera es la que elegiste; desliza para ver las parecidas.':' La primera cumple todo lo que pediste. Desliza para ver las demás.'}`,'ok');
@@ -1854,7 +1893,7 @@ function gwxLine(r){if(!genWxTxt)return'';const t=tEst(getSt(r)),lim=new Date(ge
   const hh=lim.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});return genWxTxt.mud+' · '+(lim>now?'Hoy, sal antes de las <b>'+hh+'</b> para volver de día':'Hoy ya no da tiempo con luz')}
 /* ---- Crear: elección rápida ---- */
 let qT=LS.get('rmtb_qt',3),qL=LS.get('rmtb_ql','normal'),qO='home';
-const QL={suave:{r:12,smax:15,cl:'any',ter:'mixto'},normal:{r:20,smax:20,cl:'any',ter:'sendero'},exigente:{r:30,smax:0,cl:'varias',ter:'sendero'}};
+const QL={suave:{r:12,smax:15,cl:'any',ter:'sendero'},normal:{r:20,smax:20,cl:'any',ter:'sendero'},exigente:{r:30,smax:0,cl:'varias',ter:'sendero'}};
 function setF(id,v){const e=$('#'+id);if(!e)return;e.value=v;e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))}
 function applyQuick(){const P=ridePace()||pace,L=QL[qL];const kmv=qT/(1/P.v+L.r/P.u);const up=Math.round(L.r*kmv/50)*50;
   setF('gObj','t');setF('gT',qT);setF('gUp',up);setF('gKm',Math.max(10,Math.min(120,Math.round(kmv/5)*5)));setF('gSmax',L.smax);setF('gCl',L.cl);setF('gTer',L.ter);
@@ -1868,13 +1907,13 @@ function shortcuts(){const box=$('#qShort');const X=rides.map(r=>({d:dOf(r),s:rS
   box.innerHTML='<span>Tus clásicas</span>'+grp.map(([n,a])=>{const t=Math.max(1,Math.round(med(a.map(x=>x.s.moving/3600))*4)/4),r=med(a.map(x=>(x.s.up||0)/(x.s.dist/1000))),l=r<15?'suave':r<25?'normal':'exigente';return `<button type="button" data-sc="${t},${l}">${n} · ${hm(t)}</button>`}).join('');box.hidden=false}
 $('#qT').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){qT=+b.dataset.q;applyQuick()}});
 $('#qL').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){qL=b.dataset.q;applyQuick()}});
-$('#qShort').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;const [t,l]=b.dataset.sc.split(',');qT=+t;qL=l;applyQuick();generate()});
+$('#qShort').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;const [t,l]=b.dataset.sc.split(',');qT=+t;qL=l;applyQuick();generate({surprise:true})});
 $('#qO').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const v=b.dataset.q;
   if(v==='home'&&home){setGenOrigin([home.lat,home.lng],home.name||'Casa');qO='home';qOrigin()}
   else if(v==='here'){if(!navigator.geolocation){say($('#gstat2'),'Tu navegador no da la ubicación.','warn');return}busy($('#gstat2'),'Buscando dónde estás…');navigator.geolocation.getCurrentPosition(p=>{setGenOrigin([p.coords.latitude,p.coords.longitude],'Tu ubicación');qO='here';qOrigin();say($('#gstat2'),'Saldrás desde donde estás ahora.','ok')},()=>say($('#gstat2'),'No he podido saber dónde estás.','warn'),{enableHighAccuracy:true,timeout:15000})}
   else if(v==='map'){pickOnMap(p=>{setGenOrigin(p,null);qO='map';qOrigin()})}});
 $('#gAll').addEventListener('click',()=>{genFocus=null;showGen();if(layerSel.getLayers().length)fit(layerSel.getBounds())});
-$('#qWow').addEventListener('click',()=>{setF('gWow','alta');setF('gTer','sendero');if(rides.length)setF('gKnow','new');generate({surprise:true})});
+
 function renderGen(){
   const LV2=LV;$('#gres').innerHTML=genResults.map((r,i)=>{const st=getSt(r),g=r.gen,ok=(v,t)=>`<em class="${v?'y':'n'}">${t}</em>`,nOk=g.checks.filter(x=>x.ok).length,sv=isSaved(r),fb=r._fb||0;
     return `<li class="card gcard" data-g="${i}"><div class="ch"><span class="num" style="--c:${PAL[i]}">${i+1}</span><div class="tt"><b>${km(st.dist)} km · +${m0(st.up)} m · ${hm(tEst(st))}</b><small>${r.d.lvl?LV2[r.d.lvl]+' · ':''}pendiente máx. ${Math.round(st.slope*100)} %</small></div><span class="gbadge ${g.okAll?'y':''}">${g.okAll?'Cumple todo':nOk+'/'+g.checks.length}</span></div>
@@ -2051,7 +2090,7 @@ function edDraw(){
     m.on('contextmenu',()=>edDel(i));m.on('dblclick',()=>edDel(i))});
   const st=getSt({segs:[all]});$('#edinfo').textContent=`${km(st.dist)} km${st.ele?' · +'+m0(st.up)+' m':''}${ed.busy?' · recalculando…':''}`;
 }
-async function edLeg(a,b){try{const r=await brouter([a,b],'mtb');return r.pts}catch(e){return [a,b]}}
+async function edLeg(a,b){try{const r=await brouter([a,b],(await safeProfile('sendero'))||'mtb');return r.pts}catch(e){return [a,b]}}
 async function edMove(i,p){
   edSnap();const loop=hav(ed.wps[0],ed.wps.at(-1))<50;ed.wps[i]=[p[0],p[1],null];if(loop&&(i===0||i===ed.wps.length-1)){ed.wps[0]=ed.wps[i];ed.wps[ed.wps.length-1]=ed.wps[i]}
   ed.busy++;edDraw();const jobs=[];const L2=[];if(i>0)L2.push(i-1);if(i<ed.legs.length)L2.push(i);if(loop&&i===0)L2.push(ed.legs.length-1);if(loop&&i===ed.wps.length-1)L2.push(0);
@@ -2224,7 +2263,7 @@ async function escapes(r,dest){
   const P=routePts(r),D=cumD(P),Lt=D.at(-1),out=[];
   const fr=[0.3,0.5,0.7].map(f=>f*Lt);
   await Promise.all(fr.map(async d=>{const a=ptAtD(P,D,d);if(hav(a,dest)<1500)return;
-    try{const e=await brouter([a,dest],'trekking',null);const len=segLen(e.pts);if(len<(Lt-d)*0.8)out.push({from:d,pts:e.pts,len,surf:e.surf})}catch(x){}}));
+    try{const e=await brouter([a,dest],(await safeProfile('mixto'))||'trekking',null);const len=segLen(e.pts);if(len<(Lt-d)*0.8)out.push({from:d,pts:e.pts,len,surf:e.surf})}catch(x){}}));
   out.sort((a,b)=>a.from-b.from);return out}
 function escR(base,e){const r={id:base.id+'-esc'+Math.round(e.from),name:`Escape km ${kmc(e.from)} a casa`,source:'Ruta de escape',kind:'gen',tags:{},segs:[e.pts],surf:e.surf};r.dist=routeLen(r);r.d=rdiff(r);return r}
 let escLayer=null;
@@ -2244,7 +2283,7 @@ async function volverYa(){
   box.innerHTML='<p class="status busy">Buscando dónde estás…</p>';
   let here;try{here=await new Promise((ok,ko)=>navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),ko,{enableHighAccuracy:true,timeout:20000,maximumAge:60000}))}catch(e){box.innerHTML='<p class="status err">No he podido saber dónde estás. Activa la ubicación del móvil.</p>';return}
   box.innerHTML='<p class="status busy">Calculando la vuelta a casa…</p>';
-  const O=[['Por caminos','trekking'],['Por carretera, más rápida','fastbike']];const R=[];
+  const pm=await safeProfile('mixto');const O=[['Por caminos',pm||'trekking'],['Por carretera, más rápida','fastbike']];const R=[];
   await Promise.all(O.map(async([n,pf])=>{try{const e=await brouter([here,dest],pf,null);const r={id:'volver-'+pf,name:'Volver a casa · '+n,source:'Volver ya',kind:'gen',tags:{},segs:[e.pts],surf:e.surf};r.dist=routeLen(r);r.d=rdiff(r);r._n=n;R.push(r)}catch(x){}}));
   if(!R.length){box.innerHTML=`<p class="status err">Sin cobertura no puedo calcular la vuelta.</p><p class="mu" style="font-size:13.5px">En el Edge: usa una de tus <b>rutas de escape</b> si las cargaste, o la opción <b>«Volver al inicio»</b> del propio Edge.</p>`;return}
   let sun=null;try{const j=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${here[0].toFixed(3)}&longitude=${here[1].toFixed(3)}&daily=sunset&forecast_days=1&timezone=auto`)).json();sun=new Date(j.daily.sunset[0])}catch(e){}
@@ -2442,7 +2481,8 @@ $('#gCenter').addEventListener('click',()=>{const c=map.getCenter();setGenOrigin
 const pickOnMap=cb=>{say($('#gstat2'),'Toca en el mapa el punto que quieras.','');if(!isDesk())setSheet('peek');map.once('click',e=>{cb([e.latlng.lat,e.latlng.lng]);if(!isDesk())setSheet('half')})};
 $('#gPick').addEventListener('click',()=>pickOnMap(p=>{setGenOrigin(p);say($('#gstat2'),'Salida elegida.','ok')}));
 $('#gDest').addEventListener('click',()=>pickOnMap(p=>{genDest=p;if(genDestMk)map.removeLayer(genDestMk);genDestMk=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="pin" style="--c:#ff5252">L</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map);$('#gDestL').textContent='Llegada elegida';say($('#gstat2'),'Llegada elegida.','ok')}));
-$('#gGo').addEventListener('click',generate);
+$('#gGo').addEventListener('click',()=>{if(!LS.get('rmtb_knowset',0)&&rides.length&&$('#gKnow').value==='any')setF('gKnow','new');generate({surprise:true})});
+$('#gKnow').addEventListener('change',e=>{if(e.isTrusted)LS.set('rmtb_knowset',1)});
 $('#gres').addEventListener('click',async e=>{const it=e.target.closest('[data-g]');if(!it)return;const i=+it.dataset.g,r=genResults[i],b=e.target.closest('[data-act]');
   if(!b){hlGen(i);return}const a=b.dataset.act;
   if(a==='gpx'){sendEdge(r)}
