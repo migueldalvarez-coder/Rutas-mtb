@@ -187,6 +187,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
           <label>Pendiente máxima<select id="gSmax"><option value="0">Sin límite</option><option value="12">12 %</option><option value="15" selected>15 %</option><option value="20">20 %</option><option value="25">25 %</option></select></label>
           <label>Subidas<select id="gCl"><option value="any">Me da igual</option><option value="una">Una subida principal</option><option value="varias">Varias subidas</option></select></label>
           <label>Caminos<select id="gKnow"><option value="any">Me da igual</option><option value="known">Los que ya conozco</option><option value="new">Descubrir nuevos</option></select></label>
+          <label>Inicio<select id="gFlex"><option value="0">Justo en el punto</option><option value="1000" selected>Hasta 1 km del punto</option><option value="3000">Hasta 3 km del punto</option></select></label>
           <label>Sorpresa<select id="gWow"><option value="alta" selected>Busca senderos y rincones</option><option value="media">Algo de sorpresa</option><option value="no">Lo más directo</option></select></label>
         </div>
         <p id="gTHint" class="mu" style="font-size:12px;margin:2px 0 0" hidden></p>
@@ -1777,6 +1778,7 @@ function genScore(c,o){
   c.hl=o.W&&o.W.length?wowHits(c.pts,o.W):[];c.stF=c.via.st/Math.max(1,st.dist);
   if(o.wow!=='no'){const k=o.wow==='alta'?1:.5;sc-=Math.min(1.5,c.hl.reduce((a,h)=>a+h.w,0))*k}
   sc-=c.stF*(o.ter==='sendero'?6:o.ter==='mixto'?3:1);
+  if(o.loop&&genOrigin)sc+=hav(c.pts[0],genOrigin)/4000;
   c.foot=footSecs(c.pts);sc+=c.foot.reduce((a,x)=>a+x.len,0)/60;
   c.xa=o.A?autoCross(c.pts,o.A):[];sc+=c.xa.length*8+(c.via.auto||0)/50;
   if(o.hist&&o.hist.length){const m=Math.max(...o.hist.map(h=>overlapPts(h,c.pts)));c.seen=m;if(m>0.45)sc+=(m-0.45)*(o.surprise?8:5)}
@@ -1802,7 +1804,7 @@ function drawNogo(){if(!nogoLayer)nogoLayer=L.layerGroup().addTo(map);nogoLayer.
 function saveNogo(){LS.set('rmtb_nogo',nogo);LS.set('rmtb_nogo_at',Date.now());drawNogo();if(typeof syncSoon==='function')syncSoon()}
 async function generate(opts){
   opts=opts&&opts.type?{}:(opts||{});
-  const st=$('#gstat2');const o={km:+$('#gKm').value,up:+$('#gUp').value||0,ter:$('#gTer').value,noasf:$('#gNoAsf').checked,smax:+$('#gSmax').value||0,cl:$('#gCl').value,loop:$('#gLoop').value==='loop',know:$('#gKnow').value,nogo:nogo.concat(activeCuts().map(c=>({lat:c.lat,lng:c.lng,r:c.r}))),t:$('#gObj').value==='t'?+$('#gT').value:0,wind:null,P:ridePace()||pace,wow:$('#gWow').value,surprise:!!opts.surprise,learn:LS.get('rmtb_glearn',null)};
+  const st=$('#gstat2');const o={km:+$('#gKm').value,up:+$('#gUp').value||0,ter:$('#gTer').value,noasf:$('#gNoAsf').checked,smax:+$('#gSmax').value||0,cl:$('#gCl').value,loop:$('#gLoop').value==='loop',know:$('#gKnow').value,nogo:nogo.concat(activeCuts().map(c=>({lat:c.lat,lng:c.lng,r:c.r}))),t:$('#gObj').value==='t'?+$('#gT').value:0,wind:null,P:ridePace()||pace,wow:$('#gWow').value,flex:+($('#gFlex').value||0),surprise:!!opts.surprise,learn:LS.get('rmtb_glearn',null)};
   if(o.t){o.km=Math.max(8,Math.round((o.t-o.up/o.P.u)*o.P.v))}
   if(!genOrigin){say(st,'Elige primero el punto de salida.','warn');return}
   if(!o.loop&&!genDest){say(st,'Toca en el mapa el punto de llegada (botón «Elegir llegada»).','warn');return}
@@ -1813,7 +1815,7 @@ async function generate(opts){
   o.hist=(LS.get('rmtb_genhist',[])||[]).map(h=>h.p);
   const base={...G0.q};if(o.noasf&&G0.p==='mtb')base.smallpaved_factor=-1;
   const cands=[];let n=0,N=0,c_err=null,phase='';
-  const prep=c=>{const sp=removeSpurs(c.pts);if(segLen(sp)>0.5*segLen(c.pts))c.pts=sp;evalDir(c,o);c.ov=overlapInfo(c.pts,o.loop?genOrigin:null);c.rep=c.ov.frac;c.score=genScore(c,o);return c};
+  const prep=c=>{const sp=removeSpurs(c.pts);if(segLen(sp)>0.5*segLen(c.pts))c.pts=sp;evalDir(c,o);c.ov=overlapInfo(c.pts,o.loop?c.pts[0]:null);c.rep=c.ov.frac;c.score=genScore(c,o);return c};
   const work=async(wp,q,sk)=>{if(wp.some(p=>!isFinite(p[0])||!isFinite(p[1]))){n++;return}try{const c=await brouter(wp,G0.p,q,o.nogo);c.wp=wp;c.q=q;c.sk=sk;prep(c);
       if(c.xa&&c.xa.length&&!q._x){N++;try{const ng=o.nogo.concat(c.xa.map(x=>({lat:x[0],lng:x[1],r:60})));const f=await brouter(wp,G0.p,{...q},ng);f.wp=wp;f.q={...q,_x:1};f.sk=sk;prep(f);cands.push(f)}catch(e){}n++}
       if(c.ov.m>300&&wp.length>2){N++;try{const f=await repairLoop(c,o,G0);if(f){prep(f);if(f.score<c.score){cands.push(f)}}}catch(e){}n++}
@@ -1837,7 +1839,10 @@ async function generate(opts){
     const S=skeletons(T),used=new Set();
     const rank=()=>S.map(ix=>skEval(T,ix,o,M)).sort((a,b)=>a.s-b.s);
     phase='Probando recorridos por caminos reales';
-    if(!await batch(pickDiverse(rank(),9,used).map(k=>[k.P,base,k])))return;
+    const flexP=(k,i)=>{if(!o.flex||i%2===0||!k.P.length)return k.P;let S=null,bd=1e9;
+      for(const h of (o.W||[]))if(h.k==='sendero'||h.k==='peak'||h.k==='viewpoint'){const d=hav(genOrigin,h.p);if(d<=o.flex&&d>150){const ang=Math.abs(((brgD(genOrigin,h.p)-k.dir+540)%360)-180);const sc=ang/60+d/o.flex*0.3;if(ang<70&&sc<bd){bd=sc;S=h.p}}}
+      if(!S)S=destPt(genOrigin,k.dir+(Math.random()*40-20),o.flex*(0.5+Math.random()*0.5));return [S,...k.P.slice(1,-1),S]};
+    if(!await batch(pickDiverse(rank(),9,used).map((k,i)=>[flexP(k,i),base,k])))return;
     // calibra con lo que de verdad sale por caminos
     const R=cands.filter(c=>c.sk);if(R.length>=3){
       M.f=Math.min(2.2,Math.max(1.05,med(R.map(c=>c.st.dist/c.sk.L))));
@@ -1845,7 +1850,7 @@ async function generate(opts){
     const lowUp=o.up&&med(cands.map(c=>c.st.up/o.up))<0.8,hiUp=o.up&&med(cands.map(c=>c.st.up/o.up))>1.25;
     const q2={...base};if(lowUp)q2.hills=5;else if(hiUp)q2.hills=4;
     phase='Ajustando al relieve real';
-    if(!late(40)&&!await batch(pickDiverse(rank(),6,used).map(k=>[k.P,q2,k])))return;
+    if(!late(40)&&!await batch(pickDiverse(rank(),6,used).map((k,i)=>[flexP(k,i+1),q2,k])))return;
   }else{
     const d=hav(genOrigin,genDest),extra=Math.max(0,o.km*1000/1.25-d);const mid=[(genOrigin[0]+genDest[0])/2,(genOrigin[1]+genDest[1])/2],b0=brgD(genOrigin,genDest);
     const J=[[[genOrigin,genDest],base,null]];for(const s of [-1,1])for(const f of [0.35,0.6])J.push([[genOrigin,destPt(mid,b0+90*s,extra*f),genDest],base,null]);
@@ -1856,7 +1861,7 @@ async function generate(opts){
   for(const c of opts.similar?[]:cands.slice(0,3)){
     if(!(c.st.dist>2000))continue;
     const tk=o.t?Math.max(8,(o.t-c.st.up/o.P.u)*o.P.v):o.km;const k=tk*1000/c.st.dist;
-    if(Math.abs(k-1)>(o.t?0.07:0.05)){const kk=Math.pow(k,0.9);const sc=o.loop?c.wp.map((p,i)=>i===0||i===c.wp.length-1?p:destPt(genOrigin,brgD(genOrigin,p),hav(genOrigin,p)*kk))
+    if(Math.abs(k-1)>(o.t?0.07:0.05)){const kk=Math.pow(k,0.9);const C0=c.wp[0];const sc=o.loop?c.wp.map((p,i)=>i===0||i===c.wp.length-1?p:destPt(C0,brgD(C0,p),hav(C0,p)*kk))
       :c.wp.length===3?[c.wp[0],destPt([(c.wp[0][0]+c.wp[2][0])/2,(c.wp[0][1]+c.wp[2][1])/2],brgD([(c.wp[0][0]+c.wp[2][0])/2,(c.wp[0][1]+c.wp[2][1])/2],c.wp[1]),hav([(c.wp[0][0]+c.wp[2][0])/2,(c.wp[0][1]+c.wp[2][1])/2],c.wp[1])*kk*kk),c.wp[2]]:null;
       if(sc)ref.push([sc,c.q,c.sk])}
     if(o.up&&!c.checks.find(x=>x.k==='u').ok){const q={...c.q};q.hills=c.st.up<o.up?5:4;if(q.hills!==c.q.hills)ref.push([c.wp,q,c.sk])}
@@ -1889,6 +1894,7 @@ function wowLine(g){const H=(g.hl||[]).filter(h=>h.k!=='sendero'),z=(g.hl||[]).f
 let genLayers=[],genFocus=null;
 function drawGen(){layerSel.clearLayers();genLayers=genResults.map((r,i)=>{const line=L.polyline(r.segs[0].map(p=>[p[0],p[1]]),{color:PAL[i],weight:5,opacity:.95});line.on('click',()=>{hlGen(i);scrollGen(i)});
     const marks=(r.gen.hl||[]).filter(h=>h.k!=='sendero').map(h=>L.marker(h.p,{icon:L.divIcon({className:'',html:`<div class="wowpin" style="--c:${PAL[i]}">${WOWI[h.k]}</div>`,iconSize:[24,24],iconAnchor:[12,12]})}).bindTooltip(esc(h.n)));
+    const s0=r.segs[0][0];if(genOrigin&&hav(s0,genOrigin)>150)marks.push(L.marker([s0[0],s0[1]],{icon:L.divIcon({className:'',html:`<div class="wowpin" style="--c:${PAL[i]}">🚩</div>`,iconSize:[24,24],iconAnchor:[12,12]})}).bindTooltip('Inicio de la ruta '+(i+1)));
     return {line,marks}});showGen()}
 function showGen(){layerSel.clearLayers();genLayers.forEach((g,i)=>{if(genFocus!=null&&genFocus!==i)return;g.line.setStyle({weight:genFocus===i?6:5,opacity:.95});g.line.addTo(layerSel);g.marks.forEach(m=>m.addTo(layerSel))});
   $$('#gres .gcard').forEach((c,k)=>c.classList.toggle('sel',k===genFocus));const b=$('#gAll');if(b)b.hidden=genFocus==null||genResults.length<2}
@@ -1939,7 +1945,7 @@ $('#gAll').addEventListener('click',()=>{genFocus=null;showGen();if(layerSel.get
 function renderGen(){
   const LV2=LV;$('#gres').innerHTML=genResults.map((r,i)=>{const st=getSt(r),g=r.gen,ok=(v,t)=>`<em class="${v?'y':'n'}">${t}</em>`,nOk=g.checks.filter(x=>x.ok).length,sv=isSaved(r),fb=r._fb||0;
     return `<li class="card gcard" data-g="${i}"><div class="ch"><span class="num" style="--c:${PAL[i]}">${i+1}</span><div class="tt"><b>${km(st.dist)} km · +${m0(st.up)} m · ${hm(tEst(st))}</b><small>${r.d.lvl?LV2[r.d.lvl]+' · ':''}pendiente máx. ${Math.round(st.slope*100)} %</small></div><span class="gbadge ${g.okAll?'y':''}">${g.okAll?'Cumple todo':nOk+'/'+g.checks.length}</span></div>
-      ${spark(r,PAL[i])}${wowLine(g)}<p class="gwx" data-wx="${i}">${genWxTxt?gwxLine(r):''}</p>${surfBar(r.surf)}
+      ${spark(r,PAL[i])}${genOrigin&&hav(r.segs[0][0],genOrigin)>150?`<p class="gwx">🚩 Empieza a ${hav(r.segs[0][0],genOrigin)<1000?m0(hav(r.segs[0][0],genOrigin))+' m':km(hav(r.segs[0][0],genOrigin))+' km'} de tu salida, hacia el ${windName(brgD(genOrigin,r.segs[0][0]))}</p>`:''}${wowLine(g)}<p class="gwx" data-wx="${i}">${genWxTxt?gwxLine(r):''}</p>${surfBar(r.surf)}
       <div class="gact"><button class="pri" type="button" data-act="gpx">⌚ Al Edge</button><button class="${sv?'on':'gh'}" type="button" data-act="sav">${sv?'Guardada ✓':'Guardar'}</button><button class="gh" type="button" data-act="3d">3D</button><button class="gh" type="button" data-act="ficha">Ficha</button></div>
       <div class="gact2"><button class="gh" type="button" data-act="sim">↻ Parecida</button><button class="gh" type="button" data-act="esc">🚨 Escapes</button><button class="gh" type="button" data-act="cut" aria-label="Tramo cortado">🚧</button><button class="gh fb ${fb>0?'on':''}" type="button" data-act="up" aria-label="Me gusta">👍</button><button class="gh fb ${fb<0?'on':''}" type="button" data-act="down" aria-label="No me gusta">👎</button></div>
       <div class="gesc" data-escbox="${i}">${r._esc?escHTML(r._esc):''}</div>
