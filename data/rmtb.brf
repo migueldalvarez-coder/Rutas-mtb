@@ -82,10 +82,10 @@
                     # It changes hillcosts to be 0.0 at Hill_factor = 3.0 and twice at -3.0
                     # Hill_factor 1..-1 leads hillcost to decrease e.g. from 60 to 40 / increase from 60 to 80
 
-  assign   downhillcost if ( consider_elevation  )  then  ( multiply ( sub 1.0 MTB_hillcostfactor  ) downhillcostvalue ) else 0
-  assign   uphillcost   if ( consider_elevation  )  then  ( multiply ( sub 1.0 MTB_hillcostfactor  ) uphillcostvalue ) else 0
-  assign   uphillcutoff    if ( consider_elevation ) then (  multiply ( max 0.0 min 1.0 add 1.0 MTB_hillcostfactor  ) uphillcutoffvalue )   else 1.5
-  assign   downhillcutoff  if ( consider_elevation ) then (  multiply ( max 0.0 min 1.0 add 1.0 MTB_hillcostfactor  ) downhillcutoffvalue ) else 1.5
+  assign   downhillcost RMTB_DHC   # Rutas MTB: castiga solo las rampas fuertes
+  assign   uphillcost RMTB_UHC   # Rutas MTB: castiga solo las rampas fuertes
+  assign   uphillcutoff RMTB_UHCUT   # Rutas MTB: castiga solo las rampas fuertes
+  assign   downhillcutoff RMTB_DHCUT   # Rutas MTB: castiga solo las rampas fuertes
 
   assign   elevationpenaltybuffer if ValleyMode then 10 else 5   # 5 is trekking default
   assign   elevationmaxbuffer     if ValleyMode then 20 else 10  # 10 is trekking default
@@ -459,6 +459,10 @@ assign any_cycleroute
     switch highway=motorway|motorway_link|trunk|trunk_link|proposed|abandoned  10000
     switch and highway=primary|primary_link not bicycle=designated  RMTB_PRIMARY
     switch and ispaved highway=footway|path|pedestrian|cycleway|living_street  RMTB_PAVED
+    switch or sac_scale=demanding_mountain_hiking|alpine_hiking|demanding_alpine_hiking|difficult_alpine_hiking mtb:scale=4|5  10000
+    switch trail_visibility=bad|horrible|no  10000
+    switch and highway=path|footway|bridleway|pedestrian bicycle=no  10000
+    switch sac_scale=mountain_hiking  RMTB_MH
 
     # all other exclusions below (access, steps, ferries,..) should not be deleted by the decoder, to be available in voice-hint-processing
     min 9999
