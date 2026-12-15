@@ -167,6 +167,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
       <div class="qc" id="qT"><button type="button" data-q="1.5">1 h 30</button><button type="button" data-q="2">2 h</button><button type="button" data-q="3">3 h</button><button type="button" data-q="4">4 h</button><button type="button" data-q="5">5 h o más</button></div>
       <div class="qc" id="qL"><button type="button" data-q="suave">Suave</button><button type="button" data-q="normal">Normal</button><button type="button" data-q="exigente">Exigente</button></div>
       <div class="qc qo" id="qO"><span>Desde</span><button type="button" data-q="home">🏠 Casa</button><button type="button" data-q="here">📍 Aquí</button><button type="button" data-q="map">Tocar el mapa</button></div>
+      <p id="qOl" class="mu" style="font-size:12.5px;margin:-2px 2px 8px"></p>
       <div class="qc qs" id="qShort" hidden></div>
       <div class="qgo"><button id="gGo" class="pri" type="button">✨ Crear rutas</button></div>
       <p id="gstat2" class="status"></p>
@@ -811,7 +812,7 @@ async function onbGeo(q){const o=$('#onbOpts');o.innerHTML='<li class="mu">Busca
   try{R=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=es&q='+encodeURIComponent(q))).json()}catch(e){}
   if(!R.length){o.innerHTML='<li class="mu">No lo encuentro. Prueba solo con el nombre del pueblo o la ciudad.</li>';return}
   o.innerHTML=R.map((x,i)=>`<li><button class="gh" type="button" data-h="${i}">${esc(x.display_name.split(',').slice(0,3).join(','))}</button></li>`).join('');
-  o.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=R[+b.dataset.h],a=x.address||{};setHome(+x.lat,+x.lon,a.village||a.town||a.city||a.suburb||a.municipality||x.name||'Casa');o.innerHTML='';onbStep(3)}}
+  o.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=R[+b.dataset.h],a=x.address||{};setHome(+x.lat,+x.lon,a.village||a.town||a.city||a.suburb||a.municipality||x.name||'Casa','addr');o.innerHTML='';onbStep(3)}}
 $('#onb').addEventListener('click',e=>{const b=e.target.closest('[data-onb]');if(b){const v=b.dataset.onb;
     if(v==='2'){LS.set('rmtb_name',$('#onbName').value.trim());$('#uname').value=$('#onbName').value.trim();onbStep(2)}else if(v==='end')onbClose(true);else if(v==='skip')onbClose(false);return}
   const pc=e.target.closest('[data-pace]');if(pc){setPace(pc.dataset.pace);$('#onbSum').textContent=`Sales desde ${home&&home.name||'tu punto de salida'}. ${nearMode()?'Te enseño las rutas de BTT señalizadas de tu zona.':'Te enseño el catálogo oficial de rutas de Navarra.'} Todo esto lo puedes cambiar en Ajustes.`;onbStep(4)}});
@@ -1905,7 +1906,10 @@ function setF(id,v){const e=$('#'+id);if(!e)return;e.value=v;e.dispatchEvent(new
 function applyQuick(){const P=ridePace()||pace,L=QL[qL];const kmv=qT/(1/P.v+L.r/P.u);const up=Math.round(L.r*kmv/50)*50;
   setF('gObj','t');setF('gT',qT);setF('gUp',up);setF('gKm',Math.max(10,Math.min(120,Math.round(kmv/5)*5)));setF('gSmax',L.smax);setF('gCl',L.cl);setF('gTer',L.ter);
   $$('#qT [data-q]').forEach(b=>b.classList.toggle('on',+b.dataset.q===+qT));$$('#qL [data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===qL));LS.set('rmtb_qt',qT);LS.set('rmtb_ql',qL)}
-function qOrigin(){$$('#qO [data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===qO));$('#qO [data-q=home]').hidden=!home}
+function qOrigin(){$$('#qO [data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===qO));const el=$('#qOl');
+  if(!home){el.innerHTML='Aún no tienes casa guardada. <a href="#" id="qFix">Ponla en Ajustes</a> para salir desde ahí con un toque.'}
+  else{const nm=esc(home.name||'tu casa');el.innerHTML=(qO==='home'?'Sales desde casa: <b>'+nm+'</b>':qO==='here'?'Sales desde donde estás ahora':qO==='map'?'Sales desde el punto que tocaste':'')+(home.src==='gps'?` · <span style="color:#ffbf66">tu casa se guardó con el GPS del móvil</span>`:'')+' · <a href="#" id="qFix">Cambiar casa</a>'}
+  const f=$('#qFix');if(f)f.onclick=e=>{e.preventDefault();showView('ayuda');setTimeout(()=>{const a=$('#homeAddr');if(a){a.scrollIntoView({block:'center'});a.focus()}},250)}}
 function initCrear(){if(!genOrigin){if(home){setGenOrigin([home.lat,home.lng],home.name||'Casa');qO='home'}else qO='';}qOrigin();applyQuick();shortcuts();learnLine();
   if(genResults.length)drawGen();else layerSel.clearLayers()}
 function shortcuts(){const box=$('#qShort');const X=rides.map(r=>({d:dOf(r),s:rStats(r)})).filter(x=>x.d&&x.s.moving>2400&&x.s.dist>8000).slice(-80);if(X.length<5){box.hidden=true;return}
@@ -1916,7 +1920,7 @@ $('#qT').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)
 $('#qL').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){qL=b.dataset.q;applyQuick()}});
 $('#qShort').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;const [t,l]=b.dataset.sc.split(',');qT=+t;qL=l;applyQuick();generate({surprise:true})});
 $('#qO').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const v=b.dataset.q;
-  if(v==='home'&&home){setGenOrigin([home.lat,home.lng],home.name||'Casa');qO='home';qOrigin()}
+  if(v==='home'){if(!home){qOrigin();say($('#gstat2'),'Aún no tienes casa guardada: escribe tu dirección en Ajustes.','warn');return}setGenOrigin([home.lat,home.lng],home.name||'Casa');qO='home';qOrigin();map.setView([home.lat,home.lng],Math.max(map.getZoom(),13));say($('#gstat2'),'Sales desde casa ('+(home.name||'')+').','ok')}
   else if(v==='here'){if(!navigator.geolocation){say($('#gstat2'),'Tu navegador no da la ubicación.','warn');return}busy($('#gstat2'),'Buscando dónde estás…');navigator.geolocation.getCurrentPosition(p=>{setGenOrigin([p.coords.latitude,p.coords.longitude],'Tu ubicación');qO='here';qOrigin();say($('#gstat2'),'Saldrás desde donde estás ahora.','ok')},()=>say($('#gstat2'),'No he podido saber dónde estás.','warn'),{enableHighAccuracy:true,timeout:15000})}
   else if(v==='map'){pickOnMap(p=>{setGenOrigin(p,null);qO='map';qOrigin()})}});
 $('#ctWhy').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;cutWhy=b.dataset.y;$$('#ctWhy [data-y]').forEach(x=>x.classList.toggle('on',x===b));if(cutCtx&&cutCtx.cut){const d=CUTWHY[cutWhy][1];cutCtx.cut.why=cutWhy;cutCtx.cut.exp=d?cutCtx.cut.t+d*864e5:0;saveCuts()}});
@@ -2395,7 +2399,7 @@ function setSheet(s,px){
 if(!isDesk())setSheet('half');
 
 /* ================= Casa / ubicación ================= */
-function setHome(lat,lng,name){const was=nearMode();home={lat,lng,name:name||'punto elegido'};LS.set('rmtb_home',home);$('#homeLbl').textContent=home.name;drawHome();if(typeof homeChanged==='function')homeChanged(was);
+function setHome(lat,lng,name,src){const was=nearMode();home={lat,lng,name:name||'punto elegido',src:src||'gps'};LS.set('rmtb_home',home);$('#homeLbl').textContent=home.name;drawHome();if(typeof homeChanged==='function')homeChanged(was);
   results.forEach(r=>{r.drive=null});driveTimes(results).then(renderList);
   if(!name)fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=es&lat=${lat}&lon=${lng}`).then(r=>r.json()).then(j=>{const a=j.address||{};home.name=a.city||a.town||a.village||a.municipality||'punto elegido';LS.set('rmtb_home',home);$('#homeLbl').textContent=home.name}).catch(()=>{})}
 if(home){$('#homeLbl').textContent=home.name||'casa';drawHome()}
@@ -2420,9 +2424,9 @@ async function findHome(){const q=$('#homeAddr').value.trim(),o=$('#homeOpts');i
   for(const t of [...new Set(tries)]){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=es&limit=5&accept-language=es&q='+encodeURIComponent(t));R=await r.json();if(R.length)break}catch(e){}}
   if(!R.length){o.innerHTML='<li class="mu">No la encuentro. Usa «Tocar en el mapa» y marca tu portal.</li>';return}
   o.innerHTML=R.map((x,i)=>`<li><button class="gh" type="button" data-h="${i}">${esc(x.display_name.split(',').slice(0,4).join(','))}</button></li>`).join('');
-  o.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=R[+b.dataset.h],a=x.address||{};setHome(+x.lat,+x.lon,'Casa · '+(a.village||a.town||a.city||a.suburb||a.municipality||''));o.hidden=true;map.setView([+x.lat,+x.lon],15);syncSoon&&syncSoon()}}
+  o.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=R[+b.dataset.h],a=x.address||{};setHome(+x.lat,+x.lon,'Casa · '+(a.village||a.town||a.city||a.suburb||a.municipality||''),'addr');o.hidden=true;map.setView([+x.lat,+x.lon],15);syncSoon&&syncSoon()}}
 $('#homeFind').addEventListener('click',findHome);$('#homeAddr').addEventListener('keydown',e=>{if(e.key==='Enter')findHome()});
-$('#homePick').addEventListener('click',()=>pickOnMap(p=>{setHome(p[0],p[1],null);syncSoon&&syncSoon()}));
+$('#homePick').addEventListener('click',()=>pickOnMap(p=>{setHome(p[0],p[1],null,'map');syncSoon&&syncSoon()}));
 $('#homeCenter').addEventListener('click',()=>{const c=map.getCenter();setHome(c.lat,c.lng,null)});
 const fil=['dmin','dmax','umin','umax','cmax','fdone','fdiff','ftype','ftext','ford','fsav','fver'];
 const fsv=LS.get('rmtb_filters2',{});if(fsv.fver==null)fsv.fver=true;
