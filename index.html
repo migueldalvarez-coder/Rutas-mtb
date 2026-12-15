@@ -50,7 +50,7 @@ a{color:var(--ac)}
 .qs button{border-style:dashed}.qgo{display:grid;grid-template-columns:1fr;gap:8px;margin:6px 0 4px}.qgo .pri{min-height:52px;font-size:17px}.qgo .gh{min-height:52px}
 .gcards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:6px -2px 0;list-style:none;scrollbar-width:none}.gcards .gcard{flex:0 0 88%;scroll-snap-align:start;margin:0}.gcards .gcard.sel{outline:2px solid var(--ac)}
 @media(min-width:900px){.gcards .gcard{flex-basis:80%}}
-.gact,.gact2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.gact2{grid-template-columns:1fr 1fr auto auto}.gact button,.gact2 button{min-height:40px;padding:6px 8px;font-size:14px}.fb.on{background:rgba(200,245,60,.18);border-color:var(--ac)}
+.gact,.gact2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.gact2{grid-template-columns:1fr 1fr auto auto auto}.gact button,.gact2 button{min-height:40px;padding:6px 8px;font-size:14px}.fb.on{background:rgba(200,245,60,.18);border-color:var(--ac)}
 .gwx{font-size:12.5px;color:var(--mu);margin:4px 0 6px;min-height:1em}.gwx b{color:var(--tx)}
 .cmp,#cmpbar,#aCmp{display:none!important}
 .rb{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px;font-size:13.5px}.rb li{display:grid;grid-template-columns:58px 24px 1fr;align-items:baseline}.rb li span{color:var(--mu);font-variant-numeric:tabular-nums;font-size:12.5px}
@@ -191,6 +191,7 @@ label input,label select{margin-top:5px;background:var(--card2)}
         <p id="gTHint" class="mu" style="font-size:12px;margin:2px 0 0" hidden></p>
         <div class="row" style="align-items:center"><button id="gNogo" class="gh" type="button">Marcar zona a evitar</button><select id="gNogoR" style="width:auto"><option value="300">300 m</option><option value="600" selected>600 m</option><option value="1200">1,2 km</option><option value="2500">2,5 km</option></select><button id="gNogoClr" class="gh" type="button" hidden>Borrar zonas</button></div>
         <p id="gNogoL" class="mu" style="font-size:12px;margin:2px 0 0"></p>
+        <p id="gCutsL" class="mu" style="font-size:12px;margin:2px 0 0;color:#ffbf66"></p>
         <div class="row" id="gDestRow" hidden><button id="gDest" class="gh" type="button">Elegir llegada en el mapa</button><span class="mu" id="gDestL" style="font-size:13px"></span></div>
         <div class="row"><label class="ck"><input type="checkbox" id="gNoAsf" checked> Evitar asfalto</label></div>
       </details>
@@ -313,6 +314,10 @@ h2{font-size:26px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.025em;font-w
 .ctable tr:hover td{background:var(--card)}
 .scroll{overflow-x:auto}
 </style>
+    <section id="v-corte" class="view"><button class="back" type="button" data-back>← Volver</button><h2 style="margin:0 0 4px">🚧 Tramo cortado</h2><p class="mu" id="ctRoute" style="font-size:13px;margin:0 0 10px"></p>
+      <div class="qc" id="ctWhy"><span>Motivo</span><button type="button" data-y="barro">Barro</button><button type="button" data-y="arbol">Árbol caído</button><button type="button" data-y="vallado">Vallado o privado</button><button type="button" data-y="otro">Otro</button></div>
+      <div class="qc" id="ctWhere"><span>Dónde</span><button type="button" data-w="gps">📍 Estoy aquí</button><button type="button" data-w="map">Tocar el mapa</button></div>
+      <div id="ctBox"></div></section>
     <section id="v-volver" class="view"><button class="back" type="button" data-back>← Volver</button><h2 style="margin:0 0 10px">🏠 Volver ya</h2><div id="vbox"></div><p class="mu" style="font-size:12.5px;margin-top:12px">Necesita cobertura. Sin cobertura, usa las rutas de escape que cargaste antes de salir o «Volver al inicio» en el Edge.</p></section>
     <section id="v-comparar" class="view">
       <button class="back" type="button" data-back>← Volver</button>
@@ -972,7 +977,7 @@ function renderDetail(){
     <div class="sec">Perfil</div><div id="prof" class="prof">${e?'':'<p class="status busy">Calculando perfil y desnivel…</p>'}</div>
     <div class="leg"><span><i style="background:#3fd48a"></i>&lt;6 %</span><span><i style="background:#ffd23f"></i>6–10 %</span><span><i style="background:#ffa53f"></i>10–15 %</span><span><i style="background:#ff5252"></i>&gt;15 %</span></div>
     ${e?(()=>{const P=st.prof;const C=findClimbs(P.map(x=>x[0]),P.map(x=>x[1]),null);C.forEach(c=>{c.da=P[c.a][0]});r._clp=C;return climbsHTML(C,null)})():''}
-    <div class="acts"><button class="pri" id="aEdge" type="button">⌚ Enviar al Edge</button><button class="gh" id="dl" type="button">Descargar GPX</button><button class="gh" id="aEsc" type="button">🚨 Rutas de escape</button>
+    <div class="acts"><button class="pri" id="aEdge" type="button">⌚ Enviar al Edge</button><button class="gh" id="dl" type="button">Descargar GPX</button><button class="gh" id="aEsc" type="button">🚨 Rutas de escape</button><button class="gh" id="aCut" type="button">🚧 Tramo cortado</button><button class="gh" id="aPrep" type="button">🛟 Desvíos preparados</button>
       <button id="aCmp" type="button" class="${cmp.has(r.id)?'on':'gh'}">${cmp.has(r.id)?'En comparación':'Comparar'}</button>
       <button id="aWant" type="button" class="${sv&&sv.want?'on':'gh'}">${sv&&sv.want?'★ Quiero hacer':'☆ Quiero hacer'}</button>
       <button id="aSav" type="button" class="${sv?'on':'gh'}">${sv?'Guardada':'Guardar'}</button>
@@ -1609,12 +1614,14 @@ async function brouter1(pts,profile,q,ng){
   const c=f.geometry.coordinates.map(x=>[x[1],x[0],x[2]!=null?x[2]:null]);const P=f.properties||{};
   const sf={path:0,track:0,road:0,unk:0};const M=P.messages||[];
   const via={priv:0,steps:0,main:0,hard:0,st:0,auto:0};
-  if(M.length>1){const H=M[0],iD=H.indexOf('Distance'),iW=H.indexOf('WayTags');for(let i=1;i<M.length;i++){const d=+M[i][iD]||0,t={};String(M[i][iW]||'').split(' ').forEach(kv=>{const k=kv.indexOf('=');if(k>0)t[kv.slice(0,k)]=kv.slice(k+1)});sf[surfClass(t)]+=d;
+  const risk=[];if(M.length>1){const H=M[0],iD=H.indexOf('Distance'),iW=H.indexOf('WayTags'),iLo=H.indexOf('Longitude'),iLa=H.indexOf('Latitude');for(let i=1;i<M.length;i++){const d=+M[i][iD]||0,t={};String(M[i][iW]||'').split(' ').forEach(kv=>{const k=kv.indexOf('=');if(k>0)t[kv.slice(0,k)]=kv.slice(k+1)});sf[surfClass(t)]+=d;
     if(/^(private|no)$/.test(t.access||'')||/^(no|dismount)$/.test(t.bicycle||''))via.priv+=d;if(t.highway==='steps')via.steps+=d;if(/^(motorway|trunk|primary)/.test(t.highway||''))via.main+=d;if(/^[4-6]/.test(t['mtb:scale']||'')||/^(alpine|demanding_alpine|difficult_alpine)/.test(t.sac_scale||''))via.hard+=d;
     if(/^(path|bridleway)$/.test(t.highway||'')&&!/^(asphalt|paved|concrete|paving_stones|sett)$/.test(t.surface||'')&&!/^[4-6]/.test(t['mtb:scale']||'')||t.highway==='footway'&&/^(ground|dirt|earth|grass|gravel|fine_gravel|rock|mud|unpaved|compacted|pebblestone|sand|wood)$/.test(t.surface||'')||/^[1-3]/.test(t['mtb:scale']||'')||/^(narrow|single)/.test(t.width_class||''))via.st+=d;
-    if(/^(motorway|trunk)/.test(t.highway||''))via.auto+=d}}
+    if(/^(motorway|trunk)/.test(t.highway||''))via.auto+=d;
+    const why=/^[3-6]/.test(t['mtb:scale']||'')?'sendero técnico (mtb:scale '+t['mtb:scale']+')':/^(demanding|alpine|demanding_alpine|difficult_alpine)/.test(t.sac_scale||'')?'sendero de montaña exigente':/^(bad|horrible|no)$/.test(t.trail_visibility||'')?'sendero poco marcado':/^(mud|clay)$/.test(t.surface||'')?'terreno de barro':t.tracktype==='grade5'&&/^(ground|dirt|earth|grass)$/.test(t.surface||'')?'pista de tierra muy rota':t.informal==='yes'?'sendero no oficial':null;
+    if(why&&iLo>=0){const la=+M[i][iLa]/1e6,lo=+M[i][iLo]/1e6;if(isFinite(la)&&!risk.some(x=>hav([x.la,x.lo],[la,lo])<500))risk.push({la,lo,why})}}}
   const tot=sf.path+sf.track+sf.road+sf.unk;
-  return {pts:c,via,profile,len:+P['track-length']||segLen(c),asc:+P['filtered ascend']||null,surf:tot?Object.fromEntries(Object.entries(sf).map(([k,v])=>[k,v/tot])):null};
+  return {pts:c,via,risk,profile,len:+P['track-length']||segLen(c),asc:+P['filtered ascend']||null,surf:tot?Object.fromEntries(Object.entries(sf).map(([k,v])=>[k,v/tot])):null};
 }
 function overlapFrac(pts){
   const S=[];let acc=0;for(let i=0;i<pts.length;i++){if(i)acc+=hav(pts[i-1],pts[i]);if(!S.length||acc-S[S.length-1].d>=40)S.push({p:pts[i],d:acc})}
@@ -1649,7 +1656,7 @@ async function repairLoop(c,o,G0){
   const hl=segLen(head),tl=segLen(t.pts),f=hl/Math.max(1,c.st.dist);
   const via={};for(const x in c.via)via[x]=c.via[x]*f+(t.via[x]||0);
   const surf=c.surf&&t.surf?Object.fromEntries(Object.keys(c.surf).map(x=>[x,(c.surf[x]*hl+(t.surf[x]||0)*tl)/(hl+tl)])):c.surf;
-  return {pts:head.concat(t.pts.slice(1)),via,surf,profile:c.profile,wp:c.wp,q:c.q,sk:c.sk,fixed:true}}
+  return {pts:head.concat(t.pts.slice(1)),via,surf,risk:(c.risk||[]).filter(k=>head.some((p,i)=>i%5===0&&hav(p,[k.la,k.lo])<150)).concat(t.risk||[]),profile:c.profile,wp:c.wp,q:c.q,sk:c.sk,fixed:true}}
 /* --- Rincones que merecen la pena: cimas, miradores, cascadas, ermitas, cuevas y zonas de sendero --- */
 const WOWT={peak:['Cima',.25],viewpoint:['Mirador',.25],waterfall:['Cascada',.3],cave:['Cueva',.15],chapel:['Ermita',.12],ruins:['Ruinas',.12],castle:['Castillo',.15],spring:['Fuente',.05],sendero:['Zona de senderos',.3],gorge:['Foz',.3]};
 async function wowScan(o0,R){
@@ -1787,7 +1794,7 @@ function drawNogo(){if(!nogoLayer)nogoLayer=L.layerGroup().addTo(map);nogoLayer.
 function saveNogo(){LS.set('rmtb_nogo',nogo);LS.set('rmtb_nogo_at',Date.now());drawNogo();if(typeof syncSoon==='function')syncSoon()}
 async function generate(opts){
   opts=opts&&opts.type?{}:(opts||{});
-  const st=$('#gstat2');const o={km:+$('#gKm').value,up:+$('#gUp').value||0,ter:$('#gTer').value,noasf:$('#gNoAsf').checked,smax:+$('#gSmax').value||0,cl:$('#gCl').value,loop:$('#gLoop').value==='loop',know:$('#gKnow').value,nogo:nogo.slice(),t:$('#gObj').value==='t'?+$('#gT').value:0,wind:null,P:ridePace()||pace,wow:$('#gWow').value,surprise:!!opts.surprise,learn:LS.get('rmtb_glearn',null)};
+  const st=$('#gstat2');const o={km:+$('#gKm').value,up:+$('#gUp').value||0,ter:$('#gTer').value,noasf:$('#gNoAsf').checked,smax:+$('#gSmax').value||0,cl:$('#gCl').value,loop:$('#gLoop').value==='loop',know:$('#gKnow').value,nogo:nogo.concat(activeCuts().map(c=>({lat:c.lat,lng:c.lng,r:c.r}))),t:$('#gObj').value==='t'?+$('#gT').value:0,wind:null,P:ridePace()||pace,wow:$('#gWow').value,surprise:!!opts.surprise,learn:LS.get('rmtb_glearn',null)};
   if(o.t){o.km=Math.max(8,Math.round((o.t-o.up/o.P.u)*o.P.v))}
   if(!genOrigin){say(st,'Elige primero el punto de salida.','warn');return}
   if(!o.loop&&!genDest){say(st,'Toca en el mapa el punto de llegada (botón «Elegir llegada»).','warn');return}
@@ -1853,7 +1860,7 @@ async function generate(opts){
   const best=opts.similar?[opts.similar._c]:[];for(const c of cands){if(best.includes(c))continue;if(best.every(b=>overlapPts(b.pts,c.pts)<(opts.similar?0.85:0.6)))best.push(c);if(best.length===3)break}
   genResults=best.map((c,i)=>{const okAll=c.checks.every(x=>x.ok);const r={id:'gen-'+Date.now().toString(36)+i,name:`Ruta generada ${i+1} · ${km(c.st.dist)} km · +${m0(c.st.up)} m`,source:'Generador · BRouter y OpenStreetMap',kind:'gen',tags:{},surf:c.surf,segs:[c.pts],dem:'SRTM (BRouter)',
     q:{ok:true,checks:{continuo:true,circular:!o.loop||hav(c.pts[0],c.pts.at(-1))<300,longitud:true},tramos:1,hueco_max:0,cierre:Math.round(hav(c.pts[0],c.pts.at(-1))),dif_oficial:null,reparados:0},npts:c.pts.length,
-    _c:c,gen:{o:{...o,W:undefined,learn:undefined},hl:(c.hl||[]).filter(h=>h.k!=='spring').map(h=>({k:h.k,n:h.n,p:h.p})),stKm:c.via.st/1000,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.checks.find(x=>x.k==='v').ok,checks:c.checks,okAll,rev:c.rev}};
+    _c:c,gen:{risk:(c.risk||[]).slice(0,8),o:{...o,W:undefined,learn:undefined,A:undefined,hist:undefined},hl:(c.hl||[]).filter(h=>h.k!=='spring').map(h=>({k:h.k,n:h.n,p:h.p})),stKm:c.via.st/1000,rep:c.rep,cl:c.cl.length,via:c.via,viable:c.checks.find(x=>x.k==='v').ok,checks:c.checks,okAll,rev:c.rev}};
     r.dist=routeLen(r);r.d=rdiff(r);return r});
   try{const H=LS.get('rmtb_genhist',[])||[];best.forEach(c=>{const P=c.pts.filter((_,i)=>i%Math.max(1,Math.floor(c.pts.length/60))===0).map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]);H.unshift({t:Date.now(),p:P})});LS.set('rmtb_genhist',H.slice(0,18))}catch(e){}
   renderGen();genWx();if(wowMiss){wowMiss=false;setTimeout(()=>{const p=$('#gLearn');if(p&&!p.textContent)p.textContent='OpenStreetMap iba lento y he creado las rutas sin buscar rincones. Vuelve a intentarlo en un rato.'},50)}
@@ -1912,6 +1919,10 @@ $('#qO').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b
   if(v==='home'&&home){setGenOrigin([home.lat,home.lng],home.name||'Casa');qO='home';qOrigin()}
   else if(v==='here'){if(!navigator.geolocation){say($('#gstat2'),'Tu navegador no da la ubicación.','warn');return}busy($('#gstat2'),'Buscando dónde estás…');navigator.geolocation.getCurrentPosition(p=>{setGenOrigin([p.coords.latitude,p.coords.longitude],'Tu ubicación');qO='here';qOrigin();say($('#gstat2'),'Saldrás desde donde estás ahora.','ok')},()=>say($('#gstat2'),'No he podido saber dónde estás.','warn'),{enableHighAccuracy:true,timeout:15000})}
   else if(v==='map'){pickOnMap(p=>{setGenOrigin(p,null);qO='map';qOrigin()})}});
+$('#ctWhy').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;cutWhy=b.dataset.y;$$('#ctWhy [data-y]').forEach(x=>x.classList.toggle('on',x===b));if(cutCtx&&cutCtx.cut){const d=CUTWHY[cutWhy][1];cutCtx.cut.why=cutWhy;cutCtx.cut.exp=d?cutCtx.cut.t+d*864e5:0;saveCuts()}});
+$('#ctWhere').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||!cutCtx)return;
+  if(b.dataset.w==='map'){say($('#ctBox'),'Toca en el mapa el tramo cortado.','');pickOnMap(p=>cutAt(p,false))}
+  else{if(!navigator.geolocation){say($('#ctBox'),'Tu navegador no da la ubicación: toca el mapa.','warn');return}busy($('#ctBox'),'Buscando dónde estás…');navigator.geolocation.getCurrentPosition(p=>cutAt([p.coords.latitude,p.coords.longitude],true),()=>say($('#ctBox'),'No he podido saber dónde estás: toca el mapa.','warn'),{enableHighAccuracy:true,timeout:20000,maximumAge:30000})}});
 $('#gAll').addEventListener('click',()=>{genFocus=null;showGen();if(layerSel.getLayers().length)fit(layerSel.getBounds())});
 
 function renderGen(){
@@ -1919,9 +1930,9 @@ function renderGen(){
     return `<li class="card gcard" data-g="${i}"><div class="ch"><span class="num" style="--c:${PAL[i]}">${i+1}</span><div class="tt"><b>${km(st.dist)} km · +${m0(st.up)} m · ${hm(tEst(st))}</b><small>${r.d.lvl?LV2[r.d.lvl]+' · ':''}pendiente máx. ${Math.round(st.slope*100)} %</small></div><span class="gbadge ${g.okAll?'y':''}">${g.okAll?'Cumple todo':nOk+'/'+g.checks.length}</span></div>
       ${spark(r,PAL[i])}${wowLine(g)}<p class="gwx" data-wx="${i}">${genWxTxt?gwxLine(r):''}</p>${surfBar(r.surf)}
       <div class="gact"><button class="pri" type="button" data-act="gpx">⌚ Al Edge</button><button class="${sv?'on':'gh'}" type="button" data-act="sav">${sv?'Guardada ✓':'Guardar'}</button><button class="gh" type="button" data-act="3d">3D</button><button class="gh" type="button" data-act="ficha">Ficha</button></div>
-      <div class="gact2"><button class="gh" type="button" data-act="sim">↻ Parecida</button><button class="gh" type="button" data-act="esc">🚨 Escapes</button><button class="gh fb ${fb>0?'on':''}" type="button" data-act="up" aria-label="Me gusta">👍</button><button class="gh fb ${fb<0?'on':''}" type="button" data-act="down" aria-label="No me gusta">👎</button></div>
+      <div class="gact2"><button class="gh" type="button" data-act="sim">↻ Parecida</button><button class="gh" type="button" data-act="esc">🚨 Escapes</button><button class="gh" type="button" data-act="cut" aria-label="Tramo cortado">🚧</button><button class="gh fb ${fb>0?'on':''}" type="button" data-act="up" aria-label="Me gusta">👍</button><button class="gh fb ${fb<0?'on':''}" type="button" data-act="down" aria-label="No me gusta">👎</button></div>
       <div class="gesc" data-escbox="${i}">${r._esc?escHTML(r._esc):''}</div>
-      <details class="adv"><summary>Roadbook</summary>${rbHTML(roadbook(r))}</details>
+      <details class="adv"><summary>Roadbook</summary>${rbHTML(roadbook(r))}${(g.risk||[]).length?`<button class="gh" type="button" data-act="prep" style="width:100%;margin-top:6px">🛟 Preparar desvíos para ${g.risk.length} tramo${g.risk.length>1?'s':''} de riesgo</button>`:''}</details>
       <details class="adv"><summary>Qué cumple</summary><div class="sl gfit">${g.checks.map(x=>ok(x.ok,x.t)).join('')}${surfTxt(r.surf)?'<em>'+esc(surfTxt(r.surf))+'</em>':''}${g.rev?'<em>sentido de la vuelta elegido por las rampas</em>':''}</div></details></li>`}).join('');
   showGen();
 }
@@ -2174,14 +2185,14 @@ async function encryptObj(obj,pw){const gz=new Uint8Array(await new Response(new
   return JSON.stringify({v:1,iter:200000,salt:b64e(salt),iv:b64e(iv),ct:b64e(ct)})}
 async function decryptTxt(txt,pw){const j=JSON.parse(txt);const k=await aesKey(pw,b64u(j.salt),j.iter||200000,'decrypt');const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(j.iv)},k,b64u(j.ct));return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
 async function gh(method,body){const t=LS.get('rmtb_ghtok','');const r=await fetch(`https://api.github.com/repos/${SYNC.repo}/contents/${SYNC.path}`+(method==='GET'?'?ref=main&t='+Date.now():''),{method,headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined});return r}
-function syncState(){const del=LS.get('rmtb_del',{});return {v:1,at:Date.now(),saved:saved.map(r=>({...slim(r),mod:r.mod||0})),del,home,pace,name:LS.get('rmtb_name',''),nogo,nogoAt:LS.get('rmtb_nogo_at',0)}}
+function syncState(){const del=LS.get('rmtb_del',{});return {v:1,at:Date.now(),saved:saved.map(r=>({...slim(r),mod:r.mod||0})),del,home,pace,name:LS.get('rmtb_name',''),nogo,nogoAt:LS.get('rmtb_nogo_at',0),cuts,cutsAt:LS.get('rmtb_cuts_at',0)}}
 function markMod(r){r.mod=Date.now()}
 function markDel(id){const d=LS.get('rmtb_del',{});d[id]=Date.now();LS.set('rmtb_del',d)}
 function mergeState(o){
   if(!o||!Array.isArray(o.saved))return false;const del={...LS.get('rmtb_del',{}),...(o.del||{})};LS.set('rmtb_del',del);let ch=false;
   for(const it of o.saved){if(del[it.id]&&del[it.id]>(it.mod||0))continue;const i=saved.findIndex(x=>x.id===it.id);if(i<0){saved.push(hydrate(it));ch=true}else if((it.mod||0)>(saved[i].mod||0)){saved[i]=hydrate(it);ch=true}}
   const before=saved.length;saved=saved.filter(x=>!(del[x.id]&&del[x.id]>(x.mod||0)));if(saved.length!==before)ch=true;
-  if(o.home&&!home){setHome(o.home.lat,o.home.lng,o.home.name);ch=true}if(o.pace&&!LS.get('rmtb_pace',null)){pace=Object.assign(pace,o.pace);LS.set('rmtb_pace',pace)}if(o.name&&!LS.get('rmtb_name',''))LS.set('rmtb_name',o.name);if(Array.isArray(o.nogo)&&(o.nogoAt||0)>LS.get('rmtb_nogo_at',0)){nogo=o.nogo;LS.set('rmtb_nogo',nogo);LS.set('rmtb_nogo_at',o.nogoAt);drawNogo()}
+  if(o.home&&!home){setHome(o.home.lat,o.home.lng,o.home.name);ch=true}if(o.pace&&!LS.get('rmtb_pace',null)){pace=Object.assign(pace,o.pace);LS.set('rmtb_pace',pace)}if(o.name&&!LS.get('rmtb_name',''))LS.set('rmtb_name',o.name);if(Array.isArray(o.cuts)&&(o.cutsAt||0)>LS.get('rmtb_cuts_at',0)){cuts=o.cuts;LS.set('rmtb_cuts',cuts);LS.set('rmtb_cuts_at',o.cutsAt);drawCuts()}if(Array.isArray(o.nogo)&&(o.nogoAt||0)>LS.get('rmtb_nogo_at',0)){nogo=o.nogo;LS.set('rmtb_nogo',nogo);LS.set('rmtb_nogo_at',o.nogoAt);drawNogo()}
   if(ch){LS.set('rmtb_saved_v1',saved.map(slim));renderMis()}return ch;
 }
 async function syncNow(quiet,tries){
@@ -2217,7 +2228,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-inst
   if(instEv){instEv.prompt();try{await instEv.userChoice}catch(x){}instEv=null;renderInst()}});
 $('#appShare').addEventListener('click',async()=>{const d={title:'Rutas MTB',text:'Rutas de BTT cerca de ti, generador de rutas circulares por senderos y GPX para Garmin:',url:APPURL};
   if(navigator.share){try{await navigator.share(d)}catch(x){}}else{const b=$('#appShare'),o=b.textContent;try{await navigator.clipboard.writeText(APPURL);b.textContent='Enlace copiado'}catch(x){b.textContent=APPURL}setTimeout(()=>b.textContent=o,2500)}});
-renderInst();
+renderInst();drawCuts();if(cutLayer)cutLayer.addTo(map);
 /* ---- Arranque para cualquier usuario ---- */
 updZone();
 if(home||isOwner())LS.set('rmtb_onb',1);
@@ -2276,6 +2287,52 @@ async function escFor(r,box){const dest=home?[home.lat,home.lng]:routePts(r)[0];
   for(const x of E){if(!hasEle(x)){try{await addElevation(x)}catch(e){}}}
   r._esc=E;box.innerHTML=escHTML(E);drawEsc(E);
   box.onclick=async e=>{const b=e.target.closest('[data-esc],[data-escall]');if(!b)return;if(b.dataset.escall){for(const x of E){download(fname(x.name,'.gpx'),toGPX(x),'application/gpx+xml');await new Promise(z=>setTimeout(z,700))}toast('Descargadas '+E.length+' rutas de escape. Pásalas al Edge con Garmin Connect o gimporter antes de salir.',8000)}else sendEdge(E[+b.dataset.esc])}}
+
+/* ---- Tramos cortados: desvíos al momento, desvíos preparados y memoria ---- */
+const CUTWHY={barro:['Barro',14],arbol:['Árbol caído',30],vallado:['Vallado o privado',0],otro:['Otro',30]};
+var cuts=LS.get('rmtb_cuts',[])||[],cutLayer=null,cutCtx=null,cutWhy='barro';
+function activeCuts(){const now=Date.now();if(!Array.isArray(cuts))cuts=LS.get('rmtb_cuts',[])||[];return cuts.filter(c=>!c.exp||c.exp>now)}
+function saveCuts(){cuts=activeCuts();LS.set('rmtb_cuts',cuts);LS.set('rmtb_cuts_at',Date.now());drawCuts();if(typeof syncSoon==='function')syncSoon()}
+function drawCuts(){if(!cutLayer)cutLayer=L.layerGroup();cutLayer.clearLayers();activeCuts().forEach((c,i)=>L.circle([c.lat,c.lng],{radius:c.r,color:'#ff9f1c',weight:2,dashArray:'4 4',fillColor:'#ff9f1c',fillOpacity:.18}).bindTooltip(`Tramo cortado · ${CUTWHY[c.why]?CUTWHY[c.why][0]:'Otro'} · ${new Date(c.t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}${c.exp?' · hasta el '+new Date(c.exp).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):' · permanente'}<br>Toca para quitarlo`).on('click',e=>{L.DomEvent.stop(e);cuts.splice(cuts.indexOf(c),1);saveCuts()}).addTo(cutLayer));
+  const el=$('#gCutsL');if(el){const n=activeCuts().length;el.textContent=n?n+(n>1?' tramos cortados':' tramo cortado')+' (en naranja en el mapa): el generador no pasa por ahí. Tócalo para quitarlo.':''}}
+function nearIdx(P,x){let bi=0,bd=1e12;for(let i=0;i<P.length;i++){const d=hav(P[i],x);if(d<bd){bd=d;bi=i}}return {i:bi,d:bd}}
+async function detours(r,cut,start){
+  const P=routePts(r),D=cumD(P),Lt=D.at(-1),ci=nearIdx(P,[cut.lat,cut.lng]).i,cd=D[ci];
+  let sD=Math.max(0,cd-cut.r-150),s0=ptAtD(P,D,sD);if(start){const n=nearIdx(P,start);if(n.d<400&&D[n.i]<cd){sD=D[n.i];s0=start}}
+  const ng=[{lat:cut.lat,lng:cut.lng,r:cut.r}].concat(activeCuts().filter(c=>c!==cut).map(c=>({lat:c.lat,lng:c.lng,r:c.r})),nogo);
+  const [ps,pp]=await Promise.all([safeProfile('sendero'),safeProfile('pista')]);
+  const J=[];for(const off of [cut.r+300,cut.r+1200,cut.r+2500]){const rd=cd+off;if(rd>=Lt-50)continue;for(const [pf,lab] of [[ps||'mtb','sendero'],[pp||'trekking','pista']])J.push({rd,pf,lab})}
+  if(!J.length&&Lt-cd>cut.r+50)J.push({rd:Lt,pf:pp||'trekking',lab:'pista'});
+  const out=[];await Promise.all(J.map(async j=>{try{const e=await brouter([s0,ptAtD(P,D,j.rd)],j.pf,null,ng);const len=segLen(e.pts);
+      const i0=P.findIndex((_,k)=>D[k]>=sD),i1=P.findIndex((_,k)=>D[k]>=j.rd);const full=P.slice(0,Math.max(1,i0)).concat(e.pts,P.slice(i1<0?P.length:i1));
+      out.push({...j,pts:e.pts,full,len,add:len-(j.rd-sD),stF:e.via.st/Math.max(1,len),hard:e.via.hard,sD})}catch(x){}}));
+  if(!out.length)return [];
+  const pick=[],same=(p,c)=>p._o===c||Math.abs(p.len-c.len)<100&&hav(p.pts.at(-1),c.pts.at(-1))<60||overlapPts(p.pts,c.pts)>0.8,add=(c,lab)=>{if(c&&!pick.some(p=>same(p,c)))pick.push({...c,title:lab,_o:c})};
+  add(out.reduce((a,b)=>a.add<=b.add?a:b),'La más corta');add(out.filter(x=>x.lab==='sendero').sort((a,b)=>b.stF-a.stF)[0],'La de más sendero');add(out.filter(x=>x.lab==='pista').sort((a,b)=>a.hard-b.hard||a.add-b.add)[0],'La más segura, por pista');
+  return pick}
+function cutRoute(base,d,i){const r={id:base.id+'-desvio'+i+'-'+Date.now().toString(36),name:base.name.replace(/ \(con desvío.*\)$/,'')+` (con desvío km ${kmc(d.sD)})`,source:base.source,kind:base.kind||'gen',tags:{},segs:[d.full],surf:base.surf,gen:base.gen?{...base.gen,hl:base.gen.hl}:undefined};r.dist=routeLen(r);r.d=rdiff(r);return r}
+async function openCut(r){if(r.full&&!r._full)await ensureFull(r);cutCtx={r,cut:null,res:[]};showView('corte');$('#ctRoute').textContent=r.name;$('#ctBox').innerHTML='<p class="mu" style="font-size:13.5px">Elige el motivo y dónde está el tramo. Te propongo desvíos que lo esquivan y vuelven a la ruta lo antes posible.</p>';
+  $$('#ctWhy [data-y]').forEach(b=>b.classList.toggle('on',b.dataset.y===cutWhy));layerSel.clearLayers();L.polyline(routePts(r).map(p=>[p[0],p[1]]),{color:'#c8f53c',weight:4,opacity:.8}).addTo(layerSel);fit(layerSel.getBounds())}
+async function cutAt(pt,fromGps){const box=$('#ctBox'),r=cutCtx.r;say(box,'','');box.className='';const P=routePts(r),n=nearIdx(P,pt);
+  let cp=pt;if(n.d>600&&!fromGps){box.innerHTML='<p class="status warn">Ese punto está lejos de la ruta. Toca encima del tramo que está cortado.</p>';return}
+  if(fromGps){if(n.d>800){box.innerHTML='<p class="status warn">Estás a '+km(n.d)+' km de la ruta. Toca en el mapa el tramo cortado.</p>';return}
+    const D=cumD(P);cp=ptAtD(P,D,Math.min(D.at(-1),D[n.i]+120))}
+  const dur=CUTWHY[cutWhy][1];const cut={lat:cp[0],lng:cp[1],r:200,why:cutWhy,t:Date.now(),exp:dur?Date.now()+dur*864e5:0};cutCtx.cut=cut;cuts.push(cut);saveCuts();
+  if(!map.hasLayer(cutLayer))cutLayer.addTo(map);
+  box.innerHTML='<p class="status busy">Buscando desvíos…</p>';
+  const R=await detours(r,cut,fromGps?pt:null);cutCtx.res=R;
+  if(!R.length){box.innerHTML='<p class="status err">No encuentro un desvío por caminos. Prueba con «Volver ya» o con una ruta de escape.</p>';return}
+  const col=['#4d9bff','#c8f53c','#ffd23f'];R.forEach((d,i)=>L.polyline(d.pts.map(p=>[p[0],p[1]]),{color:col[i],weight:5,dashArray:'8 6'}).bindTooltip(d.title).addTo(layerSel));fit(L.featureGroup(layerSel.getLayers()).getBounds());
+  box.innerHTML='<ul class="esc">'+R.map((d,i)=>{const st=getSt({segs:[d.pts]});return `<li><div><b style="color:${col[i]}">${d.title}</b><small>${km(d.len)} km de desvío · ${d.add>=0?'+'+km(d.add):'−'+km(-d.add)} km respecto a la ruta${st.ele?' · +'+m0(st.up)+' m':''} · ${Math.round(d.stF*100)} % sendero</small></div><button class="pri" type="button" data-cut="${i}">Al Edge</button></li>`}).join('')+'</ul><p class="mu" style="font-size:12.5px;margin-top:8px">«Al Edge» manda la ruta completa ya con el desvío. El tramo queda guardado como cortado ('+(dur?dur+' días':'permanente')+') y el generador no lo usará.</p>';
+  box.onclick=e=>{const b=e.target.closest('[data-cut]');if(!b)return;const i=+b.dataset.cut,nr=cutRoute(r,R[i],i);sendEdge(nr);if(r.gen){nr.gen.checks=r.gen.checks}if(isSaved(r)){ensureSaved(nr);persist();renderMis()}}}
+async function prepDetours(r,box){const R0=(r.gen&&r.gen.risk)||[];if(!R0.length){box.innerHTML='<p class="mu" style="font-size:13px">Esta ruta no tiene tramos de riesgo conocidos (senderos muy técnicos, poco marcados o de barro).</p>';return}
+  box.innerHTML='<p class="status busy">Preparando desvíos para '+Math.min(3,R0.length)+' tramos de riesgo…</p>';const P=routePts(r),D=cumD(P),res=[];
+  for(const k of R0.slice(0,3)){const ds=await detours(r,{lat:k.la,lng:k.lo,r:150},null);const d=ds.find(x=>x.title==='La más segura, por pista')||ds[0];if(d)res.push({k,d,at:D[nearIdx(P,[k.la,k.lo]).i]})}
+  if(!res.length){box.innerHTML='<p class="mu" style="font-size:13px">No hay desvíos razonables para sus tramos de riesgo.</p>';return}
+  r._prep=res.map(x=>{const o={id:r.id+'-prep'+Math.round(x.at),name:`Desvío km ${kmc(x.at)} (${x.k.why})`,source:'Desvío preparado',kind:'gen',tags:{},segs:[x.d.pts]};o.dist=routeLen(o);o.d=rdiff(o);o._why=x.k.why;o._at=x.at;return o});
+  drawEsc(r._prep);
+  box.innerHTML='<ul class="esc">'+r._prep.map((o,i)=>`<li><div><b>Km ${kmc(o._at)}: ${esc(o._why)}</b><small>Desvío de ${km(o.dist)} km por pista</small></div><button class="gh" type="button" data-pd="${i}">Al Edge</button></li>`).join('')+'</ul><button class="gh" type="button" data-pdall="1" style="width:100%;margin-top:6px">Enviar todos al Edge</button>';
+  box.onclick=async e=>{const b=e.target.closest('[data-pd],[data-pdall]');if(!b)return;if(b.dataset.pdall){for(const o of r._prep){download(fname(o.name,'.gpx'),toGPX(o),'application/gpx+xml');await new Promise(z=>setTimeout(z,700))}toast('Descargados '+r._prep.length+' desvíos. Pásalos al Edge antes de salir: si encuentras el tramo cortado, eliges el desvío en el Edge sin cobertura.',8000)}else sendEdge(r._prep[+b.dataset.pd])}}
 /* ---- Volver ya ---- */
 async function volverYa(){
   showView('volver');const box=$('#vbox');const dest=home?[home.lat,home.lng]:genOrigin;
@@ -2298,12 +2355,13 @@ async function volverYa(){
 let prevView='explorar';
 function mapFor(v){const tog=(l,on)=>{if(!l)return;if(on&&!map.hasLayer(l))l.addTo(map);if(!on&&map.hasLayer(l))map.removeLayer(l)};
   if(v!=='detalle')clearEsc();
-  const cr=v==='crear'||v==='volver'||(v==='detalle'&&prevView==='crear'),gv=['garmin','salida','segmento','rcmp'].includes(v);
+  if(cutLayer){if(['crear','corte','detalle'].includes(v)){if(!map.hasLayer(cutLayer))cutLayer.addTo(map)}else if(map.hasLayer(cutLayer))map.removeLayer(cutLayer)}
+  const cr=v==='crear'||v==='volver'||v==='corte'||(v==='detalle'&&prevView==='crear'),gv=['garmin','salida','segmento','rcmp'].includes(v);
   tog(layerRes,!cr&&!gv);tog(layerPins,!cr&&!gv);tog(layerTracks,!cr&&!gv);if(v==='garmin')layerSel.clearLayers();tog(genMk,v==='crear');tog(genDestMk,v==='crear');tog(typeof nogoLayer!=='undefined'?nogoLayer:null,v==='crear');
   if(v==='explorar'){layerSel.clearLayers();if(layerRes.getLayers().length)fit(layerRes.getBounds())}}
 function showView(v){
   const cur=($('.view.on')||{id:'v-explorar'}).id.slice(2);
-  const SUB=['detalle','salida','comparar','webs','segmento','rcmp','volver'];if(SUB.includes(v)&&!SUB.includes(cur))prevView=cur;
+  const SUB=['detalle','salida','comparar','webs','segmento','rcmp','volver','corte'];if(SUB.includes(v)&&!SUB.includes(cur))prevView=cur;
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   const nav=v==='salida'||v==='segmento'||v==='rcmp'?'garmin':v==='webs'?'explorar':SUB.includes(v)?prevView:v;
   $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===nav));
@@ -2388,6 +2446,8 @@ $('#det').addEventListener('click',async e=>{
   if(b.id==='dl'){if(r.full&&!r._full){b.textContent='Cargando trazado completo…';await ensureFull(r)}if(!hasEle(r)){b.textContent='Preparando altitudes…';try{await addElevation(r)}catch(err){}}download(fname(r.name,'.gpx'),toGPX(r),'application/gpx+xml');b.textContent='Descargado ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Descargar GPX'},2500)}
   else if(b.id==='aEdge')sendEdge(r);
   else if(b.id==='aEsc')escFor(r,$('#escbox'));
+  else if(b.id==='aCut')openCut(r);
+  else if(b.id==='aPrep')prepDetours(r,$('#escbox'));
   else if(b.id==='aCmp'){toggleCmp(r);renderDetail();renderList()}
   else if(b.id==='aShare'){const st=getSt(r);shareCard({name:r.name,sub:(r.town?'Salida en '+r.town+' · ':'')+(isLoop(r)?'Circular':'Lineal'),pts:r.segs.flat(),ele:st.ele?st.prof.filter((_,i)=>i%Math.ceil(st.prof.length/200)===0).map(x=>x[1]):null,kpis:[['Distancia',km(st.dist)+' km'],['Desnivel',st.ele?'+'+m0(st.up)+' m':'–'],['Tiempo',st.ele?hm(tEst(st)):'–']]})}
   else if(b.classList.contains('poi')&&r._poi){const p=r._poi[+b.dataset.poi];map.setView([p.la,p.lo],16);if(!isDesk())setSheet('peek')}
@@ -2487,6 +2547,8 @@ $('#gres').addEventListener('click',async e=>{const it=e.target.closest('[data-g
   if(!b){hlGen(i);return}const a=b.dataset.act;
   if(a==='gpx'){sendEdge(r)}
   else if(a==='esc'){escFor(r,it.querySelector('[data-escbox]'))}
+  else if(a==='cut'){openCut(r)}
+  else if(a==='prep'){prepDetours(r,it.querySelector('[data-escbox]'))}
   else if(a==='sav'){if(isSaved(r)){markDel(r.id);saved.splice(saved.findIndex(x=>x.id===r.id),1)}else{r.name=r.name.replace(/^Ruta generada \d+/,'Ruta creada '+new Date().toLocaleDateString('es-ES',{day:'numeric',month:'short'}));ensureSaved(r)}persist();renderMis();renderGen();hlGen(i);scrollGen(i)}
   else if(a==='3d'){const st=getSt(r);open3d(r.segs[0],r.name,`${km(st.dist)} km · +${m0(st.up)} m`)}
   else if(a==='ficha')select(r);
