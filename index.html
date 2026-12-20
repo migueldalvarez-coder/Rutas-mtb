@@ -1104,10 +1104,24 @@ function parseGPX(txt,file){
 }
 
 /* ================= Mis rutas ================= */
-function slim(r){return {mod:r.mod||0,id:r.id,osmId:r.osmId,tech:r.tech,q:r.q,full:r.full,_full:r._full,town:r.town,dem:r.dem,npts:r.npts,link:r.link,licence:r.licence,image:r.image,gpx:r.gpx,origin:r.origin,surf:r.surf,name:r.name,source:r.source,kind:r.kind,tags:r.tags,wkId:r.wkId,want:!!r.want,added:r.added||Date.now(),segs:r.segs.map(s=>s.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),p[2]==null?null:+(+p[2]).toFixed(1)]))}}
+function slim(r){return {mod:r.mod||0,id:r.id,osmId:r.osmId,tech:r.tech,q:r.q,full:r.full,_full:r._full,town:r.town,dem:r.dem,npts:r.npts,link:r.link,licence:r.licence,image:r.image,gpx:r.gpx,origin:r.origin,surf:r.surf,name:r.name,source:r.source,kind:r.kind,tags:r.tags,wkId:r.wkId,want:!!r.want,added:r.added||Date.now(),segs:r.segs.map(s=>s.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5),p[2]==null?null:Math.round(+p[2])]))}}
 function hydrate(o){o.dist=routeLen(o);o._st=null;o.d=rdiff(o);return o}
 saved=saved.filter(o=>o&&Array.isArray(o.segs)&&o.segs.length).map(hydrate);
-function persist(){const ok=LS.set('rmtb_saved_v1',saved.map(slim));syncSoon();if(!ok)say($('#status'),'El navegador no deja guardar más rutas (memoria llena). Borra alguna.','err');return ok}
+/* Rutas guardadas en IndexedDB (cientos de MB) en vez de localStorage (~5 MB) */
+const KV={db:null,open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{const r=indexedDB.open('rutasmtb-kv',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
+  async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}};
+let savedReady=false,persistPending=false;
+async function loadSaved(){
+  try{let v=await KV.get('saved');const ls=LS.get('rmtb_saved_v1',null);
+    if(!Array.isArray(v)&&Array.isArray(ls)){v=ls;await KV.set('saved',v)}
+    if(Array.isArray(v)){const mem=saved.filter(x=>!v.some(y=>y&&y.id===x.id));saved=v.filter(o=>o&&Array.isArray(o.segs)&&o.segs.length).map(hydrate).concat(mem)}
+    savedReady=true;try{localStorage.removeItem('rmtb_saved_v1')}catch(e){}
+  }catch(e){savedReady=true}
+  if(persistPending){persistPending=false;persist()}
+  renderMis();if(typeof renderWk==='function'&&xmode==='wk'&&!$('#xwk').hidden)renderWk()}
+function persist(){syncSoon();if(!savedReady){persistPending=true;return true}const data=saved.map(slim);
+  KV.set('saved',data).then(()=>{try{localStorage.removeItem('rmtb_saved_v1')}catch(e){}}).catch(e=>{if(!LS.set('rmtb_saved_v1',data))toast('<b>No se ha podido guardar.</b> El móvil no deja más espacio a la app: borra alguna ruta importada.',10000)});return true}
 function ensureSaved(r){let s=savedOf(r);if(!s){r.added=Date.now();saved.unshift(r);s=r}markMod(s);return s}
 function renderMis(){if(typeof refreshBlock==='function'&&catLoaded!==undefined){if(xmode!=='nav')refreshBlock();else renderList();if(xmode==='wk'&&!$('#xwk').hidden)renderWk()}}
 async function importFiles(files){
@@ -2209,11 +2223,11 @@ function mergeState(o){
   if(!o||!Array.isArray(o.saved))return false;const del={...LS.get('rmtb_del',{}),...(o.del||{})};LS.set('rmtb_del',del);let ch=false;
   for(const it of o.saved){if(del[it.id]&&del[it.id]>(it.mod||0))continue;const i=saved.findIndex(x=>x.id===it.id);if(i<0){saved.push(hydrate(it));ch=true}else if((it.mod||0)>(saved[i].mod||0)){saved[i]=hydrate(it);ch=true}}
   const before=saved.length;saved=saved.filter(x=>!(del[x.id]&&del[x.id]>(x.mod||0)));if(saved.length!==before)ch=true;
-  if(o.home&&!home){setHome(o.home.lat,o.home.lng,o.home.name);ch=true}if(o.pace&&!LS.get('rmtb_pace',null)){pace=Object.assign(pace,o.pace);LS.set('rmtb_pace',pace)}if(o.name&&!LS.get('rmtb_name',''))LS.set('rmtb_name',o.name);if(Array.isArray(o.cuts)&&(o.cutsAt||0)>LS.get('rmtb_cuts_at',0)){cuts=o.cuts;LS.set('rmtb_cuts',cuts);LS.set('rmtb_cuts_at',o.cutsAt);drawCuts()}if(Array.isArray(o.nogo)&&(o.nogoAt||0)>LS.get('rmtb_nogo_at',0)){nogo=o.nogo;LS.set('rmtb_nogo',nogo);LS.set('rmtb_nogo_at',o.nogoAt);drawNogo()}
-  if(ch){LS.set('rmtb_saved_v1',saved.map(slim));renderMis()}return ch;
+  if(o.home&&!home){setHome(o.home.lat,o.home.lng,o.home.name,o.home.src||'addr');ch=true}if(o.pace&&!LS.get('rmtb_pace',null)){pace=Object.assign(pace,o.pace);LS.set('rmtb_pace',pace)}if(o.name&&!LS.get('rmtb_name',''))LS.set('rmtb_name',o.name);if(Array.isArray(o.cuts)&&(o.cutsAt||0)>LS.get('rmtb_cuts_at',0)){cuts=o.cuts;LS.set('rmtb_cuts',cuts);LS.set('rmtb_cuts_at',o.cutsAt);drawCuts()}if(Array.isArray(o.nogo)&&(o.nogoAt||0)>LS.get('rmtb_nogo_at',0)){nogo=o.nogo;LS.set('rmtb_nogo',nogo);LS.set('rmtb_nogo_at',o.nogoAt);drawNogo()}
+  if(ch){persist();renderMis()}return ch;
 }
 async function syncNow(quiet,tries){
-  tries=tries||0;if(!syncOn()||syncBusy)return;syncBusy=true;const st=$('#syst');const pw=LS.get('rmtb_gpw','');
+  tries=tries||0;if(!syncOn()||syncBusy)return;if(!savedReady){setTimeout(()=>syncNow(quiet,tries),800);return}syncBusy=true;const st=$('#syst');const pw=LS.get('rmtb_gpw','');
   try{if(!quiet)busy(st,'Sincronizando…');let r=await gh('GET'),sha=null;
     if(r.status===401||r.status===403)throw new Error('GitHub no acepta el token (revisa que tenga permiso de escritura en Contents de Rutas-mtb)');
     if(r.ok){const j=await r.json();sha=j.sha;const txt=decodeURIComponent(escape(atob(j.content.replace(/\n/g,''))));try{mergeState(await decryptTxt(txt,pw))}catch(e){throw new Error('la contraseña no coincide con la de tus salidas')}}
@@ -2245,7 +2259,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-inst
   if(instEv){instEv.prompt();try{await instEv.userChoice}catch(x){}instEv=null;renderInst()}});
 $('#appShare').addEventListener('click',async()=>{const d={title:'Rutas MTB',text:'Rutas de BTT cerca de ti, generador de rutas circulares por senderos y GPX para Garmin:',url:APPURL};
   if(navigator.share){try{await navigator.share(d)}catch(x){}}else{const b=$('#appShare'),o=b.textContent;try{await navigator.clipboard.writeText(APPURL);b.textContent='Enlace copiado'}catch(x){b.textContent=APPURL}setTimeout(()=>b.textContent=o,2500)}});
-renderInst();drawCuts();if(cutLayer)cutLayer.addTo(map);
+renderInst();drawCuts();loadSaved();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()})}catch(e){}
+if(cutLayer)cutLayer.addTo(map);
 /* ---- Arranque para cualquier usuario ---- */
 updZone();
 if(home||isOwner())LS.set('rmtb_onb',1);
