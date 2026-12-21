@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-14",
+"updated": "2026-12-21",
 "criterios": "MTB · circular · más de 20 km · difícil o muy difícil · salida cerca de Mutilva",
 "seleccion": [
 {
@@ -453,7 +453,71 @@
 "download": "https://es.wikiloc.com/wikiloc/download.do?id=50076036"
 }
 ],
-"novedades": [],
+"novedades": [
+{
+"id": 7343525,
+"name": "Pamplona-Aranguren-Idoate-Unciti-Sierra de Góngora",
+"km": 40.55,
+"desnivel": 847,
+"dif": "Difícil",
+"rating": 4.2,
+"url": "https://es.wikiloc.com/wikiloc/view.do?id=7343525",
+"download": "https://es.wikiloc.com/wikiloc/download.do?id=7343525",
+"found": "2026-12-21"
+},
+{
+"id": 91037207,
+"name": "Mutilva Alta, el Perdón y vuelta",
+"km": 42.38,
+"desnivel": 776,
+"dif": "Difícil",
+"url": "https://es.wikiloc.com/wikiloc/view.do?id=91037207",
+"download": "https://es.wikiloc.com/wikiloc/download.do?id=91037207",
+"found": "2026-12-21"
+},
+{
+"id": 75437437,
+"name": "Mendillorri Zizur El Perdón Belascoain Mendillorri",
+"km": 57.35,
+"desnivel": 790,
+"dif": "Difícil",
+"rating": 5,
+"url": "https://es.wikiloc.com/wikiloc/view.do?id=75437437",
+"download": "https://es.wikiloc.com/wikiloc/download.do?id=75437437",
+"found": "2026-12-21"
+},
+{
+"id": 45696811,
+"name": "Mutilva Iroz Sagaseta Ibiricu Azpa Ardanaz Mutilva",
+"km": 38.08,
+"desnivel": 764,
+"dif": "Difícil",
+"url": "https://es.wikiloc.com/wikiloc/view.do?id=45696811",
+"download": "https://es.wikiloc.com/wikiloc/download.do?id=45696811",
+"found": "2026-12-21"
+},
+{
+"id": 3400330,
+"name": "Mutilva-Ilundain-Sierra de Tajonar",
+"km": 31.99,
+"desnivel": 917,
+"dif": "Difícil",
+"rating": 5,
+"url": "https://es.wikiloc.com/wikiloc/view.do?id=3400330",
+"download": "https://es.wikiloc.com/wikiloc/download.do?id=3400330",
+"found": "2026-12-21"
+},
+{
+"id": 142896707,
+"name": "Circular desde Mutilva: Sierra Tajonar, Bosque Encantado, Laquidain y Aranguren",
+"km": 31.4,
+"desnivel": 613,
+"dif": "Difícil",
+"url": "https://es.wikiloc.com/wikiloc/view.do?id=142896707",
+"download": "https://es.wikiloc.com/wikiloc/download.do?id=142896707",
+"found": "2026-12-21"
+}
+],
 "vistas": [
 151269472,
 186776053,
@@ -504,6 +568,23 @@
 116441471,
 983633,
 125110196,
-50076036
+50076036,
+50751593,
+7343525,
+164212539,
+1619191,
+91037207,
+75437437,
+2549566,
+45696811,
+14981304,
+26083076,
+1782300,
+42515676,
+46536168,
+3400330,
+5961022,
+142896707,
+198575090
 ]
 }
